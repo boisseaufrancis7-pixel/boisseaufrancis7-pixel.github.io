@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Escale – Rejoindre un voyage</title>
+<meta property="og:title" content="Rejoins notre voyage sur Escale">
+<meta property="og:description" content="Touche le lien pour ouvrir le voyage dans l’app Escale.">
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F4F4F4;color:#1d2433;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .card{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}
+  h1{font-size:24px;margin:8px 0 6px}
+  p{margin:0 0 18px;color:#4a5263}
+  .logo{font-size:44px}
+  .btn{display:block;width:100%;padding:14px 16px;margin-top:12px;border-radius:12px;border:1px solid #d5d9e0;background:#fff;color:#1d2433;font-weight:700;text-decoration:none;font-size:16px}
+  .pri{background:#1f6feb;border-color:#1f6feb;color:#fff}
+  .small{font-size:14px;color:#6b7280;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo" aria-hidden="true">✈️</div>
+  <h1>Rejoins le voyage</h1>
+  <p>Ce voyage s’ouvre dans l’app <b>Escale</b>.</p>
+  <a id="open" class="btn pri" href="#">Ouvrir dans l’app Escale</a>
+  <a id="get" class="btn" href="https://github.com/boisseaufrancis7-pixel/escale/releases/download/app-test/Escale-test.apk">Installer l’app Escale</a>
+  <p class="small">Après l’installation, reviens à ce message et touche le lien d’invitation encore une fois.</p>
+</main>
+<script>
+  // Garde seulement le code du voyage (lettres et chiffres), puis prépare le bouton qui ouvre l'app sur Android.
+  var id = (new URLSearchParams(location.search).get('join') || '').replace(/[^a-z0-9]/gi, '');
+  var open = document.getElementById('open');
+  var get = document.getElementById('get').href;
+  if (id.length >= 16 && /Android/i.test(navigator.userAgent)) {
+    open.href = 'intent://boisseaufrancis7-pixel.github.io/invite/?join=' + id +
+      '#Intent;scheme=https;package=app.escale.voyage;S.browser_fallback_url=' + encodeURIComponent(get) + ';end';
+  } else {
+    open.style.display = 'none';
+  }
+</script>
+</body>
+</html>

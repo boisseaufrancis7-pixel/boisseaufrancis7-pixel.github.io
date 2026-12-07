@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.escale.voyage",
+      "sha256_cert_fingerprints": [
+        "2E:AE:6A:88:40:FB:EC:E3:60:FF:74:B6:EE:CF:4D:EC:9D:3E:32:13:01:66:B8:3F:3E:24:74:68:C1:CB:E3:93"
+      ]
+    }
+  }
+]
