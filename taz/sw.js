@@ -1,7 +1,7 @@
 // Garde le jeu en mémoire pour qu'il marche sans Internet.
 // Change le numéro de version quand tu mets à jour index.html.
-const CACHE = 'taz-v2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'taz-v3';
+const FILES = ['./', './index.html', './app.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
