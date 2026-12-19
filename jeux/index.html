@@ -81,6 +81,16 @@ body.quixo input,body.quixo .code{background:#1f101e}
       try{db.settings(apple?{experimentalForceLongPolling:true,merge:true}:{experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
       const nudge=()=>{db.disableNetwork().then(()=>db.enableNetwork()).catch(()=>{})};
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nudge()});addEventListener('online',nudge);addEventListener('pageshow',e=>{if(e.persisted)nudge()});
+      // filet de sécurité : en partie, on redemande l'état au serveur toutes les 2 s (l'iPhone rate parfois des mises à jour)
+      try{const DR=firebase.firestore.DocumentReference.prototype,oSnap=DR.onSnapshot,oSet=DR.set,oUpd=DR.update,wStart={},wBusy={};
+        const mark=(path,pr)=>{wStart[path]=Date.now();wBusy[path]=(wBusy[path]||0)+1;Promise.resolve(pr).catch(()=>{}).finally(()=>{wBusy[path]--;wStart[path]=Date.now()});return pr};
+        DR.set=function(...a){return mark(this.path,oSet.apply(this,a))};DR.update=function(...a){return mark(this.path,oUpd.apply(this,a))};
+        DR.onSnapshot=function(...a){const i=a.findIndex(x=>typeof x==='function');if(i<0)return oSnap.apply(this,a);const cb=a[i],ref=this;let last='';
+          const key=sn=>{try{return sn.exists?JSON.stringify(sn.data()):'-'}catch(e){return Math.random()+''}};
+          a[i]=sn=>{last=key(sn);cb(sn)};const un=oSnap.apply(this,a);let on=true,inflight=false;
+          const iv=setInterval(()=>{if(!on||inflight||document.visibilityState!=='visible'||navigator.onLine===false||wBusy[ref.path])return;const t0=Date.now();inflight=true;
+            ref.get({source:'server'}).then(sn=>{inflight=false;if(!on||wBusy[ref.path]||(wStart[ref.path]||0)>=t0-300)return;const k=key(sn);if(k!==last){last=k;cb(sn)}}).catch(()=>{inflight=false})},apple?2000:3500);
+          return()=>{on=false;clearInterval(iv);un()}}}catch(e){}
       window.__db=db;return db}catch(e){window.__dbFail=1;return null}})();
   addEventListener('online',()=>{const pg=document.getElementById('pager');if(!window.__db&&pg&&!pg.hidden)location.reload()});
   const uid=()=>{try{let v=localStorage.getItem('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);localStorage.setItem('quarto.id',v)}return v}catch(e){return 'anon'}};
