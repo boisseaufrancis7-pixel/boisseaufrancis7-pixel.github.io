@@ -337,7 +337,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v38</div>
+  <div id="ver" aria-hidden="true">v39</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -902,6 +902,13 @@ details li{margin:6px 0;color:#f0e4d4}
     <pattern id="gCtStone" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 .5H36M0 9.5H36M12 0V9M30 9V18" stroke="#2c2924" stroke-width="1" opacity=".6"/><path d="M1 1.5H11M19 10.5H29" stroke="#fff" stroke-width=".8" opacity=".25"/></pattern>
     <linearGradient id="gCtSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
     <radialGradient id="gCtField" cx="40%" cy="30%" r="90%"><stop offset="0" stop-color="#857d6b"/><stop offset=".7" stop-color="#716a5a"/><stop offset="1" stop-color="#5e584b"/></radialGradient>
+    <linearGradient id="gSqFrame2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset=".5" stop-color="#4a2d18"/><stop offset="1" stop-color="#2e1b0d"/></linearGradient>
+    <radialGradient id="gSqWalnut" cx="38%" cy="28%" r="90%"><stop offset="0" stop-color="#6b4528"/><stop offset=".6" stop-color="#4a2e19"/><stop offset="1" stop-color="#33200f"/></radialGradient>
+    <radialGradient id="gSqBrass" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#d9b062"/><stop offset="1" stop-color="#8a6322"/></radialGradient>
+    <linearGradient id="gSqGoldL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58e"/><stop offset=".5" stop-color="#c9a15e"/><stop offset="1" stop-color="#e8c77c"/></linearGradient>
+    <linearGradient id="gSqPL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".45" stop-color="#f0dcb4"/><stop offset="1" stop-color="#c8a473"/></linearGradient>
+    <linearGradient id="gSqPD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5040"/><stop offset=".4" stop-color="#2e2119"/><stop offset="1" stop-color="#0f0906"/></linearGradient>
+    <radialGradient id="gSqSh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".7" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     <linearGradient id="gSqFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a52"/><stop offset="1" stop-color="#8a5f30"/></linearGradient>
     <radialGradient id="gSqWood" cx="35%" cy="25%" r="95%"><stop offset="0" stop-color="#f1d6a4"/><stop offset=".6" stop-color="#dfba80"/><stop offset="1" stop-color="#c99d62"/></radialGradient>
     <linearGradient id="gSqL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d8"/><stop offset=".5" stop-color="#ecd2a2"/><stop offset="1" stop-color="#c9a06a"/></linearGradient>
@@ -3363,25 +3370,31 @@ function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing
 const S=60;let flip=false;
 // coordonnées d'affichage : le joueur du bas voit ses pièces partir de sa gauche/bas comme sur la vraie boîte ; en ligne, le joueur 2 voit le plateau tourné
 const D=(r,c)=>flip?[6-c,r]:[r,c];// flip : le joueur 1 est en bas, ses pièces partent du bas
-function pieceSvg(p,dirV,light){// pièce en bois allongée, pointe vers dirV ('r','l','u','d')
-  const c=light?{a:'#f7e2b6',b:'#d9b07a',e:'#9a7444',h:'rgba(255,255,245,.7)'}:{a:'#9a6238',b:'#5e3519',e:'#2a1606',h:'rgba(255,220,180,.35)'};
-  const rot={r:0,d:90,l:180,u:270}[dirV];const g=light?'gSqL':'gSqD';
-  return `<g transform="rotate(${rot})"><ellipse cx="2" cy="6" rx="25" ry="11" fill="rgba(25,14,4,.35)"/><path d="M-24 -10H8L24 0L8 10H-24Q-27 10 -27 7V-7Q-27 -10 -24 -10Z" fill="url(#${g})" stroke="${c.e}" stroke-width="1.4"/><path d="M-22 -7H7L18 0" fill="none" stroke="${c.h}" stroke-width="1.6"/><path d="M8 -10L24 0L8 10" fill="none" stroke="${c.e}" stroke-width="1" opacity=".6"/><circle cx="-14" cy="0" r="2.4" fill="${c.e}" opacity=".55"/></g>`}
+function pieceSvg(p,dirV,light){// navette vernie, pointe vers dirV ('r','l','u','d')
+  const rot={r:0,d:90,l:180,u:270}[dirV];
+  const body='M-24 0C-24 -7.5 -17 -10 -7 -10H7C15 -10 21 -5.5 26 0C21 5.5 15 10 7 10H-7C-17 10 -24 7.5 -24 0Z';
+  const rim=light?'#9c7a4c':'#c9a15e',rw=light?.9:1.3;
+  return `<g transform="translate(2 5)"><g transform="rotate(${rot})"><ellipse rx="27" ry="11" fill="url(#gSqSh)"/></g></g><g transform="rotate(${rot})"><path d="${body}" fill="url(#${light?'gSqPL':'gSqPD'})" stroke="${rim}" stroke-width="${rw}"/><path d="M-19 -5.2C-11 -8 5 -8.2 16 -4.2" fill="none" stroke="#fff" stroke-opacity="${light?.7:.28}" stroke-width="1.8" stroke-linecap="round"/><path d="M-20 5.5C-10 8.2 6 8.2 17 4.6" fill="none" stroke="#000" stroke-opacity="${light?.12:.35}" stroke-width="1.4" stroke-linecap="round"/><circle cx="-12" cy="0" r="2.7" fill="url(#gSqBrass)"/><circle cx="-12.7" cy="-.8" r=".9" fill="#fff8e0" opacity=".8"/></g>`}
 function dirOf(p,s){const back=s>=6;const d=p===1?(back?'l':'r'):(back?'d':'u');return flip?{r:'u',l:'d',u:'l',d:'r'}[d]:d}
 let BASE_KEY='';
-function drawBase(){const key=String(flip);if(key===BASE_KEY&&$('sqpieces'))return;BASE_KEY=key;
-  let g=`<rect x="-14" y="-14" width="${7*S+28}" height="${7*S+28}" rx="22" fill="url(#gSqFrame)"/><rect x="-6" y="-6" width="${7*S+12}" height="${7*S+12}" rx="16" fill="url(#gSqWood)"/><rect x="-6" y="-6" width="${7*S+12}" height="${7*S+12}" rx="16" fill="url(#gCtSheen)"/>`;
-  // zones de départ / demi-tour
-  for(const[r0,c0,w,h]of[[1,0,1,5],[1,6,1,5],[0,1,5,1],[6,1,5,1]]){const[a,b]=D(r0,c0),[a2,b2]=D(r0+h-1,c0+w-1);const r=Math.min(a,a2),c=Math.min(b,b2);g+=`<rect x="${c*S+4}" y="${r*S+4}" width="${(Math.abs(b2-b)+1)*S-8}" height="${(Math.abs(a2-a)+1)*S-8}" rx="10" fill="rgba(90,55,20,.14)"/>`}
-  // rainures des couloirs
-  for(let i=1;i<=5;i++){const[a1,b1]=D(i,0),[a2,b2]=D(i,6);g+=`<line x1="${b1*S+S/2}" y1="${a1*S+S/2}" x2="${b2*S+S/2}" y2="${a2*S+S/2}" stroke="#7a5228" stroke-width="12" stroke-linecap="round" opacity=".55"/><line x1="${b1*S+S/2}" y1="${a1*S+S/2+2}" x2="${b2*S+S/2}" y2="${a2*S+S/2+2}" stroke="rgba(255,240,210,.35)" stroke-width="2" stroke-linecap="round"/>`;
-    const[c1,d1]=D(0,i),[c2,d2]=D(6,i);g+=`<line x1="${d1*S+S/2}" y1="${c1*S+S/2}" x2="${d2*S+S/2}" y2="${c2*S+S/2}" stroke="#7a5228" stroke-width="12" stroke-linecap="round" opacity=".55"/><line x1="${d1*S+S/2+2}" y1="${c1*S+S/2}" x2="${d2*S+S/2+2}" y2="${c2*S+S/2}" stroke="rgba(255,240,210,.35)" stroke-width="2" stroke-linecap="round"/>`}
-  // croisements
-  for(let r=1;r<=5;r++)for(let c=1;c<=5;c++){const[a,b]=D(r,c);g+=`<circle cx="${b*S+S/2}" cy="${a*S+S/2}" r="9" fill="#6e4722" opacity=".7"/><circle cx="${b*S+S/2}" cy="${a*S+S/2}" r="9" fill="none" stroke="rgba(255,240,210,.35)" stroke-width="1.2"/>`}
-  // points de vitesse gravés
-  const dots=(r,c,n,vert)=>{const[a,b]=D(r,c);const[a2,b2]=vert?D(r,c+1):D(r+1,c);const ux=b2-b,uy=a2-a;const cx=b*S+S/2,cy=a*S+S/2;let o='';for(let i=0;i<n;i++){const t=(i-(n-1)/2)*9;const x=cx+ux*t,y=cy+uy*t;o+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#5a3714"/><circle cx="${x-.8}" cy="${y-.8}" r="1.1" fill="rgba(255,240,210,.5)"/>`}return o};
+function drawBase(){const key=String(flip);if(key===BASE_KEY&&$('sqpieces'))return;BASE_KEY=key;const W=7*S;
+  let g=`<rect x="-16" y="-16" width="${W+32}" height="${W+32}" rx="20" fill="url(#gSqFrame2)"/><rect x="-16" y="-16" width="${W+32}" height="${W+32}" rx="20" fill="url(#gQgrain)" opacity=".25"/>
+<rect x="-15" y="-15" width="${W+30}" height="${W+30}" rx="19" fill="none" stroke="rgba(255,230,190,.25)" stroke-width="1.5"/>
+<rect x="-6" y="-6" width="${W+12}" height="${W+12}" rx="12" fill="url(#gSqWalnut)"/><rect x="-6" y="-6" width="${W+12}" height="${W+12}" rx="12" fill="url(#gQgrain)" opacity=".3"/>
+<rect x="-6" y="-6" width="${W+12}" height="${W+12}" rx="12" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="2"/><rect x="0" y="0" width="${W}" height="${W}" rx="8" fill="none" stroke="#c9a15e" stroke-opacity=".75" stroke-width="1.2"/>`;
+  // zones de départ / demi-tour : simple filet doré
+  for(const[r0,c0,w,h]of[[1,0,1,5],[1,6,1,5],[0,1,5,1],[6,1,5,1]]){const[a,b]=D(r0,c0),[a2,b2]=D(r0+h-1,c0+w-1);const rr=Math.min(a,a2),cc=Math.min(b,b2);
+    g+=`<rect x="${cc*S+7}" y="${rr*S+7}" width="${(Math.abs(b2-b)+1)*S-14}" height="${(Math.abs(a2-a)+1)*S-14}" rx="9" fill="rgba(255,235,200,.04)" stroke="#c9a15e" stroke-opacity=".45" stroke-width="1"/>`}
+  // couloirs : filets dorés incrustés
+  const line=(r1,c1,r2,c2)=>{const[a1,b1]=D(r1,c1),[a2,b2]=D(r2,c2);const x1=b1*S+S/2,y1=a1*S+S/2,x2=b2*S+S/2,y2=a2*S+S/2;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(0,0,0,.3)" stroke-width="3.8" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d6b26a" stroke-width="2.3" stroke-linecap="round"/>`};
+  for(let i=1;i<=5;i++)g+=line(i,0,i,6)+line(0,i,6,i);
+  // clous de laiton aux croisements
+  for(let r=1;r<=5;r++)for(let c=1;c<=5;c++){const[a,b]=D(r,c);const x=b*S+S/2,y=a*S+S/2;g+=`<circle cx="${x}" cy="${y+.8}" r="5" fill="rgba(0,0,0,.4)"/><circle cx="${x}" cy="${y}" r="4.4" fill="url(#gSqBrass)"/><circle cx="${x-1.3}" cy="${y-1.4}" r="1.3" fill="#fff8e0" opacity=".85"/>`}
+  // perles de vitesse
+  const dots=(r,c,n,vert)=>{const[a,b]=D(r,c);const[a2,b2]=vert?D(r,c+1):D(r+1,c);const ux=b2-b,uy=a2-a;const cx=b*S+S/2,cy=a*S+S/2;let o='';for(let i=0;i<n;i++){const t=(i-(n-1)/2)*9;const x=cx+ux*t,y=cy+uy*t;o+=`<circle cx="${x}" cy="${y+.7}" r="3.2" fill="rgba(0,0,0,.45)"/><circle cx="${x}" cy="${y}" r="2.8" fill="url(#gSqBrass)"/><circle cx="${x-.8}" cy="${y-.9}" r=".9" fill="#fff8e0" opacity=".85"/>`}return o};
   for(let k=0;k<5;k++){g+=dots(k+1,0,OUT[1][k],false)+dots(k+1,6,BACK[1][k],false)+dots(6,k+1,OUT[2][k],true)+dots(0,k+1,BACK[2][k],true)}
-  g+=`<path d="M${-6+12} ${-6}H${7*S-6}" stroke="rgba(255,245,220,.5)" stroke-width="1.5"/>`;
+  g+=`<rect x="-6" y="-6" width="${W+12}" height="${W+12}" rx="12" fill="url(#gCtSheen)"/>`;
   $('sbd').innerHTML=`<g>${g}</g><g id="sqpieces"></g>`;PIECE_EL={}}
 let PIECE_EL={};
 function bar(k,isMe){
@@ -3402,8 +3415,8 @@ function render(){
   for(const pl of[1,2])for(let k=0;k<5;k++){const st=arr(G,pl)[k],id=pl+'-'+k;seen.add(id);let el=PIECE_EL[id];
     if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','sqp');el.dataset.p=pl;el.dataset.k=k;layer.appendChild(el);PIECE_EL[id]=el;el._key=''}
     const done=st===12;const[r,c]=cellOf(pl,k,done?0:st);const[a,b]=D(r,c);const dv=dirOf(pl,st);
-    const key=dv+(sel===k&&p===pl?'s':'')+(done?'d':'');if(el._key!==key){el._key=key;el.innerHTML=(sel===k&&p===pl&&!done?`<circle r="27" fill="rgba(255,246,220,.22)" stroke="rgba(255,244,214,.8)" stroke-width="2"/>`:'')+pieceSvg(pl,dv,pl===1)}
-    el.style.transform=`translate(${b*S+S/2}px,${a*S+S/2}px)${sel===k&&p===pl?' scale(1.08)':''}`;el.style.opacity=done?'0':'1';el.style.pointerEvents=done?'none':''}
+    const key=dv+(sel===k&&p===pl?'s':'')+(done?'d':'');if(el._key!==key){el._key=key;el.innerHTML=pieceSvg(pl,dv,pl===1)}
+    el.style.transform=`translate(${b*S+S/2}px,${a*S+S/2}px)${sel===k&&p===pl?' translate(0px,-4px) scale(1.14)':''}`;el.style.opacity=done?'0':'1';el.style.pointerEvents=done?'none':''}
   // statut
   let bb='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){bb='En attente de ton adversaire';sub='Envoie-lui ce code.'}
@@ -3442,8 +3455,8 @@ function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');retur
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
  const Q=(x0,z0,x1,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
  let g=`<ellipse cx="0" cy="${P(210,440)[1]+28}" rx="250" ry="22" fill="rgba(0,0,0,.3)"/>`;
- const F=Q(-14,-14,434,434);g+=`<polygon points="${pt([F[3],F[2],[F[2][0],F[2][1]+20],[F[3][0],F[3][1]+20]])}" fill="#6e4a22"/><polygon points="${pt(F)}" fill="url(#gSqFrame)" stroke="#6e4a22" stroke-width="3" stroke-linejoin="round"/><polygon points="${pt(Q(-4,-4,424,424))}" fill="url(#gSqWood)"/>`;
- for(let i=1;i<=5;i++){const a=P(30,i*60+30),b=P(390,i*60+30);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#7a5228" stroke-width="${9*a[2]}" stroke-linecap="round" opacity=".55"/>`;const c=P(i*60+30,30),d=P(i*60+30,390);g+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#7a5228" stroke-width="${9*d[2]}" stroke-linecap="round" opacity=".55"/>`}
+ const F=Q(-14,-14,434,434);g+=`<polygon points="${pt([F[3],F[2],[F[2][0],F[2][1]+20],[F[3][0],F[3][1]+20]])}" fill="#2a180c"/><polygon points="${pt(F)}" fill="url(#gSqFrame2)" stroke="#2a180c" stroke-width="3" stroke-linejoin="round"/><polygon points="${pt(Q(-4,-4,424,424))}" fill="url(#gSqWalnut)"/><polygon points="${pt(Q(4,4,416,416))}" fill="none" stroke="#c9a15e" stroke-opacity=".7" stroke-width="1.5"/>`;
+ for(let i=1;i<=5;i++){const a=P(30,i*60+30),b=P(390,i*60+30);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#d4af68" stroke-width="${2.2*a[2]}" stroke-linecap="round"/>`;const c=P(i*60+30,30),d=P(i*60+30,390);g+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#d4af68" stroke-width="${2.2*d[2]}" stroke-linecap="round"/>`}
  const pcs=[[1,2,90,'r'],[1,4,270,'r'],[1,1,330,'l'],[2,1,150,'u'],[2,3,90,'d'],[2,5,270,'u'],[1,5,30,'r'],[2,2,390,'u']];
  const all=pcs.map(([pl,lane,pos,d])=>{const X=pl===1?pos:lane*60+30,Z=pl===1?lane*60+30:pos;return[Z,X,pl,d]}).sort((a,b)=>a[0]-b[0]);
  for(const[Z,X,pl,d]of all){const[a,b,k]=P(X,Z);g+=`<g transform="translate(${a} ${b}) scale(${k*1.25} ${k*1.25*.75})">${pieceSvg(pl,d,pl===1)}</g>`}
