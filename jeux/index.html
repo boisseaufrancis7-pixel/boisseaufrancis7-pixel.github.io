@@ -556,6 +556,8 @@ details li{margin:6px 0;color:#f0e4d4}
     <radialGradient id="gBirch" cx="35%" cy="28%" r="95%"><stop offset="0" stop-color="#f0d6a6"/><stop offset=".7" stop-color="#d8b07a"/><stop offset="1" stop-color="#c49a62"/></radialGradient>
     <radialGradient id="gStarL" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#fff4da"/><stop offset=".55" stop-color="#ecc890"/><stop offset="1" stop-color="#c8955a"/></radialGradient>
     <radialGradient id="gStarD" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#b8784a"/><stop offset=".55" stop-color="#6a3618"/><stop offset="1" stop-color="#341606"/></radialGradient>
+    <radialGradient id="gNavy" cx="35%" cy="28%" r="95%"><stop offset="0" stop-color="#2d3f6e"/><stop offset=".65" stop-color="#1b274a"/><stop offset="1" stop-color="#121a33"/></radialGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dca4"/><stop offset=".5" stop-color="#c9a15e"/><stop offset="1" stop-color="#e8c987"/></linearGradient>
     <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
 </div>
@@ -1961,10 +1963,15 @@ const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn==
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 // étoile en bois
 const starPts=(cx,cy,R,r)=>{const a=[];for(let k=0;k<10;k++){const t=-Math.PI/2+k*Math.PI/5,rr=k%2?r:R;a.push((cx+rr*Math.cos(t)).toFixed(1)+','+(cy+rr*Math.sin(t)).toFixed(1))}return a.join(' ')};
-function star(p,cx,cy,s=1,extra=''){const L=p===1,R=40*s,r=17*s;
-  return `<g ${extra}><polygon points="${starPts(cx+3*s,cy+7*s,R,r)}" fill="rgba(10,10,30,.45)"/><polygon points="${starPts(cx,cy+5*s,R,r)}" fill="${L?'#a7783f':'#2a1204'}"/>
-<polygon points="${starPts(cx,cy,R,r)}" fill="url(#${L?'gStarL':'gStarD'})" stroke="${L?'#8a5d2c':'#140700'}" stroke-width="${1.2*s}" stroke-linejoin="round"/>
-<polygon points="${starPts(cx,cy-1.5*s,R*.55,r*.55)}" fill="rgba(255,255,255,${L?.28:.12})"/></g>`}
+function star(p,cx,cy,s=1,extra=''){const L=p===1,R=40*s,r=18*s;
+  const lo=L?[176,124,66]:[46,20,6],hi=L?[255,240,208]:[178,112,66];
+  const mix=t=>'rgb('+lo.map((v,i)=>Math.round(v+(hi[i]-v)*t)).join(',')+')';
+  const P=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)],f=v=>v.map(n=>n.toFixed(1)).join(',');
+  const light=-2.2;let facets='';
+  for(let k=0;k<5;k++){const at=-Math.PI/2+k*2*Math.PI/5,ai1=at+Math.PI/5,ai0=at-Math.PI/5;const T=P(R,at),I1=P(r,ai1),I0=P(r,ai0),C=[cx,cy];
+    for(const[I,ang]of[[I0,at-Math.PI/10],[I1,at+Math.PI/10]]){const t=.5+.5*Math.cos(ang-light);facets+=`<polygon points="${f(C)} ${f(T)} ${f(I)}" fill="${mix(.15+.8*t)}"/>`}}
+  return `<g ${extra}><polygon points="${starPts(cx+3*s,cy+8*s,R,r)}" fill="rgba(5,8,25,.5)"/><polygon points="${starPts(cx,cy+5*s,R,r)}" fill="${L?'#8a5d2c':'#1a0802'}" stroke="${L?'#7a5024':'#0c0400'}" stroke-width="${1.5*s}" stroke-linejoin="round"/>
+${facets}<polygon points="${starPts(cx,cy,R,r)}" fill="none" stroke="${L?'#9a6a34':'#120600'}" stroke-width="${1.4*s}" stroke-linejoin="round"/></g>`}
 const miniStar=p=>`<svg viewBox="-46 -46 92 98" aria-hidden="true">${star(p,0,0)}</svg>`;
 
 async function commit(n){sel=-1;pend=-1;n=clockify(G,n);
@@ -1994,15 +2001,14 @@ function render(){
   const bottom=mode==='local'?1:s,top=3-bottom;
   $('ktop').innerHTML=bar(top,false);$('kbot').innerHTML=bar(bottom,true);
   // plateau
-  let h=`<rect x="-72" y="-64" width="544" height="544" rx="34" fill="#1a1006" opacity=".55"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#gBirch)"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#grain)" opacity=".5"/>
-<rect x="-70" y="-70" width="540" height="540" rx="32" fill="none" stroke="rgba(255,250,235,.5)" stroke-width="2.5"/><rect x="-48" y="-48" width="496" height="496" rx="18" fill="none" stroke="rgba(90,55,20,.35)" stroke-width="2"/>`;
-  // lignes gravées
+  let h=`<rect x="-72" y="-62" width="544" height="544" rx="34" fill="#05070f" opacity=".6"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#gNavy)"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#grain)" opacity=".25"/>
+<rect x="-70" y="-70" width="540" height="540" rx="32" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/><rect x="-54" y="-54" width="508" height="508" rx="20" fill="none" stroke="#d9b47a" stroke-width="2.2" opacity=".8"/><rect x="-47" y="-47" width="494" height="494" rx="16" fill="none" stroke="#d9b47a" stroke-width="1" opacity=".5"/>`;
+  for(const[x,y,r]of[[-30,-22,2.2],[430,-34,1.6],[455,210,2],[-38,300,1.5],[120,452,1.8],[350,445,2.4],[-20,445,1.4],[448,440,1.7],[240,-38,1.5],[-42,120,1.9]])h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#f6e3b4" opacity=".85"/><circle cx="${x}" cy="${y}" r="${r*3}" fill="#f6e3b4" opacity=".08"/>`;
   let L='';for(let k=0;k<5;k++){L+=`M0 ${k*100}H400M${k*100} 0V400`}
   for(let k=-4;k<=4;k++){const a=Math.max(0,k),b=Math.min(4,4+k);L+=`M${a*100} ${(a-k)*100}L${b*100} ${(b-k)*100}`}
   for(let k=0;k<=8;k++){const a=Math.max(0,k-4),b=Math.min(4,k);L+=`M${a*100} ${(k-a)*100}L${b*100} ${(k-b)*100}`}
-  h+=`<path d="${L}" stroke="rgba(255,248,230,.55)" stroke-width="5" transform="translate(0 1.5)"/><path d="${L}" stroke="#7a5228" stroke-width="3.5" stroke-linecap="round"/>`;
-  // emplacements en étoile
-  for(let i=0;i<25;i++){const[x,y]=XY(i);h+=`<polygon points="${starPts(x,y+1.5,30,13)}" fill="rgba(255,250,235,.55)"/><polygon points="${starPts(x,y,30,13)}" fill="#c99d63"/><polygon points="${starPts(x,y+2,24,10.5)}" fill="#d9b47e"/>`}
+  h+=`<path d="${L}" stroke="#05070f" stroke-width="4.5" opacity=".55" transform="translate(0 1.5)"/><path d="${L}" stroke="url(#gGold)" stroke-width="2.6" stroke-linecap="round"/>`;
+  for(let i=0;i<25;i++){const[x,y]=XY(i);h+=`<circle cx="${x}" cy="${y}" r="30" fill="#0d1428"/><circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#d9b47a" stroke-width="1.6" opacity=".7"/><polygon points="${starPts(x,y,15,6.5)}" fill="#d9b47a" opacity=".75"/>`}
   // dernier carré
   if(G.status==='done'&&G.sq?.length){const pts=G.sq.map(XY);const cx=pts.reduce((a,v)=>a+v[0],0)/4,cy=pts.reduce((a,v)=>a+v[1],0)/4;pts.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
     h+=`<polygon points="${pts.map(v=>v.join(',')).join(' ')}" fill="rgba(255,209,102,.25)" stroke="#ffd166" stroke-width="8" stroke-linejoin="round"/>`}
@@ -2065,15 +2071,15 @@ function savedAI(){try{const g=JSON.parse(store.get('qomet.ai')||'null');return 
 {const T=.62,P=(X,Z,Y=0)=>{const k=1-(470-Z)/540*.18;return[(X-200)*k,Z*T*k-Y*k,k]};
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
  const F=[[-72,-72],[472,-72],[472,472],[-72,472]];
- let g=`<polygon points="${pt(F.map(([x,z])=>P(x,z,0)))} ${pt([P(472,472,-26),P(-72,472,-26)])}" fill="#5a3a18"/><polygon points="${pt(F.map(([x,z])=>P(x,z,0)))}" fill="url(#gBirch)" stroke="#8a6234" stroke-width="5" stroke-linejoin="round"/>`;
+ let g=`<polygon points="${pt(F.map(([x,z])=>P(x,z,0)))} ${pt([P(472,472,-26),P(-72,472,-26)])}" fill="#0a0f20"/><polygon points="${pt(F.map(([x,z])=>P(x,z,0)))}" fill="url(#gNavy)" stroke="#d9b47a" stroke-width="4" stroke-linejoin="round"/>`;
  let L='';const seg=(a,b,c,d)=>{const p1=P(a,b),p2=P(c,d);L+=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`};
  for(let k=0;k<5;k++){seg(0,k*100,400,k*100);seg(k*100,0,k*100,400)}
  for(let k=-4;k<=4;k++){const a=Math.max(0,k),b=Math.min(4,4+k);seg(a*100,(a-k)*100,b*100,(b-k)*100)}
  for(let k=0;k<=8;k++){const a=Math.max(0,k-4),b=Math.min(4,k);seg(a*100,(k-a)*100,b*100,(k-b)*100)}
- g+=`<path d="${L}" stroke="#7a5228" stroke-width="4" stroke-linecap="round"/>`;
+ g+=`<path d="${L}" stroke="#d9b47a" stroke-width="3" stroke-linecap="round"/>`;
  const S=[[0,0,1],[0,2,1],[2,0,1],[1,3,2],[3,1,2],[3,3,2],[4,4,1],[2,2,0]];
  S.sort((a,b)=>a[0]-b[0]);
- for(let i=0;i<25;i++){const[r,c]=RC(i);const[x,y,k]=P(c*100,r*100);g+=`<ellipse cx="${x}" cy="${y}" rx="${24*k}" ry="${14*k}" fill="#c49a62"/>`}
+ for(let i=0;i<25;i++){const[r,c]=RC(i);const[x,y,k]=P(c*100,r*100);g+=`<ellipse cx="${x}" cy="${y}" rx="${22*k}" ry="${13*k}" fill="#0d1428" stroke="#d9b47a" stroke-width="1.5"/>`}
  for(const[r,c,pl]of S){if(!pl)continue;const[x,y,k]=P(c*100,r*100,14);g+=`<g transform="translate(${x} ${y}) scale(${k*.95} ${k*.95})">${star(pl,0,0)}</g>`}
  $('kLogo').innerHTML=`<svg viewBox="-330 -110 660 470">${g}</svg>`}
 
