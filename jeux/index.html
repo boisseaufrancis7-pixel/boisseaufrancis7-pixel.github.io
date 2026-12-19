@@ -2642,7 +2642,6 @@ function render(){
   let g=`<rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQframe)"/><rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQgrain)" opacity=".22"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQw)"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQgrain)" opacity=".16"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="none" stroke="rgba(90,58,25,.35)" stroke-width="2"/><rect x="-26.5" y="-60.5" width="453" height="487" rx="33" fill="none" stroke="rgba(255,240,210,.35)" stroke-width="1.5"/>`;
   for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi),cy=y+8;
     g+=`<circle cx="${x}" cy="${cy}" r="41" fill="url(#gQcup)"/><circle cx="${x}" cy="${cy}" r="40.5" fill="none" stroke="url(#gQrim)" stroke-width="2.2"/>`;
-    if(tg.has(i))g+=`<circle cx="${x}" cy="${cy}" r="39" fill="rgba(255,246,220,.20)"/><circle cx="${x}" cy="${cy}" r="42.5" fill="none" stroke="rgba(255,244,214,.85)" stroke-width="2.5"/>`;
     if(line.has(i))g+=`<circle cx="${x}" cy="${cy}" r="43" fill="none" stroke="#f2c14e" stroke-width="4"/>`}
   if(lm&&lm.path&&lm.path.length){const pts=[lm.from,...lm.path].map(i=>{const[x,y]=C(i);return x+','+(y+8)}).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="rgba(255,250,236,${cur?.55:.3})" stroke-width="${cur?5:4}" stroke-linecap="round" stroke-linejoin="round"/>`;const[fx,fy]=C(lm.from);g+=`<circle cx="${fx}" cy="${fy+8}" r="6" fill="rgba(255,250,236,${cur?.7:.4})"/>`}
   const dropAt=cur&&cur.path.length?cur.path[cur.path.length-1]:-1;
@@ -2663,7 +2662,7 @@ function render(){
   else if(G.status==='done'&&G.reason==='gift'){bb=win(G.winner);sub='Le dernier coup lui a fait un alignement.'}
   else if(G.status==='done'){bb='Alignement ! '+win(G.winner);sub='Quatre galets visibles de sa couleur.'}
   else if(!mt){bb=`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
-  else if(!pend){bb=(mode==='local'?nm(p)+' : ':'')+'Pose ton galet sur une pile';sub='Touche une pile éclairée, puis égraine-la.'}
+  else if(!pend){bb=(mode==='local'?nm(p)+' : ':'')+'Pose ton galet sur une pile';sub='Touche une pile, puis égraine-la.'}
   else{const n=pend.hand.length;bb='Égraine ta pile';sub=`Glisse le doigt ou touche les cases voisines. ${n} galet${n>1?'s':''} en main.`}
   if(!slot&&G.status==='playing')slot=`<svg viewBox="-40 -30 80 60" aria-hidden="true">${peb(String(p),0,0,1,2)}</svg>`;$('wstatus').innerHTML=`<div class="slot">${slot}</div><div class="msg"><b>${esc(bb)}</b><span>${esc(sub)}</span></div>`;
   let a='';
