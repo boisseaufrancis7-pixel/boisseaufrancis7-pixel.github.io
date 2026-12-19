@@ -3,7 +3,7 @@
   "short_name": "Jeux en bois",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#6f4e35",
   "theme_color": "#6f4e35",
@@ -25,10 +25,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "display_override": [
-    "fullscreen",
-    "standalone"
   ],
   "id": "./"
 }

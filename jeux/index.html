@@ -11,7 +11,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+.fsbtn{margin-left:auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}.fsbtn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
@@ -459,6 +461,14 @@ window.APP={
  document.getElementById('dots').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const idx=APP.games.indexOf(b.dataset.g)+1;pager.scrollTo({left:idx*pager.clientWidth,behavior:'smooth'})});
  document.addEventListener('keydown',e=>{if(pager.hidden||e.target.closest('input,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){APP.clones();const i=APP.games.indexOf(APP.cur)+1+(e.key==='ArrowRight'?1:-1);pager.scrollTo({left:i*pager.clientWidth,behavior:'smooth'})}});
  addEventListener('resize',()=>{if(!pager.hidden)pager.scrollTo({left:(APP.games.indexOf(APP.cur)+1)*pager.clientWidth,behavior:'instant'})});}
+{const el=document.documentElement,can=!!(el.requestFullscreen||el.webkitRequestFullscreen);
+ const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const ic=on=>on?'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+ const draw=()=>document.querySelectorAll('.fsbtn').forEach(b=>{b.innerHTML=ic(isFs());b.setAttribute('aria-label',isFs()?'Quitter le plein écran':'Plein écran')});
+ if(can){document.querySelectorAll('#pager .brand').forEach(br=>{const b=document.createElement('button');b.className='fsbtn';br.appendChild(b)});draw();
+  document.addEventListener('click',e=>{if(!e.target.closest('.fsbtn'))return;try{if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}}catch(err){}});
+  document.addEventListener('fullscreenchange',()=>{draw();APP.clones()});document.addEventListener('webkitfullscreenchange',draw)}}
+
 </script>
 
 <script>
