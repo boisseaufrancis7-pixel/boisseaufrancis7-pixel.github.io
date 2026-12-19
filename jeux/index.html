@@ -12,6 +12,27 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+body.quantik{--bg:#33373b;--panel:#1f2225;--panel2:#2b2f33;--line:#464c52;--mute:#cdd3d9;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#464b50 0%,#33373b 55%,#222528 100%);background-color:var(--bg)}
+body.quantik input,body.quantik .code{background:#16181a}
+.nlogo{width:130px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.nwrap{width:min(100%,540px);margin:0 auto;padding:2px 2px 6px}
+.nboard{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2.6vw,14px);padding:clamp(26px,9vw,50px) clamp(12px,3.6vw,20px) clamp(12px,3.6vw,20px);border-radius:22px;background:radial-gradient(ellipse 90% 70% at 35% 25%,rgba(255,250,235,.35),transparent 60%),repeating-linear-gradient(94deg,rgba(120,80,40,.07) 0 3px,transparent 3px 11px),linear-gradient(160deg,#e9c992,#d3a768 55%,#b98a4f);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(90,55,20,.45),0 10px 24px rgba(0,0,0,.45)}
+.nz{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,2.2vw,12px);padding:clamp(7px,2.4vw,12px);border-radius:14px;background:rgba(255,244,222,.22);box-shadow:inset 0 1px 3px rgba(80,45,15,.35)}
+.nz:nth-child(2),.nz:nth-child(3){background:linear-gradient(160deg,#8a5a32,#6b4122);box-shadow:inset 0 2px 5px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.3)}
+#nboard .cell{aspect-ratio:1;--hole:#8d6438}
+#nboard .nz:nth-child(2) .cell,#nboard .nz:nth-child(3) .cell{background:radial-gradient(circle at 50% 40%,#3e2412,#55331b 60%,#6e4626)}
+#nboard .cell.can{box-shadow:inset 0 4px 8px rgba(0,0,0,.45),0 0 0 3px rgba(255,238,200,.85),0 0 12px rgba(255,230,180,.45)}
+#nboard .cell svg{width:96%;height:134%;bottom:10%}
+.ntray{order:5;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:12px;padding:8px 10px}
+.nrow{display:flex;align-items:center;gap:8px}.nrow>span{width:64px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.nh{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nh .pc{position:relative;aspect-ratio:auto;height:clamp(50px,13vw,68px);background:#2c3034;border-radius:10px}
+.nh .pc svg{height:100%;width:auto}
+.nh .pc b{position:absolute;right:4px;top:2px;font-size:11px;color:var(--mute);font-weight:600}
+.nh .pc.pend{background:#4a4f55;box-shadow:0 0 0 2px #f2e6d0}
+.nh .pc:not(:disabled):hover{background:#3b4045}
+.nh .pc:disabled{opacity:.55}
+#ngame .dock{border-radius:12px;min-height:76px}#ngame .toprow{gap:8px}#ngame .pbar{gap:8px}#nback{padding:0 10px;font-size:13px}#ngame .av{width:36px;height:36px}#ngame .clk{min-width:58px;padding:6px 8px}
 body.qomet{--bg:#1e2a48;--panel:#131c33;--panel2:#1d2a4a;--line:#2f416b;--mute:#c3cfe8;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.3px) 0 0/22px 22px,radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#2c3c66 0%,#1e2a48 55%,#121a30 100%);background-color:var(--bg)}
 body.qomet input,body.qomet .code{background:#0c1324}
 .klogo{width:130px;filter:drop-shadow(0 3px 4px rgba(5,8,20,.5))}
@@ -152,7 +173,7 @@ body.pylos{--bg:#6e2628;--panel:#45181a;--panel2:#5c2224;--line:#7a3335;--mute:#
 .tcs button[aria-pressed=true],.lv button[aria-pressed=true]{background:#5a92d4!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
 body.pylos .tcs button[aria-pressed=true],body.pylos .lv button[aria-pressed=true]{background:#5a92d4;color:#fff;box-shadow:0 0 0 3px #fff}
 body.pylos input,body.pylos .code{background:#3e1617}
-.yplay,.rplay,.xplay,.kplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
+.yplay,.rplay,.xplay,.kplay,.nplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
 .ystage{}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
@@ -175,7 +196,7 @@ body.pylos input,body.pylos .code{background:#3e1617}
 #pager>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 
 #dots{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:2px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;background:rgba(20,10,6,.75);backdrop-filter:blur(6px);border-radius:999px;padding:5px}
-#dots button{min-height:36px;padding:0 11px;border-radius:999px;background:transparent;color:#d8c6b4;font-size:13px;flex:none;white-space:nowrap}
+#dots button{min-height:34px;padding:0 9px;border-radius:999px;background:transparent;color:#d8c6b4;font-size:12.5px;flex:none;white-space:nowrap}
 #dots button[aria-current=true]{background:#f7f0e6;color:#2b1d12}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:8px;background:rgba(25,14,8,.92);backdrop-filter:blur(6px);padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
 #tabs button{flex:0 1 180px;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;font-size:12px;color:#cdbba6;min-height:52px;padding:4px}
@@ -477,9 +498,67 @@ details li{margin:6px 0;color:#f0e4d4}
         </details>
       </div>
     </main>
+    <main id="nlobby">
+      <div class="brand"><div class="nlogo" id="nLogo" aria-hidden="true"></div><h1>Quantik</h1></div>
+
+      <section class="playbox">
+        <p class="lbl">Temps de partie</p>
+        <div class="tcs" id="ntcs"></div>
+        <p class="lbl">Niveau</p>
+        <div class="lv" id="nLv"></div>
+        <button class="go big nplay" id="nplay">Jouer une partie</button>
+        <button class="ghost" id="nresume" hidden>Reprendre la partie en cours</button>
+      </section>
+
+      <div class="menu">
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M11.5 19c.6-3 2.4-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>
+          </span><span class="mt"><b>Jouer avec quelqu'un</b><small>En ligne, chacun sur son téléphone</small></span><span class="chev">›</span></summary>
+          <div class="mbody">
+            <label class="lbl" for="nname">Ton nom</label>
+            <input id="nname" maxlength="20" placeholder="Ex. Francis" autocomplete="nicnname">
+            <p class="muted" id="ntcInfo" style="margin:0"></p>
+            <button class="go" id="ncreate">Créer une partie</button>
+            <div class="joinrow"><input id="njoinCode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters"><button id="njoin">Rejoindre</button></div>
+            <p class="note" id="nnetNote" hidden></p>
+            <p class="lbl" style="margin-top:14px">Tes parties</p>
+            <div class="list" id="ngames"><p class="muted">Connexion…</p></div>
+          </div>
+        </details>
+
+        <button class="mrow mbtn" id="nlocal"><span class="ic">
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+        </span><span class="mt"><b>Deux joueurs, un téléphone</b><small>On se passe l'appareil à chaque tour</small></span><span class="chev">›</span></button>
+
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
+          </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
+          <ul class="mbody rules">
+            <li>Chacun a 8 pièces : 2 sphères, 2 cylindres, 2 cubes et 2 cônes. Le plateau a 4 zones de 4 cases.</li>
+            <li>À ton tour, pose une de tes pièces sur une case vide.</li>
+            <li>Interdit de poser une forme dans une ligne, une colonne ou une zone où l'adversaire a déjà posé cette même forme.</li>
+            <li>Le premier qui pose la 4e forme différente d'une ligne, d'une colonne ou d'une zone gagne, peu importe à qui sont les autres pièces.</li>
+            <li>Si tu ne peux plus poser aucune pièce à ton tour, tu perds.</li>
+          </ul>
+        </details>
+      </div>
+    </main>
+
     <div class="pgclone" id="cloneF" aria-hidden="true" inert></div>
   </div>
-  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button></nav>
+  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button></nav>
+  <main id="ngame" class="gview" hidden>
+    <div class="stage"><div class="nwrap"><div class="nboard" id="nboard" role="group" aria-label="Plateau de Quantik"></div></div></div>
+    <div class="side">
+      <div class="toprow"><button id="nback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="ntop"></div></div>
+      <div class="dock"><div class="status" id="nstatus"></div><div class="acts" id="nacts"></div></div>
+      <div class="ntray" id="ntray"></div>
+      <div class="resign" id="nrs"></div>
+      <div class="pbar" id="nbot" style="order:3"></div>
+    </div>
+  </main>
   <main id="kgame" class="gview" hidden>
     <div class="stage"><div class="ystage"><svg id="kbd" viewBox="-84 -84 568 576" role="group" aria-label="Plateau de Qomet"></svg></div></div>
     <div class="side">
@@ -564,10 +643,10 @@ details li{margin:6px 0;color:#f0e4d4}
 
 <script>
 window.APP={
-  games:['quarto','pylos','quoridor','quixo','qomet'],
-  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby'},
-  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame'},
-  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
+  games:['quarto','pylos','quoridor','quixo','qomet','quantik'],
+  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby'},
+  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame',quantik:'ngame'},
+  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet','quantik'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
   go(v){
     const pager=document.getElementById('pager'),dots=document.getElementById('dots');
     const mg=Object.keys(this.menus).find(k=>this.menus[k]===v),bg=Object.keys(this.boards).find(k=>this.boards[k]===v);
@@ -581,11 +660,11 @@ window.APP={
   },
   sync(inGame){
     const look=inGame||(!document.getElementById('pager').hidden?this.cur:'quarto');
-    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');
-    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
+    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');
+    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby()}
+    if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby()}
   },
   home(){this.go(this.menus[this.cur])},
   clones(){const strip=n=>{const c=n.cloneNode(true);c.removeAttribute('id');c.hidden=false;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('details[open]').forEach(d=>d.open=false);return c};
@@ -2141,6 +2220,226 @@ QMT.lobby();
   db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('klobby').hidden)renderList()},()=>{$('kgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
 }
 </script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
+const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const SHN=['sphère','cylindre','cube','cône'];
+
+/* ---------- règles ---------- */
+const RC=i=>[i>>2,i&3];
+const GROUPS=[];for(let r=0;r<4;r++)GROUPS.push([0,1,2,3].map(c=>r*4+c));for(let c=0;c<4;c++)GROUPS.push([0,1,2,3].map(r=>r*4+c));
+for(const[zr,zc]of[[0,0],[0,2],[2,0],[2,2]])GROUPS.push([zr*4+zc,zr*4+zc+1,(zr+1)*4+zc,(zr+1)*4+zc+1]);
+const GOF=Array.from({length:16},(_,i)=>GROUPS.filter(g=>g.includes(i)));
+const enc=(p,s)=>p===1?1+s:5+s,own=v=>v?(v<=4?1:2):0,shp=v=>(v-1)%4;
+function legal(b,hand,p,s,i){if(b[i]||!(hand[p][s]>0))return false;const o=3-p;for(const g of GOF[i])for(const x of g){const v=b[x];if(v&&own(v)===o&&shp(v)===s)return false}return true}
+function allMoves(G,p){const out=[];for(let s=0;s<4;s++){if(!(G.hand[p][s]>0))continue;for(let i=0;i<16;i++)if(legal(G.b,G.hand,p,s,i))out.push({s,i})}return out}
+function winAt(b,i){for(const g of GOF[i]){let m=0;for(const x of g){if(!b[x]){m=-1;break}m|=1<<shp(b[x])}if(m===15)return g}return null}
+function fresh(starter,tc=0){return{kind:'quantik',b:Array(16).fill(0),hand:{1:[2,2,2,2],2:[2,2,2,2]},turn:starter,starter,status:'playing',winner:-1,reason:'',last:-1,line:[],tc,clock:{1:tc*1000,2:tc*1000},since:Date.now()}}
+function apply(G,m){const p=G.turn,o=3-p,b=G.b.slice(),hand={1:G.hand[1].slice(),2:G.hand[2].slice()};
+  b[m.i]=enc(p,m.s);hand[p][m.s]--;const n={...G,b,hand,last:m.i};
+  const w=winAt(b,m.i);if(w)return{...n,status:'done',winner:p,reason:'four',line:w};
+  if(!allMoves(n,o).length)return{...n,status:'done',winner:p,reason:'stuck'};
+  return{...n,turn:o}}
+function clockify(o,n){if(!o.tc||o.status!=='playing')return n;const now=Date.now();
+  if(n.turn!==o.turn||n.status!=='playing'){const left=Math.max(0,(o.clock?.[o.turn]??0)-(now-(o.since||now)));return{...n,clock:{...o.clock,[o.turn]:left},since:now}}return n}
+const remain=(G,k)=>{if(!G.tc)return null;let v=G.clock?.[k]??0;if(G.status==='playing'&&G.turn===k)v-=Date.now()-(G.since||Date.now());return Math.max(0,v)};
+const okHand=h=>Array.isArray(h)&&h.length===4&&h.every(x=>Number.isInteger(x)&&x>=0&&x<=2);
+function valid(G){return G&&G.kind==='quantik'&&Array.isArray(G.b)&&G.b.length===16&&G.b.every(x=>Number.isInteger(x)&&x>=0&&x<=8)&&G.hand&&okHand(G.hand[1])&&okHand(G.hand[2])}
+
+/* ---------- intelligence artificielle ---------- */
+class Stop{}let deadline=0,nodes=0;
+function ev(G,p){const o=3-p;let s=0;for(const g of GROUPS){let m=0,n=0;for(const x of g)if(G.b[x]){n++;m|=1<<shp(G.b[x])}
+  const distinct=[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][m];if(distinct===n&&n===3)s+=(G.turn===p?3:-3);else if(distinct===n&&n===2)s+=.3}
+  return s+allMoves({...G},p).length*.05-allMoves({...G},o).length*.05}
+function nega(G,depth,al,be){
+  if((++nodes&255)===0&&performance.now()>deadline)throw new Stop();
+  const p=G.turn,ms=allMoves(G,p);if(!ms.length)return -1000-depth;
+  for(const m of ms){const b=G.b.slice();b[m.i]=enc(p,m.s);if(winAt(b,m.i))return 1000+depth}
+  if(depth<=0)return 0;
+  let best=-1e9;
+  for(const m of ms){const n=apply(G,m);const v=n.status==='done'?(n.winner===p?1000+depth:-1000-depth):-nega(n,depth-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+  return best}
+function aiPlan(G){const p=G.turn,lvl=G.lvl|0,ms=allMoves(G,p).sort(()=>Math.random()-.5);
+  const win=ms.find(m=>{const b=G.b.slice();b[m.i]=enc(p,m.s);return winAt(b,m.i)});
+  const gives=m=>{const n=apply(G,m);if(n.status==='done')return false;return allMoves(n,n.turn).some(q=>{const b=n.b.slice();b[q.i]=enc(n.turn,q.s);return winAt(b,q.i)})};
+  if(lvl===0){if(win&&Math.random()<.5)return win;return ms[0]}
+  if(win)return win;
+  const safe=ms.filter(m=>!gives(m));
+  if(lvl===1)return(safe.length?safe:ms)[0];
+  const [maxD,tm]=[[0,0],[1,0],[3,900],[5,1700],[16,2800]][lvl];
+  let bestM=(safe.length?safe:ms)[0];deadline=performance.now()+tm;
+  const ordered=[...safe,...ms.filter(m=>!safe.includes(m))];
+  for(let d=1;d<=maxD;d++){
+    try{let best=-1e9,mv=null;for(const m of ordered){const n=apply(G,m);const v=n.status==='done'?(n.winner===p?1e4:-1e4):-nega(n,d-1,-1e9,-best);if(v>best){best=v;mv=m}}
+      if(mv)bestM=mv;if(best>=1000)break}
+    catch(e){if(e instanceof Stop)break;throw e}}
+  return bestM}
+
+/* ---------- état ---------- */
+let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
+let pick=-1,prevKey='',RS_ASK=false;
+$('nname').value=store.get('quarto.name')||'';
+$('nname').addEventListener('input',()=>store.set('quarto.name',$('nname').value.trim()));
+const myName=()=>$('nname').value.trim()||store.get('quarto.name')||'Joueur';
+function localId(){let v=store.get('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);store.set('quarto.id',v)}return v}
+me.id=localId();
+const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id===me.id?2:0);
+const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
+const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
+// pièces en bois (vue de côté, 60×84)
+function qpiece(p,s,cls=''){const L=p===1;const c=L?{f:'#f6dcaa',s:'#d9ac68',e:'#8c6232',h:'#fff3d6'}:{f:'#9a6238',s:'#6f4122',e:'#2e1708',h:'#b77a4b'};
+  let g=`<ellipse cx="30" cy="77" rx="24" ry="5" fill="rgba(0,0,0,.35)"/>`;
+  if(s===0)g+=`<circle cx="30" cy="50" r="22" fill="url(#${L?'gL':'gD'})" stroke="${c.e}" stroke-width="1"/>`;
+  else if(s===1)g+=`<path d="M10 30V70A20 7 0 0 0 50 70V30Z" fill="${c.s}" stroke="${c.e}" stroke-width="1"/><path d="M15 34V72A20 7 0 0 0 26 76V37Z" fill="${c.f}" opacity=".7"/><ellipse cx="30" cy="30" rx="20" ry="7" fill="${c.h}" stroke="${c.e}" stroke-width="1"/>`;
+  else if(s===2)g+=`<polygon points="10,36 30,45 30,76 10,67" fill="${c.f}" stroke="${c.e}" stroke-width="1"/><polygon points="30,45 50,36 50,67 30,76" fill="${c.s}" stroke="${c.e}" stroke-width="1"/><polygon points="10,36 30,27 50,36 30,45" fill="${c.h}" stroke="${c.e}" stroke-width="1"/>`;
+  else g+=`<path d="M30 16L52 70A22 7.5 0 0 1 8 70Z" fill="${c.s}" stroke="${c.e}" stroke-width="1"/><path d="M30 16L18 73A22 7.5 0 0 0 30 77.5Z" fill="${c.f}" opacity=".85"/><path d="M30 16L24 40" stroke="${c.h}" stroke-width="2" opacity=".6"/>`;
+  return `<svg viewBox="0 0 60 84" class="${cls}" aria-hidden="true">${g}</svg>`}
+
+async function commit(n){pick=-1;n=clockify(G,n);
+  if(mode!=='online'){G=n;render();maybeAI();return}
+  G=n;render();
+  db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
+function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
+  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const m=aiPlan(G);pick=m.s;render();
+    aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;pick=-1;G=clockify(G,apply(G,m));render()},550)},600)}
+
+/* ---------- rendu ---------- */
+let flip=false;const VI=i=>flip?15-i:i;
+function bar(k,isMe){
+  const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
+  const label=mode==='local'?'':(isMe?'Toi':'Adversaire');
+  const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="nlvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
+  return `<div class="av yav">${qpiece(k,0)}</div>
+<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Pièces restantes">${G.hand[k].reduce((a,b)=>a+b,0)}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
+${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-nk="${k}">${fmt(remain(G,k))}</span>`:''}`}
+function render(){
+  if(!G)return;
+  const s=side()||1,mt=myTurn()&&!busy,p=G.turn;
+  flip=mode==='online'&&s===2;
+  const bottom=mode==='local'?1:s,top=3-bottom;
+  $('ntop').innerHTML=bar(top,false);$('nbot').innerHTML=bar(bottom,true);
+  const line=G.status==='done'?new Set(G.line||[]):new Set();
+  const can=new Set();if(mt&&pick>=0)for(let i=0;i<16;i++)if(legal(G.b,G.hand,p,pick,i))can.add(i);
+  let zh='';for(let z=0;z<4;z++){const zr=z>>1,zc=z&1;let ch='';for(const[dr,dc]of[[0,0],[0,1],[1,0],[1,1]]){const vi=(zr*2+dr)*4+zc*2+dc,i=VI(vi),v=G.b[i];
+    const cls='cell'+(can.has(i)?' can':'')+(line.has(i)?' win':'');
+    ch+=`<button class="${cls}" data-c="${i}" aria-label="Case ${i+1}">${v?qpiece(own(v),shp(v),i===G.last&&G.status==='playing'?'drop':''):''}</button>`}
+    zh+=`<div class="nz">${ch}</div>`}
+  $('nboard').innerHTML=zh;
+  // réserves
+  const row=(k,active)=>`<div class="nrow"><span>${esc(mode==='local'?nm(k):(k===s?'Toi':nm(k)))}</span><div class="nh">${[0,1,2,3].map(sh=>`<button class="pc${pick===sh&&active?' pend':''}" data-s="${sh}" data-k="${k}" ${active&&G.hand[k][sh]>0?'':'disabled'} aria-label="${SHN[sh]}">${G.hand[k][sh]>0?qpiece(k,sh):''}<b>${G.hand[k][sh]}</b></button>`).join('')}</div></div>`;
+  $('ntray').innerHTML=row(top,mt&&p===top)+row(bottom,mt&&p===bottom);
+  // statut
+  let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
+  if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const Lz=3-G.winner;b=mode==='local'?nm(Lz)+' abandonne':(Lz===s?'Tu as abandonné':nm(Lz)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
+  else if(G.status==='done'&&G.reason==='time'){const Lz=3-G.winner;b='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&Lz===s?'Tu n\'as':nm(Lz)+' n\'a')+' plus de temps.'}
+  else if(G.status==='done'&&G.reason==='stuck'){const Lz=3-G.winner;b=win(G.winner);sub=(mode!=='local'&&Lz===s?'Tu ne peux':nm(Lz)+' ne peut')+' plus poser aucune pièce.'}
+  else if(G.status==='done'){b='Quantik ! '+win(G.winner);sub='Quatre formes différentes réunies.'}
+  else if(!mt){b=`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
+  else if(pick<0){b=(mode==='local'?nm(p)+' : ':'')+'Choisis une pièce';sub='Touche une de tes formes en bas.'}
+  else{b='Pose ta '+SHN[pick];sub=can.size?'Touche une case éclairée.':'Aucune case permise pour cette forme : choisis-en une autre.'}
+  $('nstatus').innerHTML=`<div class="slot">${G.status==='playing'&&pick>=0?qpiece(p,pick):''}</div><div class="msg"><b>${esc(b)}</b><span>${esc(sub)}</span></div>`;
+  let a='';
+  if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;
+  else if(G.status==='done')a=`<button class="go" id="nrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
+  $('nacts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());$('nrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
+  if(mode==='ai')store.set('quantik.ai',JSON.stringify(G));
+  const key=G.status+G.turn+G.b.join('');if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
+}
+$('ntray').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled||!myTurn())return;const sh=+b.dataset.s;pick=pick===sh?-1:sh;render()});
+$('nboard').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c||!myTurn()||busy)return;const i=+c.dataset.c;
+  if(pick<0){const st=$('nstatus').querySelector('span');if(st)st.textContent='Choisis d\'abord une forme en bas.';return}
+  if(!legal(G.b,G.hand,G.turn,pick,i)){const st=$('nstatus').querySelector('span');if(st)st.textContent=G.b[i]?'Cette case est prise.':'Interdit : l\'adversaire a déjà cette forme dans la ligne, la colonne ou la zone.';return}
+  commit(apply(G,{s:pick,i}))});
+$('nacts').addEventListener('click',e=>{if(e.target.id==='nrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('nrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
+  if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
+  RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
+
+/* ---------- menu ---------- */
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickLv=Math.min(4,Math.max(0,parseInt(store.get('quantik.lvl')??'1')||0));
+function drawTc(){$('ntcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ntcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawLv(){$('nLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+$('ntcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('nLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quantik.lvl',String(pickLv));drawLv()}});
+function savedAI(){try{const g=JSON.parse(store.get('quantik.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.b.some(x=>x)?g:null}catch(e){return null}}
+// logo : plateau 4 zones vu de biais, avec les 4 formes
+{const T=.62,P=(X,Z,Y=0)=>{const k=1-(440-Z)/500*.18;return[(X-200)*k,Z*T*k-Y*k,k]};
+ const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
+ const F=[[-30,-30],[430,-30],[430,430],[-30,430]];
+ let g=`<polygon points="${pt(F.map(([x,z])=>P(x,z,0)))} ${pt([P(430,430,-24),P(-30,430,-24)])}" fill="#3a2410"/><polygon points="${pt(F.map(([x,z])=>P(x,z,0)))}" fill="url(#gWood)" stroke="#7a5228" stroke-width="4" stroke-linejoin="round"/>`;
+ for(const[zx,zz,dark]of[[0,0,0],[200,0,1],[0,200,1],[200,200,0]])g+=`<polygon points="${pt([P(zx+6,zz+6),P(zx+194,zz+6),P(zx+194,zz+194),P(zx+6,zz+194)])}" fill="${dark?'rgba(90,50,20,.22)':'rgba(255,240,210,.12)'}"/>`;
+ const cells=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)cells.push([c*100+50,r*100+50]);
+ for(const[x,z]of cells){const[a,b,k]=P(x,z);g+=`<ellipse cx="${a}" cy="${b}" rx="${36*k}" ry="${21*k}" fill="#7a5530"/>`}
+ for(const[ci,pl,sh]of[[1,1,0],[6,2,1],[4,1,2],[11,2,3],[13,1,3],[2,2,2]]){const[x,z]=cells[ci];const[a,b,k]=P(x,z);g+=`<g transform="translate(${a-30*k*1.3} ${b-74*k*1.3}) scale(${k*1.3})">${qpiece(pl,sh).replace(/<\/?svg[^>]*>/g,'')}</g>`}
+ $('nLogo').innerHTML=`<svg viewBox="-270 -120 540 400">${g}</svg>`}
+
+function show(v){APP.go(v==='lobby'?'nlobby':'ngame')}
+function openAI(lvl,saved){mode='ai';gid=null;pick=-1;RS_ASK=false;store.set('quantik.lvl',String(lvl));
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+document.addEventListener('change',e=>{if(e.target.id==='nlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quantik.lvl',e.target.value);render()}});
+$('nplay').onclick=()=>openAI(pickLv);
+$('nresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
+$('nback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
+$('nlocal').onclick=()=>{mode='local';gid=null;pick=-1;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+
+/* ---------- en ligne ---------- */
+function openOnline(id){
+  if(!db)return;unsubG?.();mode='online';gid=id;G=null;prevKey='';pick=-1;RS_ASK=false;show('game');
+  $('nstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('nboard').innerHTML='';$('ntray').innerHTML='';$('nacts').innerHTML='';
+  const t=setTimeout(()=>{if(!G)$('nstatus').innerHTML='<div class="msg"><b>Connexion impossible pour l\'instant</b><span>Vérifie ta connexion internet.</span></div>'},10000);
+  unsubG=db.doc('games/'+id).onSnapshot(s=>{
+    if(!s.exists){if(!s.metadata.fromCache){clearTimeout(t);$('nstatus').innerHTML='<div class="msg"><b>Partie introuvable</b><span>Vérifie le code.</span></div>'}return}
+    clearTimeout(t);const d=s.data();if(!valid(d)){$('nstatus').innerHTML='<div class="msg"><b>Ce code n\'est pas une partie de Quantik</b><span>Vérifie le jeu choisi.</span></div>';return}
+    const before=G;G=structuredClone(d);if(before&&before.turn!==G.turn)pick=-1;render();
+  },()=>{clearTimeout(t);$('nstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
+async function create(){if(!db||busy)return;busy=true;$('ncreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
+  try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    busy=false;$('ncreate').disabled=false;openOnline(code)}catch(e){busy=false;$('ncreate').disabled=false;netNote(e)}}
+async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
+  try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
+    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
+    else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
+$('ncreate').onclick=create;$('njoin').onclick=()=>join($('njoinCode').value);
+$('njoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('njoinCode').value)});
+function netNote(e){const n=$('nnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
+let tt;function toast(m){const n=$('nnetNote');if(!$('nlobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('nstatus').querySelector('span');if(st)st.textContent=m}}
+function renderList(){const el=$('ngames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+  const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
+  const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
+  if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
+  el.innerHTML=rows.map(({g,kind})=>{const d=g.d,s=d.p1?.id===me.id?1:2,other=d['p'+(3-s)]?.name;let dot='',title='',sub='',btn='';
+    if(kind==='join'){dot='wait';title=(d.p1?.name||'Quelqu\'un')+' t\'attend';sub='Code '+g.id;btn='Rejoindre'}
+    else if(d.status==='waiting'){dot='wait';title='En attente d\'un adversaire';sub='Code '+g.id;btn='Ouvrir'}
+    else if(d.status==='done'){title='Contre '+(other||'?');sub=d.winner===s?'Victoire':'Défaite';btn='Revoir'}
+    else{const mt=d['p'+d.turn]?.id===me.id;dot='on';title='Contre '+(other||'?');sub=mt?'À toi de jouer':'Son tour';btn=mt?'Jouer':'Ouvrir'}
+    return `<div class="g"><span class="dot ${dot}"></span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button data-k="${kind}" data-id="${esc(g.id)}" class="${btn==='Jouer'||btn==='Rejoindre'?'go':''}">${btn}</button></div>`}).join('')}
+$('ngames').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;b.dataset.k==='join'?join(b.dataset.id):openOnline(b.dataset.id)});
+
+/* ---------- chrono ---------- */
+let toSent='';
+setInterval(()=>{if(!G||!G.tc||$('ngame').hidden)return;
+  for(const el of document.querySelectorAll('[data-nk]')){const k=+el.dataset.nk,r=remain(G,k);el.textContent=fmt(r);el.classList.toggle('low',r<20000);el.classList.toggle('run',G.status==='playing'&&G.turn===k)}
+  if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
+
+/* ---------- démarrage ---------- */
+window.QNT={lobby(){drawTc();drawLv();$('nresume').hidden=!savedAI();renderList()}};
+QNT.lobby();
+(async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
+  db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ncreate').disabled=true;$('njoin').disabled=true;return}
+  db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('nlobby').hidden)renderList()},()=>{$('ngames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
+}
+</script>
+
 
 
 
