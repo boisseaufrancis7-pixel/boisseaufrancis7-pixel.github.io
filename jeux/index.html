@@ -2967,8 +2967,7 @@ function pieceSvg(cells,co,S=40,raise=10,extra='',cath=false){ // cells: [[r,c].
   const set=new Set(cells.map(([r,c])=>r*100+c)),has=(r,c)=>set.has(r*100+c);let g='';const rows=[...new Set(cells.map(a=>a[0]))].sort((a,b)=>a-b);
   const win=(x0,yb,w,h)=>{const ya=yb-h+w*.6,yt=yb-h;return `M${x0.toFixed(1)} ${yb.toFixed(1)}V${ya.toFixed(1)}Q${x0.toFixed(1)} ${(yt+w*.2).toFixed(1)} ${(x0+w/2).toFixed(1)} ${yt.toFixed(1)}Q${(x0+w).toFixed(1)} ${(yt+w*.2).toFixed(1)} ${(x0+w).toFixed(1)} ${ya.toFixed(1)}V${yb.toFixed(1)}Z`};
   for(const r of rows){for(const[rr,c]of cells){if(rr!==r)continue;const x=c*S,y=r*S;
-    if(!has(r+1,c)){g+=`<rect x="${x}" y="${y+S-raise}" width="${S}" height="${raise+.5}" fill="${co.side}"/>`;
-      if(raise>=8){const w=S*.11,h=raise-3;let d='';for(const fx of[.22,.445,.67])d+=win(x+S*fx,y+S-1.2,w,h);g+=`<path d="${d}" fill="${co.win}"/>`}}
+    if(!has(r+1,c)){g+=`<rect x="${x}" y="${y+S-raise}" width="${S}" height="${raise+.5}" fill="${co.side}"/>`;}
     g+=`<rect x="${x-.3}" y="${y-raise-.3}" width="${S+.6}" height="${S+.6}" fill="${co.top}"/><rect x="${x}" y="${y-raise}" width="${S}" height="${S}" fill="url(#gCtTiles)" opacity="${co.tile}"/>`}}
   let e='',h='',t='';const I=S*.12;
   for(const[r,c]of cells){const x=c*S,y=r*S-raise,L=!has(r,c-1),R=!has(r,c+1),U=!has(r-1,c),D=!has(r+1,c);
@@ -3007,7 +3006,7 @@ function render(){
   g+=`<rect x="-9" y="-15" width="418" height="424" rx="2" fill="#1d1a16" opacity=".7"/><rect x="0" y="-6" width="400" height="400" fill="#3a352e"/>`;
   {const sh=['#77705f','#6f6859','#7d7564','#6a6455'];let st='';for(let x=0;x<100;x++){const r=(x/10)|0,c=x%10,h=(x*37+r*11)%4;st+=`<rect x="${c*40+1.2}" y="${r*40-6+1.2}" width="37.6" height="37.6" rx="2.5" fill="${sh[h]}"/>`}g+=st+`<rect x="0" y="-6" width="400" height="400" fill="url(#gCtSheen)"/>`}
   for(const[tx,ty]of[[-18,-24],[418,-24],[-18,420],[418,420]]){let n='';for(const k of[-1,1])n+=`M${tx+k*11-4} ${ty-24}h8v7h-8zM${tx+k*11-4} ${ty+17}h8v7h-8zM${tx-24} ${ty+k*11-4}h7v8h-7zM${tx+17} ${ty+k*11-4}h7v8h-7z`;
-    g+=`<rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtWall)" stroke="#2c2924" stroke-width="2"/><rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtStone)" opacity=".6"/><path d="${n}" fill="rgba(15,12,8,.5)"/><rect x="${tx-13}" y="${ty-13}" width="26" height="26" rx="2" fill="#3e3a33" stroke="#2a2621" stroke-width="1.5"/><path d="M${tx-4} ${ty+8}V${ty-1}Q${tx-4} ${ty-7} ${tx} ${ty-9}Q${tx+4} ${ty-7} ${tx+4} ${ty-1}V${ty+8}Z" fill="rgba(242,182,92,.75)"/>`}
+    g+=`<rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtWall)" stroke="#2c2924" stroke-width="2"/><rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtStone)" opacity=".6"/><path d="${n}" fill="rgba(15,12,8,.5)"/><rect x="${tx-13}" y="${ty-13}" width="26" height="26" rx="2" fill="#3e3a33" stroke="#2a2621" stroke-width="1.5"/>`}
   g+=`<g transform="translate(0 -6)">`;
   for(let x=0;x<100;x++){const[r,c]=D(x);const t=G.t[x];if(t&&!G.c[x])g+=`<rect x="${c*40}" y="${r*40}" width="40" height="40" fill="${t===G.light?'rgba(240,226,190,.26)':'rgba(8,6,4,.38)'}"/>`}
   let gl='';for(let k=1;k<10;k++)gl+=`M${k*40} 0v400M0 ${k*40}h400`;g+=`<path d="${gl}" stroke="rgba(110,80,45,.28)" stroke-width="1"/>`;
