@@ -68,17 +68,19 @@ body.quixo input,body.quixo .code{background:#1f101e}
 #game .boardwrap{padding-top:10%}
 .fsbtn{margin-left:auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}.fsbtn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
 /* Pont : remplace le service de données de Claude par Firebase */
 (function(){
-  let db=null;
-  try{if(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId&&window.firebase){firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}}}catch(e){console.warn(e)}
+  const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+  const dbP=(async()=>{if(!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId)||navigator.onLine===false)return null;
+    try{await Promise.race([Promise.all([load(FB+'firebase-app-compat.js'),load(FB+'firebase-firestore-compat.js')]),new Promise((_,no)=>setTimeout(()=>no('lent'),15000))]);
+      firebase.initializeApp(window.FIREBASE_CONFIG);const db=firebase.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}window.__db=db;return db}catch(e){window.__dbFail=1;return null}})();
+  addEventListener('online',()=>{const pg=document.getElementById('pager');if(!window.__db&&pg&&!pg.hidden)location.reload()});
   const uid=()=>{try{let v=localStorage.getItem('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);localStorage.setItem('quarto.id',v)}return v}catch(e){return 'anon'}};
   const user={id:async()=>uid(),me:async()=>({id:uid()})};
-  window.claude={use:async n=>n==='db'?db:n==='user'?user:null};
+  window.claude={use:async n=>n==='db'?await dbP:n==='user'?user:null};
 })();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
@@ -87,7 +89,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 <meta name="claude:search" content="Application de jeux de stratégie en bois, avec Quarto, Pylos, Quoridor, Quixo et Qomet : on glisse le doigt d'un menu à l'autre pour changer de jeu. Le menu de chaque jeu propose d'abord de jouer une partie contre l'ordinateur, avec cinq niveaux de facile à grand maître. Aussi jouable en ligne à deux, chacun sur son téléphone : on crée une partie, l'autre la rejoint avec un code, puis on se choisit les pièces à tour de rôle sur un plateau de bois 4×4. Interface sur fond de feutre brun façon tapis de poker, inspirée des plateformes d'échecs en ligne, avec barres de joueurs et pièces en bois dessinées en relief. Aussi jouable à deux sur un même appareil.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#6f4e35;--panel:#4b3323;--panel2:#5e412d;--line:#7a593f;--ink:#f7f0e6;--mute:#d6c2aa;--go:#ff6a4d;--go2:#bf452d;--hot:#ffd166;--wood1:#d9b07a;--wood2:#b98952;--hole:#8d6438}
 *{box-sizing:border-box;min-width:0}
@@ -789,6 +791,7 @@ details li{margin:6px 0;color:#f0e4d4}
 </div>
 
 <script>
+addEventListener('offline',()=>APP.sync&&APP.sync(null));
 window.mkAI=(src,sync)=>{let w=null,ok=!!window.Worker,seq=0;const pend=new Map();
   const stub="const __D=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>''):k==='then'?undefined:__D,apply:()=>__D,set:()=>true,construct:()=>__D,has:()=>true});self.document=__D;self.APP=__D;self.localStorage={getItem:()=>null,setItem(){},removeItem(){},clear(){}};self.addEventListener=()=>{};self.matchMedia=()=>({matches:false,addEventListener(){}});self.requestAnimationFrame=()=>0;self.setInterval=()=>0;self.window=self;self.claude=undefined;self.innerWidth=400;self.innerHeight=800;\n";
   const start=()=>{try{const i=src.lastIndexOf('}');const code=stub+src.slice(0,i)+';self.__AI=aiPlan;'+src.slice(i)+'\nself.onmessage=e=>{let r;try{r={ok:1,v:self.__AI(e.data.G)}}catch(err){r={ok:0,e:String(err)}}postMessage({id:e.data.id,...r})};';
@@ -1148,7 +1151,7 @@ let tt;function toast(m){const n=$('netNote');if(!$('lobby').hidden){n.hidden=fa
 
 /* ---------- liste ---------- */
 function renderList(){
-  const el=$('games');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré (Firebase). Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+  const el=$('games');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id);
   const open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
@@ -1515,7 +1518,7 @@ function netNote(e){const n=$('ynetNote');n.hidden=false;
   n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie. Vérifie les règles Firebase (voir le guide).':'Impossible de joindre le serveur de parties pour l\'instant.'}
 let tt;function toast(m){const n=$('ynetNote');if(!$('ylobby').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('ystatus').querySelector('span');if(st)st.textContent=m}}
 function renderList(){
-  const el=$('ygames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré (Firebase). Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+  const el=$('ygames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id);
   const open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
@@ -1852,7 +1855,7 @@ $('rcreate').onclick=create;$('rjoin').onclick=()=>join($('rjoinCode').value);
 $('rjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('rjoinCode').value)});
 function netNote(e){const n=$('rnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie. Vérifie les règles Firebase (voir le guide).':'Impossible de joindre le serveur de parties pour l\'instant.'}
 let tt;function toast(m){const n=$('rnetNote');if(!$('rlobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('rstatus').querySelector('span');if(st)st.textContent=m}}
-function renderList(){const el=$('rgames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré (Firebase). Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+function renderList(){const el=$('rgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
   if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
@@ -2089,7 +2092,7 @@ $('xcreate').onclick=create;$('xjoin').onclick=()=>join($('xjoinCode').value);
 $('xjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('xjoinCode').value)});
 function netNote(e){const n=$('xnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
 let tt;function toast(m){const n=$('xnetNote');if(!$('xlobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('xstatus').querySelector('span');if(st)st.textContent=m}}
-function renderList(){const el=$('xgames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+function renderList(){const el=$('xgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
   if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
@@ -2355,7 +2358,7 @@ $('kcreate').onclick=create;$('kjoin').onclick=()=>join($('kjoinCode').value);
 $('kjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('kjoinCode').value)});
 function netNote(e){const n=$('knetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
 let tt;function toast(m){const n=$('knetNote');if(!$('klobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('kstatus').querySelector('span');if(st)st.textContent=m}}
-function renderList(){const el=$('kgames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+function renderList(){const el=$('kgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
   if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
@@ -2575,7 +2578,7 @@ $('ncreate').onclick=create;$('njoin').onclick=()=>join($('njoinCode').value);
 $('njoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('njoinCode').value)});
 function netNote(e){const n=$('nnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
 let tt;function toast(m){const n=$('nnetNote');if(!$('nlobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('nstatus').querySelector('span');if(st)st.textContent=m}}
-function renderList(){const el=$('ngames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+function renderList(){const el=$('ngames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
   if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
@@ -2842,7 +2845,7 @@ $('wcreate').onclick=create;$('wjoin').onclick=()=>join($('wjoinCode').value);
 $('wjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('wjoinCode').value)});
 function netNote(e){const n=$('wnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
 let tt;function toast(m){const n=$('wnetNote');if(!$('wlobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('wstatus').querySelector('span');if(st)st.textContent=m}}
-function renderList(){const el=$('wgames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+function renderList(){const el=$('wgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
   if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
@@ -3127,7 +3130,7 @@ $('ctcreate').onclick=create;$('ctjoin').onclick=()=>join($('ctjoinCode').value)
 $('ctjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('ctjoinCode').value)});
 function netNote(e){const n=$('ctnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
 let tt;function toast(m){const n=$('ctnetNote');if(!$('ctlobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('ctstatus').querySelector('span');if(st)st.textContent=m}}
-function renderList(){const el=$('ctgames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+function renderList(){const el=$('ctgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?(window.__dbFail?'Le serveur de parties ne répond pas pour l\'instant. ':'Connexion au serveur de parties… '):'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
   const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
   if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
