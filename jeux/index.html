@@ -12,6 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+.resign{order:6;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.resign:empty{display:none}.resign span{width:100%;text-align:center;color:var(--ink);font-weight:700}
+.resign button{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--mute);font-size:14px;min-height:40px;padding:0 16px}.resign button[data-r=yes]{background:#a8262d;border:0;color:#fff}
 #game .boardwrap{padding-top:10%}
 .fsbtn{margin-left:auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}.fsbtn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -376,6 +378,7 @@ details li{margin:6px 0;color:#f0e4d4}
       <div class="toprow"><button id="rback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="rtop"></div></div>
       <div class="dock"><div class="status" id="rstatus"></div><div class="acts" id="racts"></div></div>
       <div class="rctl" id="rctl"></div>
+      <div class="resign" id="rrs"></div>
       <div class="pbar" id="rbot" style="order:3"></div>
     </div>
   </main>
@@ -387,6 +390,7 @@ details li{margin:6px 0;color:#f0e4d4}
       <div class="toprow"><button id="back" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="topBar"></div></div>
       <div class="dock"><div class="status" id="status"></div><div class="acts" id="acts"></div></div>
       <div class="tray" id="tray"></div>
+      <div class="resign" id="qrs"></div>
       <div class="pbar" id="botBar"></div>
     </div>
   </main>
@@ -397,6 +401,7 @@ details li{margin:6px 0;color:#f0e4d4}
       <div class="toprow"><button id="yback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="ytop"></div></div>
       <div class="dock"><div class="status" id="ystatus"></div><div class="acts" id="yacts"></div></div>
       <div class="tray yres" id="yres"></div>
+      <div class="resign" id="yrs"></div>
       <div class="pbar" id="ybot" style="order:3"></div>
     </div>
   </main>
@@ -662,6 +667,7 @@ function render(){
   let b='',sub='',slot=G.sel>=0?piece(G.sel):(pendP>=0?piece(pendP):'');
   const who=k=>mode==='local'?nm(k):(k===s?'Toi':nm(k));
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const L=3-G.winner;b=mode==='local'?nm(L)+' abandonne':(L===s?'Tu as abandonné':nm(L)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
   else if(G.status==='done'&&G.reason==='time'){const L=3-G.winner;b=`Temps écoulé ! ${mode==='local'?nm(G.winner)+' gagne':(G.winner===s?'Tu gagnes':nm(G.winner)+' gagne')}`;sub=`${mode!=='local'&&L===s?'Tu n\'as':nm(L)+' n\'a'} plus de temps.`}
   else if(G.status==='done'){b=G.winner?`Quarto ! ${mode==='local'?nm(G.winner)+' gagne':(G.winner===s?'Tu gagnes':nm(G.winner)+' gagne')}`:'Match nul';sub=G.winner?`4 pièces ${G.trait} alignées.`:'Le plateau est plein, personne n\'a aligné.'}
   else if(G.phase==='pick'){
@@ -680,12 +686,15 @@ function render(){
   else if(G.phase==='pick'&&mt)a=`<button class="go" id="give" ${pendP<0?'disabled':''}>Donner</button>`;
   else if(G.phase==='place'&&mt)a=`<button class="go" id="put" ${pendC<0?'disabled':''}>Placer</button>`;
   $('acts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());$('qrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
   if(mode==='ai')store.set('quarto.ai',JSON.stringify(G));
   // vibration quand c'est mon tour
   const key=G.status+G.turn+G.phase+G.board.join();
   if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}
   prevKey=key;
 }
+let RS_ASK=false;
+$('qrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c||!myTurn()||busy||G.phase!=='place')return;const i=+c.dataset.c;if(G.board[i]>=0)return;
   if(pendC===i){commit(doPlace(G,i));return}pendC=i;render()});
 $('tray').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!c||c.disabled)return;const p=+c.dataset.p;
@@ -1022,6 +1031,7 @@ function render(){
   let b='',sub='';
   const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const L=3-G.winner;b=mode==='local'?nm(L)+' abandonne':(L===s?'Tu as abandonné':nm(L)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
   else if(G.status==='done'){const L=3-G.winner;
     if(G.reason==='time'){b='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&L===s?'Tu n\'as':nm(L)+' n\'a')+' plus de temps.'}
     else if(G.reason==='top'){b='Pylos ! '+win(G.winner);sub=(mode!=='local'&&G.winner===s?'Tu as':nm(G.winner)+' a')+' posé la bille du sommet.'}
@@ -1037,11 +1047,14 @@ function render(){
   else if(mt&&G.phase==='remove')a=`<button class="go" id="ytake" ${rem.length?'':'disabled'}>Reprendre</button>`;
   else if(mt)a=`<button class="go" id="yput" ${pend<0?'disabled':''}>${selA>=0?'Monter':'Poser'}</button>`;
   $('yacts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());$('yrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
   if(mode==='ai')store.set('pylos.ai',JSON.stringify(G));
   const key=G.status+G.turn+G.phase+G.pos.join('');
   if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}
   prevKey=key;
 }
+let RS_ASK=false;
+$('yrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
 $('ybd').addEventListener('click',e=>{
   const g=e.target.closest('[data-s]');if(!g||!myTurn()||busy)return;
   const s=+g.dataset.s,p=G.turn,pos=G.pos;
@@ -1365,6 +1378,7 @@ function render(){
   // statut
   let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const L=3-G.winner;b=mode==='local'?nm(L)+' abandonne':(L===s?'Tu as abandonné':nm(L)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
   else if(G.status==='done'){const L=3-G.winner;if(G.reason==='time'){b='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&L===s?'Tu n\'as':nm(L)+' n\'a')+' plus de temps.'}else{b='Arrivé ! '+win(G.winner);sub=(mode!=='local'&&G.winner===s?'Ton pion a':'Le pion de '+nm(G.winner)+' a')+' traversé le plateau.'}}
   else if(!mt){b=G.last?.cap?`Tu as mangé ${nm(p)} !`:`${nm(p)} joue…`;sub=G.last?.cap?'Son pion retourne au départ.':(mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.')}
   else if(tool==='p'){const who=mode==='local'?nm(p)+' : ':'';
@@ -1380,11 +1394,14 @@ function render(){
   else if(mt&&tool!=='p')a=`<button class="go" id="rok" ${pend&&pend.ok?'':'disabled'}>${tool==='w'?'Poser':'Déplacer'}</button>`;
   else if(mt&&tool==='p'&&AP===1&&!(G.wm&&!G.st))a=`<button class="go" id="rend">Terminer</button>`;
   $('racts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());$('rrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
   if(mode==='ai')store.set('quoridor.ai',JSON.stringify(G));
   const key=G.status+G.turn+JSON.stringify(G.pa)+G.wl.length;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 function noteNotMine(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu peux déplacer seulement tes barricades.'}
 function noteSame(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Cette barricade vient d\'être déplacée : elle est bloquée pour l\'instant.'}
+let RS_ASK=false;
+$('rrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
 function boardPt(e){const svg=$('rbd'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
 function setSlot(x,y){let c=Math.round((x-45)/50),r=Math.round((y-45)/50);c=Math.max(0,Math.min(7,c));r=Math.max(0,Math.min(7,r));if(flip){r=7-r;c=7-c}
   if(pend&&pend.t!=='p'&&pend.r===r&&pend.c===c)ori=ori==='h'?'v':'h';
