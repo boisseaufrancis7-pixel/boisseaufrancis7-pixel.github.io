@@ -2922,7 +2922,7 @@ function aiPlan(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G,p).sort(()=>Ma
 
 /* ---------- état ---------- */
 let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
-let sel=null,prevKey='',RS_ASK=false;
+let sel=null,prevKey='',RS_ASK=false,CT_BKEY='',CT_GH=null,CT_TR=null,CT_A=null,CT_SAVED=-1,CT_B1=null,CT_B2=null;
 $('ctname').value=store.get('quarto.name')||'';
 $('ctname').addEventListener('input',()=>store.set('quarto.name',$('ctname').value.trim()));
 const myName=()=>$('ctname').value.trim()||store.get('quarto.name')||'Joueur';
@@ -2979,9 +2979,10 @@ function render(){
   const s=side()||1,mt=myTurn(),p=G.turn;
   flip=mode==='online'&&s===2;
   const bottom=mode==='local'?1:s,tp=3-bottom;
-  $('cttop').innerHTML=bar(tp,false);$('ctbot').innerHTML=bar(bottom,true);
+  {const t1=bar(tp,false),t2=bar(bottom,true);if(t1!==CT_B1){CT_B1=t1;$('cttop').innerHTML=t1}if(t2!==CT_B2){CT_B2=t2;$('ctbot').innerHTML=t2}}
   const D=x=>{const v=VX(x);return[(v/10)|0,v%10]};
-  let g=`<rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtWall)"/><rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtStone)" opacity=".6"/>`;
+  const bkey=[G.ply,G.status,flip,G.c.join(),G.t.join(),(G.cap||[]).join(),(G.lm||[]).join()].join("|");let g="";const newBase=bkey!==CT_BKEY||!$("ctbase");if(newBase){CT_BKEY=bkey;
+  g=`<rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtWall)"/><rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtStone)" opacity=".6"/>`;
   {let n='';for(let k=0;k<16;k++){const p=-14+k*27.5;n+=`M${p} -36h12v7h-12zM${p} 425h12v7h-12zM-30 ${p-6}h7v12h-7zM423 ${p-6}h7v12h-7z`}g+=`<path d="${n}" fill="rgba(15,12,8,.45)"/>`}
   g+=`<rect x="-9" y="-15" width="418" height="424" rx="2" fill="#1d1a16" opacity=".7"/><rect x="0" y="-6" width="400" height="400" fill="#3a352e"/>`;
   {const sh=['#77705f','#6f6859','#7d7564','#6a6455'];let st='';for(let x=0;x<100;x++){const r=(x/10)|0,c=x%10,h=(x*37+r*11)%4;st+=`<rect x="${c*40+1.2}" y="${r*40-6+1.2}" width="37.6" height="37.6" rx="2.5" fill="${sh[h]}"/>`}g+=st+`<rect x="0" y="-6" width="400" height="400" fill="url(#gCtSheen)"/>`}
@@ -2998,11 +2999,11 @@ function render(){
   const order=Object.keys(groups).map(Number).sort((a,b)=>Math.max(...groups[a].map(q=>q[0]))-Math.max(...groups[b].map(q=>q[0])));
   for(const v of order)g+=pieceSvg(groups[v],colOf(v),40,v===29?16:10,'',v===29);
   if(lastId&&G.status!=='waiting'){const cs=groups[lastId];if(cs){const set=new Set(cs.map(([r,c])=>r*100+c));let e='';const rs=lastId===29?16:10;for(const[r,c]of cs){const x=c*40,y=r*40-rs;if(!set.has((r-1)*100+c))e+=`M${x} ${y}h40`;if(!set.has((r+1)*100+c))e+=`M${x} ${y+40}h40`;if(!set.has(r*100+c-1))e+=`M${x} ${y}v40`;if(!set.has(r*100+c+1))e+=`M${x+40} ${y}v40`}g+=`<path d="${e}" stroke="rgba(255,236,190,.85)" stroke-width="2.4" fill="none" stroke-linecap="square"/>`}}
+  g+=`</g>`;$('ctbd').innerHTML=`<g id="ctbase">${g}</g><g id="ctgh"></g>`}
   // fantôme
-  if(sel&&mt){const cs=ghostCells();const ok=!!legal(G,p,sel);const dc=cs.map(([r,c])=>{const v=VX(r*10+c);return[(v/10)|0,v%10]});
-    const co=sel.i<0?COL.C:(p===G.light?COL.L:COL.D);g+=`<g opacity="${ok?.9:.45}" class="ctghost">${pieceSvg(dc,co,40,ok?20:10,'',sel.i<0)}</g>`}
-  g+=`</g>`;
-  $('ctbd').innerHTML=g;
+  {let gh='';if(sel&&mt){const cs=ghostCells();const ok=!!legal(G,p,sel);const dc=cs.map(([r,c])=>{const v=VX(r*10+c);return[(v/10)|0,v%10]});
+    const co=sel.i<0?COL.C:(p===G.light?COL.L:COL.D);gh=`<g opacity="${ok?.9:.45}">${pieceSvg(dc,co,40,ok?20:10,'',sel.i<0)}</g>`}
+   if(gh!==CT_GH||newBase){CT_GH=gh;$('ctgh').innerHTML=gh}}
   // réserve
   const trayP=mode==='local'?p:s;let tr='';
   if(G.status==='playing'){
@@ -3010,7 +3011,7 @@ function render(){
     else{const ids=[...Array(14).keys()].filter(i=>G.hand[trayP][i]).sort((a,b)=>SIZE[b]-SIZE[a]);const co=trayP===G.light?COL.L:COL.D;
       tr=ids.map(i=>{const sh=oriOf(i,trayP===G.light)[0];const n=norm(sh);const w=Math.max(...n.map(a=>a[1]))+1,h=Math.max(...n.map(a=>a[0]))+1;
         return `<button class="ctpc${sel&&sel.i===i?' pend':''}" data-i="${i}" ${mt&&trayP===p?'':'disabled'} aria-label="${PCS[i][0]}"><svg viewBox="${-6+ (3-w)*-16} ${-12+(3-h)*-16} 108 108">${pieceSvg(n,co,32,8)}</svg><small>${PCS[i][0]}</small></button>`}).join('')}}
-  $('cttray').innerHTML=tr;$('cttray').hidden=!tr;
+  if(tr!==CT_TR){CT_TR=tr;$('cttray').innerHTML=tr}$('cttray').hidden=!tr;
   // statut
   let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
@@ -3021,14 +3022,14 @@ function render(){
   else if(G.phase==='cath'){b=(mode==='local'?nm(p)+' : ':'')+'Pose la cathédrale';sub=sel?'Glisse-la sur le plateau, touche-la pour la tourner, puis Poser.':'Touche la cathédrale en bas.'}
   else if(!sel){b=(mode==='local'?nm(p)+' : ':'')+'Choisis un bâtiment';sub=G.pass?`${nm(G.pass)} ne peut plus rien poser, tu rejoues.`:(G.cap&&G.cap.length?'Capture !':'Touche un bâtiment en bas.')}
   else{b=PCS[sel.i][0];sub=legal(G,p,sel)?'Glisse-le, touche-le pour le tourner, puis Poser.':'Il ne peut pas aller là.'}
-  $('ctstatus').innerHTML=`<div class="msg"><b>${esc(b)}</b><span>${esc(sub)}</span></div>`;
+  {const h=`<div class="msg"><b>${esc(b)}</b><span>${esc(sub)}</span></div>`;if($('ctstatus').innerHTML!==h)$('ctstatus').innerHTML=h}
   let a='';
   if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;
   else if(G.status==='done')a=`<button class="go" id="ctrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
   else if(sel&&mt)a=`<button id="ctrot" aria-label="Tourner">↻</button><button class="go" id="ctput" ${legal(G,p,sel)?'':'disabled'}>Poser</button>`;
-  $('ctacts').innerHTML=a;
+  if(a!==CT_A){CT_A=a;$('ctacts').innerHTML=a}
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('ctrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('cathedral.ai',JSON.stringify(G));
+  if(mode==='ai'&&G.ply!==CT_SAVED){CT_SAVED=G.ply;store.set('cathedral.ai',JSON.stringify(G))}
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 $('cttray').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled||!myTurn())return;const i=+b.dataset.i;
@@ -3077,7 +3078,7 @@ function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');ret
    g+=ed.map(([a,b])=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${co.edge}" stroke-width="1.6"/>`).join('')}
  $('ctLogo').innerHTML=`<svg viewBox="-270 -60 540 360">${g}</svg>`}
 
-function show(v){APP.go(v==='lobby'?'ctlobby':'ctgame')}
+function show(v){CT_TR=CT_A=CT_B1=CT_B2=null;CT_BKEY='';APP.go(v==='lobby'?'ctlobby':'ctgame')}
 function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=null;RS_ASK=false;store.set('cathedral.lvl',String(lvl));
   G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='ctlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('cathedral.lvl',e.target.value);render()}});
@@ -3089,7 +3090,7 @@ $('ctlocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=null;R
 /* ---------- en ligne ---------- */
 function openOnline(id){
   if(!db)return;unsubG?.();clearTimeout(aiTimer);mode='online';gid=id;G=null;prevKey='';sel=null;RS_ASK=false;show('game');
-  $('ctstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('ctbd').innerHTML='';$('cttray').innerHTML='';$('ctacts').innerHTML='';
+  $('ctstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('ctbd').innerHTML='';$('cttray').innerHTML='';$('ctacts').innerHTML='';CT_TR=CT_A=CT_B1=CT_B2=null;
   const t=setTimeout(()=>{if(!G)$('ctstatus').innerHTML='<div class="msg"><b>Connexion impossible pour l\'instant</b><span>Vérifie ta connexion internet.</span></div>'},10000);
   unsubG=db.doc('games/'+id).onSnapshot(s=>{
     if(!s.exists){if(!s.metadata.fromCache){clearTimeout(t);$('ctstatus').innerHTML='<div class="msg"><b>Partie introuvable</b><span>Vérifie le code.</span></div>'}return}
