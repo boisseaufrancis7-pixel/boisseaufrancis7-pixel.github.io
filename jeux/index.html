@@ -12,6 +12,16 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+body.cathedral{--bg:#45472b;--panel:#2a2b19;--panel2:#3a3b24;--line:#5a5c3a;--mute:#d8d8c0;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#5a5c39 0%,#45472b 55%,#2e2f1c 100%);background-color:var(--bg)}
+body.cathedral input,body.cathedral .code{background:#1d1e10}
+.ctlogo{width:136px;filter:drop-shadow(0 3px 4px rgba(10,10,0,.45))}
+#ctbd{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+#ctgame .dock{border-radius:12px;min-height:76px}#ctgame .toprow{gap:8px}#ctgame .pbar{gap:8px}#ctback{padding:0 10px;font-size:13px}#ctgame .av{width:36px;height:36px}#ctgame .clk{min-width:58px;padding:6px 8px}
+.cttray{order:5;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:var(--panel);border-radius:12px;padding:7px}
+.ctpc{position:relative;padding:2px 1px 0;min-height:0;background:#3a3b24;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:0}
+.ctpc svg{width:100%;aspect-ratio:1;height:auto}.ctpc small{font-size:8.5px;color:var(--mute);line-height:1.35;padding-bottom:3px;white-space:nowrap;overflow:hidden;max-width:100%}
+.ctpc.pend{background:#5a5c3a;box-shadow:0 0 0 2px #f2e6c8}.ctpc:disabled{opacity:.6}
+#ctacts{display:flex;gap:8px}#ctrot{font-size:20px;min-width:48px}
 body.qawale{--bg:#164a4f;--panel:#0d2f33;--panel2:#173f44;--line:#2a5a60;--mute:#c4dcdc;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#20626a 0%,#164a4f 55%,#0d3236 100%);background-color:var(--bg)}
 body.qawale input,body.qawale .code{background:#082225}
 .wlogo{width:130px;filter:drop-shadow(0 3px 4px rgba(0,15,18,.5))}
@@ -179,7 +189,7 @@ body.pylos{--bg:#6e2628;--panel:#45181a;--panel2:#5c2224;--line:#7a3335;--mute:#
 .tcs button[aria-pressed=true],.lv button[aria-pressed=true]{background:#5a92d4!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
 body.pylos .tcs button[aria-pressed=true],body.pylos .lv button[aria-pressed=true]{background:#5a92d4;color:#fff;box-shadow:0 0 0 3px #fff}
 body.pylos input,body.pylos .code{background:#3e1617}
-.yplay,.rplay,.xplay,.kplay,.nplay,.wplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
+.yplay,.rplay,.xplay,.kplay,.nplay,.wplay,.ctplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
 .ystage{}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
@@ -601,9 +611,68 @@ details li{margin:6px 0;color:#f0e4d4}
       </div>
     </main>
 
+    <main id="ctlobby">
+      <div class="brand"><div class="ctlogo" id="ctLogo" aria-hidden="true"></div><h1>Cathédrale</h1></div>
+
+      <section class="playbox">
+        <p class="lbl">Temps de partie</p>
+        <div class="tcs" id="cttcs"></div>
+        <p class="lbl">Niveau</p>
+        <div class="lv" id="ctLv"></div>
+        <button class="go big ctplay" id="ctplay">Jouer une partie</button>
+        <button class="ghost" id="ctresume" hidden>Reprendre la partie en cours</button>
+      </section>
+
+      <div class="menu">
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M11.5 19c.6-3 2.4-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>
+          </span><span class="mt"><b>Jouer avec quelqu'un</b><small>En ligne, chacun sur son téléphone</small></span><span class="chev">›</span></summary>
+          <div class="mbody">
+            <label class="lbl" for="ctname">Ton nom</label>
+            <input id="ctname" maxlength="20" placeholder="Ex. Francis" autocomplete="nicnname">
+            <p class="muted" id="cttcInfo" style="margin:0"></p>
+            <button class="go" id="ctcreate">Créer une partie</button>
+            <div class="joinrow"><input id="ctjoinCode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters"><button id="ctjoin">Rejoindre</button></div>
+            <p class="note" id="ctnetNote" hidden></p>
+            <p class="lbl" style="margin-top:14px">Tes parties</p>
+            <div class="list" id="ctgames"><p class="muted">Connexion…</p></div>
+          </div>
+        </details>
+
+        <button class="mrow mbtn" id="ctlocal"><span class="ic">
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+        </span><span class="mt"><b>Deux joueurs, un téléphone</b><small>On se passe l'appareil à chaque tour</small></span><span class="chev">›</span></button>
+
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
+          </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
+          <ul class="mbody rules">
+            <li>Plateau de 10 × 10 cases, la ville. Chacun a 14 bâtiments (47 cases en tout), plus une cathédrale neutre.</li>
+            <li>Le joueur clair pose d'abord la cathédrale où il veut. Ensuite le joueur foncé commence, et on pose un bâtiment à tour de rôle. On peut tourner un bâtiment, mais pas le retourner.</li>
+            <li>Si tes bâtiments ferment une zone, seuls ou avec les murs de la ville, elle devient ton territoire : l'adversaire ne peut plus y jouer. Les coins qui se touchent en diagonale ne ferment pas. La cathédrale ne sert jamais de mur.</li>
+            <li>Si la zone fermée contient un seul bâtiment adverse (ou la cathédrale), il est capturé : le bâtiment retourne à son propriétaire, la cathédrale disparaît. S'il y en a deux ou plus, rien n'est fermé.</li>
+            <li>Personne ne peut prendre de territoire avec son premier bâtiment.</li>
+            <li>Si tu ne peux plus rien poser, tu passes. Quand personne ne peut jouer, celui à qui il reste le moins de cases gagne.</li>
+          </ul>
+        </details>
+      </div>
+    </main>
+
     <div class="pgclone" id="cloneF" aria-hidden="true" inert></div>
   </div>
-  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button></nav>
+  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button></nav>
+  <main id="ctgame" class="gview" hidden>
+    <div class="stage"><div class="ystage"><svg id="ctbd" viewBox="-26 -32 452 460" role="group" aria-label="Plateau de Cathédrale"></svg></div></div>
+    <div class="side">
+      <div class="toprow"><button id="ctback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="cttop"></div></div>
+      <div class="dock"><div class="status" id="ctstatus"></div><div class="acts" id="ctacts"></div></div>
+      <div class="cttray" id="cttray"></div>
+      <div class="resign" id="ctrs"></div>
+      <div class="pbar" id="ctbot" style="order:3"></div>
+    </div>
+  </main>
   <main id="wgame" class="gview" hidden>
     <div class="stage"><div class="ystage"><svg id="wbd" viewBox="-30 -64 460 494" role="group" aria-label="Plateau de Qawale"></svg></div></div>
     <div class="side">
@@ -710,16 +779,20 @@ details li{margin:6px 0;color:#f0e4d4}
     <radialGradient id="gPbL" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8ea"/><stop offset=".55" stop-color="#ecd3a8"/><stop offset="1" stop-color="#c7a273"/></radialGradient>
     <radialGradient id="gPbD" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#6a4a36"/><stop offset=".55" stop-color="#3a2518"/><stop offset="1" stop-color="#1c110a"/></radialGradient>
     <radialGradient id="gPbO" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffc38a"/><stop offset=".55" stop-color="#e07b2e"/><stop offset="1" stop-color="#a94b14"/></radialGradient>
+    <linearGradient id="gCtWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b2a2"/><stop offset=".5" stop-color="#a39b8a"/><stop offset="1" stop-color="#8a8272"/></linearGradient>
+    <pattern id="gCtStone" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 .5H36M0 9.5H36M12 0V9M30 9V18" stroke="#6f685b" stroke-width="1" opacity=".6"/><path d="M1 1.5H11M19 10.5H29" stroke="#fff" stroke-width=".8" opacity=".25"/></pattern>
+    <linearGradient id="gCtSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
+    <radialGradient id="gCtField" cx="40%" cy="30%" r="90%"><stop offset="0" stop-color="#e2c48f"/><stop offset=".7" stop-color="#cda56c"/><stop offset="1" stop-color="#b98f58"/></radialGradient>
     <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
 </div>
 
 <script>
 window.APP={
-  games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale'],
-  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby'},
-  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame',quantik:'ngame',qawale:'wgame'},
-  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet','quantik','qawale'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
+  games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral'],
+  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby',cathedral:'ctlobby'},
+  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame',quantik:'ngame',qawale:'wgame',cathedral:'ctgame'},
+  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet','quantik','qawale','cathedral'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
   go(v){
     const pager=document.getElementById('pager'),dots=document.getElementById('dots');
     const mg=Object.keys(this.menus).find(k=>this.menus[k]===v),bg=Object.keys(this.boards).find(k=>this.boards[k]===v);
@@ -733,11 +806,11 @@ window.APP={
   },
   sync(inGame){
     const look=inGame||(!document.getElementById('pager').hidden?this.cur:'quarto');
-    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');document.body.classList.toggle('qawale',look==='qawale');
-    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
+    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');document.body.classList.toggle('qawale',look==='qawale');document.body.classList.toggle('cathedral',look==='cathedral');
+    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');{const d=document.getElementById('dots'),c=d.querySelector('[aria-current=true]');if(c&&!d.hidden){const l=c.offsetLeft-d.clientWidth/2+c.offsetWidth/2;d.scrollTo({left:l,behavior:'smooth'})}}
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby()}
+    if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby()}
   },
   home(){this.go(this.menus[this.cur])},
   clones(){const strip=n=>{const c=n.cloneNode(true);c.removeAttribute('id');c.hidden=false;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('details[open]').forEach(d=>d.open=false);return c};
@@ -2778,6 +2851,274 @@ QWL.lobby();
   db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('wlobby').hidden)renderList()},()=>{$('wgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
 }
 </script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
+const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+/* ---------- pièces ---------- */
+const PCS=[['Taverne',[[0,0]]],['Taverne',[[0,0]]],['Écurie',[[0,0],[0,1]]],['Écurie',[[0,0],[0,1]]],['Auberge',[[0,0],[1,0],[1,1]]],['Auberge',[[0,0],[1,0],[1,1]]],
+ ['Pont',[[0,0],[0,1],[0,2]]],['Place',[[0,0],[0,1],[1,0],[1,1]]],['Abbaye',[[0,0],[0,1],[1,1],[1,2]]],['Manoir',[[0,0],[0,1],[0,2],[1,1]]],
+ ['Tour',[[0,0],[1,0],[1,1],[2,1],[2,2]]],['Infirmerie',[[0,1],[1,0],[1,1],[1,2],[2,1]]],['Château',[[0,0],[0,2],[1,0],[1,1],[1,2]]],['Académie',[[0,1],[0,2],[1,0],[1,1],[2,1]]]];
+const CATH=[[0,1],[1,0],[1,1],[1,2],[2,1],[3,1]];
+const SIZE=PCS.map(p=>p[1].length);
+const norm=cs=>{const mr=Math.min(...cs.map(a=>a[0])),mc=Math.min(...cs.map(a=>a[1]));return cs.map(([r,c])=>[r-mr,c-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+function orients(cs){const out=[],seen=new Set();let cur=cs;for(let o=0;o<4;o++){const n=norm(cur),k=JSON.stringify(n);if(!seen.has(k)){seen.add(k);
+  const cr=n.reduce((s,a)=>s+a[0],0)/n.length,cc=n.reduce((s,a)=>s+a[1],0)/n.length;let an=n[0],bd=1e9;for(const a of n){const d=(a[0]-cr)**2+(a[1]-cc)**2;if(d<bd-1e-9){bd=d;an=a}}
+  out.push(n.map(([r,c])=>[r-an[0],c-an[1]]))}cur=cur.map(([r,c])=>[c,-r])}return out}
+const ORI={};const oriOf=(i,light)=>{const key=i<0?'C':i+(light&&(i===8||i===13)?'m':'');if(!ORI[key]){let cs=i<0?CATH:PCS[i][1];if(key.endsWith('m'))cs=cs.map(([r,c])=>[r,-c]);ORI[key]=orients(cs)}return ORI[key]};
+const pid=(p,i)=>1+i+14*(p-1),own=v=>v>=1&&v<=14?1:v>=15&&v<=28?2:v===29?3:0,idx=v=>(v-1)%14;
+/* ---------- règles ---------- */
+function fresh(starter,tc=0){const light=3-starter;return{kind:'cathedral',c:Array(100).fill(0),t:Array(100).fill(0),hand:{1:Array(14).fill(1),2:Array(14).fill(1)},light,first:{1:1,2:1},phase:'cath',turn:light,starter,status:'playing',winner:-1,reason:'',ply:0,lm:[],cap:[],pass:0,tc,clock:{1:tc*1000,2:tc*1000},since:Date.now()}}
+function cellsOf(G,p,m){const sh=oriOf(m.i,p===G.light)[m.o%oriOf(m.i,p===G.light).length];const out=[];for(const[dr,dc]of sh){const r=m.r+dr,c=m.c+dc;if(r<0||r>9||c<0||c>9)return null;out.push(r*10+c)}return out}
+function legal(G,p,m){const cs=cellsOf(G,p,m);if(!cs)return null;for(const x of cs){if(G.c[x])return null;if(m.i>=0&&G.t[x]===3-p)return null}return cs}
+const score=(G,p)=>G.hand[p].reduce((s,h,i)=>s+(h?SIZE[i]:0),0);
+function hasMove(G,p){const seen=new Set();for(let i=0;i<14;i++){if(!G.hand[p][i]||seen.has(PCS[i][0]))continue;seen.add(PCS[i][0]);const os=oriOf(i,p===G.light);
+  for(let o=0;o<os.length;o++)for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(legal(G,p,{i,o,r,c}))return true}return false}
+const N8=Array.from({length:100},(_,x)=>{const r=(x/10)|0,c=x%10,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&rr<10&&cc>=0&&cc<10)o.push(rr*10+cc)}return o});
+function claim(c,t,p){const seen=new Uint8Array(100),cap=[];
+  for(let s=0;s<100;s++){if(seen[s]||own(c[s])===p)continue;const reg=[s],ids=new Set();seen[s]=1;
+    for(let q=0;q<reg.length;q++){const x=reg[q];if(c[x])ids.add(c[x]);for(const y of N8[x])if(!seen[y]&&own(c[y])!==p){seen[y]=1;reg.push(y)}}
+    if(ids.size<=1){for(const x of reg){if(c[x]){cap.push(x);c[x]=0}t[x]=p}if(ids.size)(cap.ids=cap.ids||[]).push([...ids][0])}}
+  return cap}
+function apply(G,m){const n={...G,c:G.c.slice(),t:G.t.slice(),hand:{1:G.hand[1].slice(),2:G.hand[2].slice()},first:{...G.first},ply:(G.ply|0)+1,cap:[],pass:0};
+  const p=G.turn,o=3-p,cs=legal(G,p,m);if(!cs)return G;
+  if(G.phase==='cath'){for(const x of cs)n.c[x]=29;n.phase='play';n.turn=G.starter;n.lm=cs;return n}
+  const id=pid(p,m.i);for(const x of cs)n.c[x]=id;n.hand[p][m.i]=0;n.lm=cs;
+  if(n.first[p])n.first[p]=0;else{const cap=claim(n.c,n.t,p);if(cap.length){n.cap=cap.slice();for(const id of cap.ids||[])if(id!==29)n.hand[o][idx(id)]=1}}
+  if(hasMove(n,o))n.turn=o;else if(hasMove(n,p)){n.turn=p;n.pass=o}
+  else{const a=score(n,1),b=score(n,2);return{...n,status:'done',reason:'end',winner:a===b?0:a<b?1:2}}
+  return n}
+function clockify(o,n){if(!o.tc||o.status!=='playing')return n;const now=Date.now();
+  if(n.turn!==o.turn||n.status!=='playing'){const left=Math.max(0,(o.clock?.[o.turn]??0)-(now-(o.since||now)));return{...n,clock:{...o.clock,[o.turn]:left},since:now}}return{...n,clock:{...o.clock,[o.turn]:Math.max(0,(o.clock?.[o.turn]??0)-(now-(o.since||now)))},since:now}}
+const remain=(G,k)=>{if(!G.tc)return null;let v=G.clock?.[k]??0;if(G.status==='playing'&&G.turn===k)v-=Date.now()-(G.since||Date.now());return Math.max(0,v)};
+const okA=(a,n,mx)=>Array.isArray(a)&&a.length===n&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=mx);
+function valid(G){return G&&G.kind==='cathedral'&&okA(G.c,100,29)&&okA(G.t,100,2)&&G.hand&&okA(G.hand[1],14,1)&&okA(G.hand[2],14,1)&&(G.light===1||G.light===2)}
+
+/* ---------- intelligence artificielle ---------- */
+function allMoves(G,p){const out=[],seen=new Set();if(G.phase==='cath'){const os=oriOf(-1);for(let o=0;o<os.length;o++)for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(legal(G,p,{i:-1,o,r,c}))out.push({i:-1,o,r,c});return out}
+  for(let i=0;i<14;i++){if(!G.hand[p][i]||seen.has(PCS[i][0]))continue;seen.add(PCS[i][0]);const os=oriOf(i,p===G.light);
+    for(let o=0;o<os.length;o++)for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(legal(G,p,{i,o,r,c}))out.push({i,o,r,c})}return out}
+function ev(n,p){const o=3-p;if(n.status==='done')return n.winner===p?1000:n.winner===0?0:-1000;
+  let te=0;for(let x=0;x<100;x++)if(!n.c[x]){if(n.t[x]===p)te++;else if(n.t[x]===o)te--}
+  return (score(n,o)-score(n,p))+.55*te+(n.pass===o?6:0)}
+let deadline=Infinity;
+function aiPlan(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G,p).sort(()=>Math.random()-.5);if(!ms.length)return null;
+  if(G.phase==='cath'){const mid=ms.filter(m=>m.r>=3&&m.r<=6&&m.c>=3&&m.c<=6);return(mid.length?mid:ms)[0]}
+  if(lvl===0){const big=ms.filter(m=>SIZE[m.i]>=4);return(big.length&&Math.random()<.5?big:ms)[0]}
+  const t0=performance.now(),tm=[0,500,900,1600,2800][lvl];
+  const sc=[];for(const m of ms){const n=apply(G,m);sc.push([ev(n,p)+(lvl===1?Math.random()*5:Math.random()*.2)+SIZE[m.i]*.05,m,n]);if(performance.now()-t0>tm*.5&&sc.length>40)break}
+  sc.sort((a,b)=>b[0]-a[0]);if(lvl<=2)return sc[0][1];
+  const beam=lvl===3?10:22,o=3-p;let best=sc[0][1],bv=-1e9;
+  for(const [v0,m,n] of sc.slice(0,beam)){if(performance.now()-t0>tm)break;let v;
+    if(n.status==='done'||n.turn!==o)v=ev(n,p);else{let worst=1e9;const om=allMoves(n,o);for(const q of om){const nn=apply(n,q);const vv=ev(nn,p);if(vv<worst)worst=vv;if(worst<=bv)break}v=worst===1e9?v0:worst}
+    if(v>bv){bv=v;best=m}}
+  return best}
+
+/* ---------- état ---------- */
+let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
+let sel=null,prevKey='',RS_ASK=false;
+$('ctname').value=store.get('quarto.name')||'';
+$('ctname').addEventListener('input',()=>store.set('quarto.name',$('ctname').value.trim()));
+const myName=()=>$('ctname').value.trim()||store.get('quarto.name')||'Joueur';
+function localId(){let v=store.get('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);store.set('quarto.id',v)}return v}
+me.id=localId();
+const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id===me.id?2:0);
+const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
+const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
+const col=k=>k===G.light?'clair':'foncé';
+const COL={L:{top:'#ecd6aa',side:'#b8915e',edge:'#8f6c40',hi:'rgba(255,252,240,.7)'},D:{top:'#6e4526',side:'#3c2412',edge:'#24140a',hi:'rgba(255,220,180,.28)'},C:{top:'#a7abaf',side:'#676c71',edge:'#4b4f53',hi:'rgba(255,255,255,.55)'}};
+const colOf=v=>v===29?COL.C:(own(v)===G.light?COL.L:COL.D);
+
+function commit(n){sel=null;n=clockify(G,n);G=n;render();
+  if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
+  else maybeAI()}
+function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
+  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const m=aiPlan(G);if(!m)return;commit(apply(G,m))},450)}
+
+/* ---------- rendu ---------- */
+let flip=false;const VX=x=>flip?99-x:x;
+function pieceSvg(cells,co,S=40,raise=6,extra=''){ // cells: [[r,c]...] en coordonnées d'affichage
+  const set=new Set(cells.map(([r,c])=>r*100+c));let g='';const rows=[...new Set(cells.map(a=>a[0]))].sort((a,b)=>a-b);
+  for(const r of rows){for(const[rr,c]of cells){if(rr!==r)continue;const x=c*S,y=r*S;if(!set.has((r+1)*100+c))g+=`<rect x="${x}" y="${y+S-raise}" width="${S}" height="${raise+.5}" fill="${co.side}"/>`;g+=`<rect x="${x-.3}" y="${y-raise-.3}" width="${S+.6}" height="${S+.6}" fill="${co.top}"/><rect x="${x-.3}" y="${y-raise-.3}" width="${S+.6}" height="${S+.6}" fill="url(#gCtSheen)"/>`}}
+  let e='',h='';for(const[r,c]of cells){const x=c*S,y=r*S-raise;
+    if(!set.has((r-1)*100+c)){e+=`M${x} ${y}h${S}`;h+=`M${x+1.5} ${y+1.5}h${S-3}`}
+    if(!set.has((r+1)*100+c))e+=`M${x} ${y+S}h${S}`;
+    if(!set.has(r*100+c-1)){e+=`M${x} ${y}v${S}`;h+=`M${x+1.5} ${y+1.5}v${S-3}`}
+    if(!set.has(r*100+c+1))e+=`M${x+S} ${y}v${S}`}
+  return g+`<path d="${h}" stroke="${co.hi}" stroke-width="1.6" fill="none"/><path d="${e}" stroke="${co.edge}" stroke-width="1.4" fill="none" ${extra}/>`}
+function bar(k,isMe){
+  const active=G.status==='playing'&&G.turn===k,who=G['p'+k];const co=k===G.light?COL.L:COL.D;
+  const label=(mode==='local'?'':(isMe?'Toi · ':'Adversaire · '))+(k===G.light?'Clair':'Foncé');
+  const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="ctlvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
+  return `<div class="av yav"><svg viewBox="-4 -10 48 52" aria-hidden="true">${pieceSvg([[0,0]],co,40,8)}</svg></div>
+<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Cases à poser">${score(G,k)}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
+${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-ctk="${k}">${fmt(remain(G,k))}</span>`:''}`}
+function ghostCells(){if(!sel)return null;const p=G.turn;const os=oriOf(sel.i,p===G.light),sh=os[sel.o%os.length];return sh.map(([dr,dc])=>[sel.r+dr,sel.c+dc])}
+function clampSel(){const cs=ghostCells();if(!cs)return;let mr=Math.min(...cs.map(a=>a[0])),Mr=Math.max(...cs.map(a=>a[0])),mc=Math.min(...cs.map(a=>a[1])),Mc=Math.max(...cs.map(a=>a[1]));
+  if(mr<0)sel.r-=mr;if(Mr>9)sel.r-=Mr-9;if(mc<0)sel.c-=mc;if(Mc>9)sel.c-=Mc-9}
+function render(){
+  if(!G)return;
+  const s=side()||1,mt=myTurn(),p=G.turn;
+  flip=mode==='online'&&s===2;
+  const bottom=mode==='local'?1:s,tp=3-bottom;
+  $('cttop').innerHTML=bar(tp,false);$('ctbot').innerHTML=bar(bottom,true);
+  const D=x=>{const v=VX(x);return[(v/10)|0,v%10]};
+  let g=`<rect x="-24" y="-30" width="448" height="456" rx="10" fill="url(#gCtWall)"/><rect x="-24" y="-30" width="448" height="456" rx="10" fill="url(#gCtStone)" opacity=".55"/>
+<rect x="-6" y="-12" width="412" height="418" rx="3" fill="#3a3226" opacity=".55"/><rect x="0" y="-6" width="400" height="400" fill="url(#gCtField)"/>`;
+  g+=`<g transform="translate(0 -6)">`;
+  for(let x=0;x<100;x++){const[r,c]=D(x);const t=G.t[x];if(t&&!G.c[x])g+=`<rect x="${c*40}" y="${r*40}" width="40" height="40" fill="${t===G.light?'rgba(255,246,222,.42)':'rgba(70,42,18,.34)'}"/>`}
+  let gl='';for(let k=1;k<10;k++)gl+=`M${k*40} 0v400M0 ${k*40}h400`;g+=`<path d="${gl}" stroke="rgba(110,80,45,.28)" stroke-width="1"/>`;
+  const capS=new Set((G.cap||[]).map(x=>{const[r,c]=D(x);return r*10+c}));for(const v of capS)g+=`<rect x="${(v%10)*40+4}" y="${((v/10)|0)*40+4}" width="32" height="32" rx="4" fill="rgba(255,255,255,.12)"/>`;
+  g+=`</g><g transform="translate(0 0)">`;
+  // pièces, de l'arrière vers l'avant
+  const groups={};for(let x=0;x<100;x++){const v=G.c[x];if(v){(groups[v]=groups[v]||[]).push(D(x))}}
+  const lm=new Set(G.lm||[]);const lastId=G.lm&&G.lm.length?G.c[G.lm[0]]:0;
+  const order=Object.keys(groups).map(Number).sort((a,b)=>Math.max(...groups[a].map(q=>q[0]))-Math.max(...groups[b].map(q=>q[0])));
+  for(const v of order)g+=pieceSvg(groups[v],colOf(v),40,v===29?11:6,v===lastId&&G.status==='playing'?'':'');
+  if(lastId&&G.status!=='waiting'){const cs=groups[lastId];if(cs){const set=new Set(cs.map(([r,c])=>r*100+c));let e='';const rs=lastId===29?11:6;for(const[r,c]of cs){const x=c*40,y=r*40-rs;if(!set.has((r-1)*100+c))e+=`M${x} ${y}h40`;if(!set.has((r+1)*100+c))e+=`M${x} ${y+40}h40`;if(!set.has(r*100+c-1))e+=`M${x} ${y}v40`;if(!set.has(r*100+c+1))e+=`M${x+40} ${y}v40`}g+=`<path d="${e}" stroke="rgba(255,236,190,.85)" stroke-width="2.4" fill="none" stroke-linecap="square"/>`}}
+  // fantôme
+  if(sel&&mt){const cs=ghostCells();const ok=!!legal(G,p,sel);const dc=cs.map(([r,c])=>{const v=VX(r*10+c);return[(v/10)|0,v%10]});
+    const co=sel.i<0?COL.C:(p===G.light?COL.L:COL.D);g+=`<g opacity="${ok?.9:.45}" class="ctghost">${pieceSvg(dc,co,40,ok?14:6)}</g>`}
+  g+=`</g>`;
+  $('ctbd').innerHTML=g;
+  // réserve
+  const trayP=mode==='local'?p:s;let tr='';
+  if(G.status==='playing'){
+    if(G.phase==='cath'){if(mt)tr=`<button class="ctpc${sel?' pend':''}" data-i="-1" aria-label="Cathédrale"><svg viewBox="-10 -16 140 180">${pieceSvg(CATH,COL.C,32,6)}</svg></button>`}
+    else{const ids=[...Array(14).keys()].filter(i=>G.hand[trayP][i]).sort((a,b)=>SIZE[b]-SIZE[a]);const co=trayP===G.light?COL.L:COL.D;
+      tr=ids.map(i=>{const sh=oriOf(i,trayP===G.light)[0];const n=norm(sh);const w=Math.max(...n.map(a=>a[1]))+1,h=Math.max(...n.map(a=>a[0]))+1;
+        return `<button class="ctpc${sel&&sel.i===i?' pend':''}" data-i="${i}" ${mt&&trayP===p?'':'disabled'} aria-label="${PCS[i][0]}"><svg viewBox="${-6+ (3-w)*-16} ${-12+(3-h)*-16} 108 108">${pieceSvg(n,co,32,5)}</svg><small>${PCS[i][0]}</small></button>`}).join('')}}
+  $('cttray').innerHTML=tr;$('cttray').hidden=!tr;
+  // statut
+  let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
+  if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const Lz=3-G.winner;b=mode==='local'?nm(Lz)+' abandonne':(Lz===s?'Tu as abandonné':nm(Lz)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
+  else if(G.status==='done'&&G.reason==='time'){const Lz=3-G.winner;b='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&Lz===s?'Tu n\'as':nm(Lz)+' n\'a')+' plus de temps.'}
+  else if(G.status==='done'){const a=score(G,1),c=score(G,2);b=G.winner===0?'Égalité':win(G.winner);sub=`Cases restantes : ${nm(1)} ${a}, ${nm(2)} ${c}.`}
+  else if(!mt){b=G.phase==='cath'?`${nm(p)} pose la cathédrale…`:`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
+  else if(G.phase==='cath'){b=(mode==='local'?nm(p)+' : ':'')+'Pose la cathédrale';sub=sel?'Glisse-la sur le plateau, touche-la pour la tourner, puis Poser.':'Touche la cathédrale en bas.'}
+  else if(!sel){b=(mode==='local'?nm(p)+' : ':'')+'Choisis un bâtiment';sub=G.pass?`${nm(G.pass)} ne peut plus rien poser, tu rejoues.`:(G.cap&&G.cap.length?'Capture !':'Touche un bâtiment en bas.')}
+  else{b=PCS[sel.i][0];sub=legal(G,p,sel)?'Glisse-le, touche-le pour le tourner, puis Poser.':'Il ne peut pas aller là.'}
+  $('ctstatus').innerHTML=`<div class="msg"><b>${esc(b)}</b><span>${esc(sub)}</span></div>`;
+  let a='';
+  if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;
+  else if(G.status==='done')a=`<button class="go" id="ctrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
+  else if(sel&&mt)a=`<button id="ctrot" aria-label="Tourner">↻</button><button class="go" id="ctput" ${legal(G,p,sel)?'':'disabled'}>Poser</button>`;
+  $('ctacts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());$('ctrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
+  if(mode==='ai')store.set('cathedral.ai',JSON.stringify(G));
+  const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
+}
+$('cttray').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled||!myTurn())return;const i=+b.dataset.i;
+  if(sel&&sel.i===i){sel=null;render();return}sel={i,o:0,r:sel?sel.r:4,c:sel?sel.c:4};clampSel();render()});
+function rot(){if(!sel)return;sel.o=(sel.o+1)%oriOf(sel.i,G.turn===G.light).length;clampSel();render()}
+$('ctacts').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+  if(id==='ctrot')rot();else if(id==='ctput'&&sel&&myTurn()&&legal(G,G.turn,sel))commit(apply(G,sel));
+  else if(id==='ctrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+function hit(e){const m=$('ctbd').getScreenCTM();if(!m)return null;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const c=Math.floor(pt.x/40),r=Math.floor((pt.y+6)/40);if(r<0||r>9||c<0||c>9)return null;const v=VX(r*10+c);return[(v/10)|0,v%10]}
+let drag=null;
+$('ctbd').addEventListener('pointerdown',e=>{if(!sel||!myTurn())return;const h=hit(e);if(!h)return;const gc=ghostCells();const onG=gc.some(([r,c])=>r===h[0]&&c===h[1]);
+  drag={start:h,moved:false,onG,dr:sel.r-h[0],dc:sel.c-h[1]};try{$('ctbd').setPointerCapture(e.pointerId)}catch(_){}
+  if(!onG){sel.r=h[0];sel.c=h[1];drag.dr=0;drag.dc=0;drag.moved=true;clampSel();render()}});
+$('ctbd').addEventListener('pointermove',e=>{if(!drag||!sel)return;const h=hit(e);if(!h)return;if(h[0]!==drag.start[0]||h[1]!==drag.start[1])drag.moved=true;const r=h[0]+drag.dr,c=h[1]+drag.dc;if(r!==sel.r||c!==sel.c){sel.r=r;sel.c=c;clampSel();render()}});
+$('ctbd').addEventListener('pointerup',()=>{if(drag&&drag.onG&&!drag.moved)rot();drag=null});
+$('ctbd').addEventListener('pointercancel',()=>drag=null);
+$('ctrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
+  if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
+  RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
+
+/* ---------- menu ---------- */
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickLv=Math.min(4,Math.max(0,parseInt(store.get('cathedral.lvl')??'1')||0));
+function drawTc(){$('cttcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('cttcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawLv(){$('ctLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+$('cttcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('ctLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('cathedral.lvl',String(pickLv));drawLv()}});
+function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>1?g:null}catch(e){return null}}
+// logo : la ville vue de biais
+{const T=.56,P=(X,Z)=>{const k=1-(400-Z)/480*.2;return[(X-200)*k,Z*T*k,k]};
+ const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
+ const Q=(x0,z0,x1,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
+ let g=`<ellipse cx="0" cy="${P(200,430)[1]+30}" rx="260" ry="24" fill="rgba(0,0,0,.3)"/>`;
+ const W=Q(-30,-30,430,430);g+=`<polygon points="${pt([W[3],W[2],[W[2][0],W[2][1]+24],[W[3][0],W[3][1]+24]])}" fill="#6e6a60"/><polygon points="${pt(W)}" fill="url(#gCtWall)" stroke="#5c5850" stroke-width="3" stroke-linejoin="round"/>`;
+ g+=`<polygon points="${pt(Q(0,0,400,400))}" fill="url(#gCtField)"/>`;
+ let gl='';for(let k=1;k<10;k++){gl+=`M${pt([P(k*40,0)])}L${pt([P(k*40,400)])}M${pt([P(0,k*40)])}L${pt([P(400,k*40)])}`}g+=`<path d="${gl.replace(/,/g,' ')}" stroke="rgba(110,80,45,.3)" stroke-width="1.2"/>`;
+ const city=[[29,[[3,4],[4,3],[4,4],[4,5],[5,4],[6,4]]],[1,[[1,1],[1,2],[1,3],[2,2]]],[1,[[6,1],[7,1],[7,2],[8,2],[8,3]]],[1,[[8,6]]],[2,[[1,6],[1,8],[2,6],[2,7],[2,8]]],[2,[[5,7],[6,7],[6,8]]],[2,[[8,8],[8,9]]]];
+ const cells=[];for(const[k,cs]of city)for(const[r,c]of cs)cells.push([r,c,k,cs]);cells.sort((a,b)=>a[0]-b[0]);
+ for(const[r,c,k,cs]of cells){const h=k===29?22:12,co=k===29?COL.C:k===1?COL.L:COL.D;const has=(rr,cc)=>cs.some(q=>q[0]===rr&&q[1]===cc);
+   const tp=Q(c*40,r*40,c*40+40,r*40+40).map(([x,y,kk])=>[x,y-h*kk]);
+   if(!has(r+1,c)){const a=P(c*40,r*40+40),b=P(c*40+40,r*40+40);g+=`<polygon points="${pt([[a[0],a[1]-h*a[2]],[b[0],b[1]-h*b[2]],b,a])}" fill="${co.side}"/>`}
+   if(!has(r,c+1)&&c*40+40>200){const a=P(c*40+40,r*40),b=P(c*40+40,r*40+40);g+=`<polygon points="${pt([[a[0],a[1]-h*a[2]],[b[0],b[1]-h*b[2]],b,a])}" fill="${co.side}" opacity=".85"/>`}
+   if(!has(r,c-1)&&c*40<200){const a=P(c*40,r*40),b=P(c*40,r*40+40);g+=`<polygon points="${pt([[a[0],a[1]-h*a[2]],[b[0],b[1]-h*b[2]],b,a])}" fill="${co.side}" opacity=".85"/>`}
+   g+=`<polygon points="${pt(tp)}" fill="${co.top}" stroke="${co.top}" stroke-width=".8"/>`;
+   const ed=[];const tl=tp[0],tr=tp[1],br=tp[2],bl=tp[3];if(!has(r-1,c))ed.push([tl,tr]);if(!has(r+1,c))ed.push([bl,br]);if(!has(r,c-1))ed.push([tl,bl]);if(!has(r,c+1))ed.push([tr,br]);
+   g+=ed.map(([a,b])=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${co.edge}" stroke-width="1.6"/>`).join('')}
+ $('ctLogo').innerHTML=`<svg viewBox="-270 -60 540 360">${g}</svg>`}
+
+function show(v){APP.go(v==='lobby'?'ctlobby':'ctgame')}
+function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=null;RS_ASK=false;store.set('cathedral.lvl',String(lvl));
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+document.addEventListener('change',e=>{if(e.target.id==='ctlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('cathedral.lvl',e.target.value);render()}});
+$('ctplay').onclick=()=>openAI(pickLv);
+$('ctresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
+$('ctback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;sel=null;show('lobby')};
+$('ctlocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=null;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+
+/* ---------- en ligne ---------- */
+function openOnline(id){
+  if(!db)return;unsubG?.();clearTimeout(aiTimer);mode='online';gid=id;G=null;prevKey='';sel=null;RS_ASK=false;show('game');
+  $('ctstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('ctbd').innerHTML='';$('cttray').innerHTML='';$('ctacts').innerHTML='';
+  const t=setTimeout(()=>{if(!G)$('ctstatus').innerHTML='<div class="msg"><b>Connexion impossible pour l\'instant</b><span>Vérifie ta connexion internet.</span></div>'},10000);
+  unsubG=db.doc('games/'+id).onSnapshot(s=>{
+    if(!s.exists){if(!s.metadata.fromCache){clearTimeout(t);$('ctstatus').innerHTML='<div class="msg"><b>Partie introuvable</b><span>Vérifie le code.</span></div>'}return}
+    clearTimeout(t);const d=s.data();if(!valid(d)){$('ctstatus').innerHTML='<div class="msg"><b>Ce code n\'est pas une partie de Cathédrale</b><span>Vérifie le jeu choisi.</span></div>';return}
+    const before=G;G=structuredClone(d);if(before&&(before.turn!==G.turn||before.ply!==G.ply))sel=null;render();
+  },()=>{clearTimeout(t);$('ctstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
+async function create(){if(!db||busy)return;busy=true;$('ctcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
+  try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    busy=false;$('ctcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('ctcreate').disabled=false;netNote(e)}}
+async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
+  try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
+    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
+    else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
+$('ctcreate').onclick=create;$('ctjoin').onclick=()=>join($('ctjoinCode').value);
+$('ctjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('ctjoinCode').value)});
+function netNote(e){const n=$('ctnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
+let tt;function toast(m){const n=$('ctnetNote');if(!$('ctlobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('ctstatus').querySelector('span');if(st)st.textContent=m}}
+function renderList(){const el=$('ctgames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+  const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
+  const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
+  if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
+  el.innerHTML=rows.map(({g,kind})=>{const d=g.d,s=d.p1?.id===me.id?1:2,other=d['p'+(3-s)]?.name;let dot='',title='',sub='',btn='';
+    if(kind==='join'){dot='wait';title=(d.p1?.name||'Quelqu\'un')+' t\'attend';sub='Code '+g.id;btn='Rejoindre'}
+    else if(d.status==='waiting'){dot='wait';title='En attente d\'un adversaire';sub='Code '+g.id;btn='Ouvrir'}
+    else if(d.status==='done'){title='Contre '+(other||'?');sub=d.winner===s?'Victoire':d.winner===0?'Égalité':'Défaite';btn='Revoir'}
+    else{const mt=d['p'+d.turn]?.id===me.id;dot='on';title='Contre '+(other||'?');sub=mt?'À toi de jouer':'Son tour';btn=mt?'Jouer':'Ouvrir'}
+    return `<div class="g"><span class="dot ${dot}"></span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button data-k="${kind}" data-id="${esc(g.id)}" class="${btn==='Jouer'||btn==='Rejoindre'?'go':''}">${btn}</button></div>`}).join('')}
+$('ctgames').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;b.dataset.k==='join'?join(b.dataset.id):openOnline(b.dataset.id)});
+
+/* ---------- chrono ---------- */
+let toSent='';
+setInterval(()=>{if(!G||!G.tc||$('ctgame').hidden)return;
+  for(const el of document.querySelectorAll('[data-ctk]')){const k=+el.dataset.ctk,r=remain(G,k);el.textContent=fmt(r);el.classList.toggle('low',r<20000);el.classList.toggle('run',G.status==='playing'&&G.turn===k)}
+  if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
+
+/* ---------- démarrage ---------- */
+window.CTH={lobby(){drawTc();drawLv();$('ctresume').hidden=!savedAI();renderList()}};
+CTH.lobby();
+(async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
+  db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ctcreate').disabled=true;$('ctjoin').disabled=true;return}
+  db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('ctlobby').hidden)renderList()},()=>{$('ctgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
+}
+</script>
+
 
 
 
