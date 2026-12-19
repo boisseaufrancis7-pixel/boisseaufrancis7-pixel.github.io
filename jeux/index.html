@@ -664,7 +664,7 @@ details li{margin:6px 0;color:#f0e4d4}
   </div>
   <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button></nav>
   <main id="ctgame" class="gview" hidden>
-    <div class="stage"><div class="ystage"><svg id="ctbd" viewBox="-26 -32 452 460" role="group" aria-label="Plateau de Cathédrale"></svg></div></div>
+    <div class="stage"><div class="ystage"><svg id="ctbd" viewBox="-44 -50 488 496" role="group" aria-label="Plateau de Cathédrale"></svg></div></div>
     <div class="side">
       <div class="toprow"><button id="ctback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="cttop"></div></div>
       <div class="dock"><div class="status" id="ctstatus"></div><div class="acts" id="ctacts"></div></div>
@@ -779,10 +779,11 @@ details li{margin:6px 0;color:#f0e4d4}
     <radialGradient id="gPbL" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8ea"/><stop offset=".55" stop-color="#ecd3a8"/><stop offset="1" stop-color="#c7a273"/></radialGradient>
     <radialGradient id="gPbD" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#6a4a36"/><stop offset=".55" stop-color="#3a2518"/><stop offset="1" stop-color="#1c110a"/></radialGradient>
     <radialGradient id="gPbO" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffc38a"/><stop offset=".55" stop-color="#e07b2e"/><stop offset="1" stop-color="#a94b14"/></radialGradient>
-    <linearGradient id="gCtWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b2a2"/><stop offset=".5" stop-color="#a39b8a"/><stop offset="1" stop-color="#8a8272"/></linearGradient>
-    <pattern id="gCtStone" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 .5H36M0 9.5H36M12 0V9M30 9V18" stroke="#6f685b" stroke-width="1" opacity=".6"/><path d="M1 1.5H11M19 10.5H29" stroke="#fff" stroke-width=".8" opacity=".25"/></pattern>
+    <linearGradient id="gCtWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#777164"/><stop offset=".5" stop-color="#615b50"/><stop offset="1" stop-color="#4a453d"/></linearGradient>
+    <pattern id="gCtTiles" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M0 8A5 5 0 0 1 10 8M-5 4A5 5 0 0 1 5 4M5 4A5 5 0 0 1 15 4" fill="none" stroke="#000" stroke-width=".7" opacity=".22"/></pattern>
+    <pattern id="gCtStone" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 .5H36M0 9.5H36M12 0V9M30 9V18" stroke="#2c2924" stroke-width="1" opacity=".6"/><path d="M1 1.5H11M19 10.5H29" stroke="#fff" stroke-width=".8" opacity=".25"/></pattern>
     <linearGradient id="gCtSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
-    <radialGradient id="gCtField" cx="40%" cy="30%" r="90%"><stop offset="0" stop-color="#e2c48f"/><stop offset=".7" stop-color="#cda56c"/><stop offset="1" stop-color="#b98f58"/></radialGradient>
+    <radialGradient id="gCtField" cx="40%" cy="30%" r="90%"><stop offset="0" stop-color="#857d6b"/><stop offset=".7" stop-color="#716a5a"/><stop offset="1" stop-color="#5e584b"/></radialGradient>
     <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
 </div>
@@ -2931,7 +2932,7 @@ const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id=
 const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 const col=k=>k===G.light?'clair':'foncé';
-const COL={L:{top:'#ecd6aa',side:'#b8915e',edge:'#8f6c40',hi:'rgba(255,252,240,.7)'},D:{top:'#6e4526',side:'#3c2412',edge:'#24140a',hi:'rgba(255,220,180,.28)'},C:{top:'#a7abaf',side:'#676c71',edge:'#4b4f53',hi:'rgba(255,255,255,.55)'}};
+const COL={L:{top:'#ddd1b5',side:'#a89878',edge:'#5f5440',hi:'rgba(255,255,245,.6)',trim:'rgba(150,118,66,.8)',win:'rgba(48,36,24,.8)',tile:.55},D:{top:'#3b3431',side:'#221d1a',edge:'#0c0907',hi:'rgba(255,230,200,.16)',trim:'rgba(205,166,96,.75)',win:'rgba(242,182,92,.85)',tile:.9},C:{top:'#8f9297',side:'#5b5e63',edge:'#2f3236',hi:'rgba(255,255,255,.45)',trim:'rgba(218,184,112,.9)',win:'rgba(242,190,100,.9)',tile:.6}};
 const colOf=v=>v===29?COL.C:(own(v)===G.light?COL.L:COL.D);
 
 function commit(n){sel=null;n=clockify(G,n);G=n;render();
@@ -2942,20 +2943,32 @@ function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing
 
 /* ---------- rendu ---------- */
 let flip=false;const VX=x=>flip?99-x:x;
-function pieceSvg(cells,co,S=40,raise=6,extra=''){ // cells: [[r,c]...] en coordonnées d'affichage
-  const set=new Set(cells.map(([r,c])=>r*100+c));let g='';const rows=[...new Set(cells.map(a=>a[0]))].sort((a,b)=>a-b);
-  for(const r of rows){for(const[rr,c]of cells){if(rr!==r)continue;const x=c*S,y=r*S;if(!set.has((r+1)*100+c))g+=`<rect x="${x}" y="${y+S-raise}" width="${S}" height="${raise+.5}" fill="${co.side}"/>`;g+=`<rect x="${x-.3}" y="${y-raise-.3}" width="${S+.6}" height="${S+.6}" fill="${co.top}"/><rect x="${x-.3}" y="${y-raise-.3}" width="${S+.6}" height="${S+.6}" fill="url(#gCtSheen)"/>`}}
-  let e='',h='';for(const[r,c]of cells){const x=c*S,y=r*S-raise;
-    if(!set.has((r-1)*100+c)){e+=`M${x} ${y}h${S}`;h+=`M${x+1.5} ${y+1.5}h${S-3}`}
-    if(!set.has((r+1)*100+c))e+=`M${x} ${y+S}h${S}`;
-    if(!set.has(r*100+c-1)){e+=`M${x} ${y}v${S}`;h+=`M${x+1.5} ${y+1.5}v${S-3}`}
-    if(!set.has(r*100+c+1))e+=`M${x+S} ${y}v${S}`}
-  return g+`<path d="${h}" stroke="${co.hi}" stroke-width="1.6" fill="none"/><path d="${e}" stroke="${co.edge}" stroke-width="1.4" fill="none" ${extra}/>`}
+function pieceSvg(cells,co,S=40,raise=10,extra='',cath=false){ // cells: [[r,c]...] en coordonnées d'affichage
+  const set=new Set(cells.map(([r,c])=>r*100+c)),has=(r,c)=>set.has(r*100+c);let g='';const rows=[...new Set(cells.map(a=>a[0]))].sort((a,b)=>a-b);
+  const win=(x0,yb,w,h)=>{const ya=yb-h+w*.6,yt=yb-h;return `M${x0.toFixed(1)} ${yb.toFixed(1)}V${ya.toFixed(1)}Q${x0.toFixed(1)} ${(yt+w*.2).toFixed(1)} ${(x0+w/2).toFixed(1)} ${yt.toFixed(1)}Q${(x0+w).toFixed(1)} ${(yt+w*.2).toFixed(1)} ${(x0+w).toFixed(1)} ${ya.toFixed(1)}V${yb.toFixed(1)}Z`};
+  for(const r of rows){for(const[rr,c]of cells){if(rr!==r)continue;const x=c*S,y=r*S;
+    if(!has(r+1,c)){g+=`<rect x="${x}" y="${y+S-raise}" width="${S}" height="${raise+.5}" fill="${co.side}"/>`;
+      if(raise>=8){const w=S*.11,h=raise-3;let d='';for(const fx of[.22,.445,.67])d+=win(x+S*fx,y+S-1.2,w,h);g+=`<path d="${d}" fill="${co.win}"/>`}}
+    g+=`<rect x="${x-.3}" y="${y-raise-.3}" width="${S+.6}" height="${S+.6}" fill="${co.top}"/><rect x="${x}" y="${y-raise}" width="${S}" height="${S}" fill="url(#gCtTiles)" opacity="${co.tile}"/>`}}
+  let e='',h='',t='';const I=S*.12;
+  for(const[r,c]of cells){const x=c*S,y=r*S-raise,L=!has(r,c-1),R=!has(r,c+1),U=!has(r-1,c),D=!has(r+1,c);
+    if(U){e+=`M${x} ${y}h${S}`;h+=`M${x+1.5} ${y+1.5}h${S-3}`;t+=`M${x+(L?I:0)} ${y+I}H${x+S-(R?I:0)}`}
+    if(D){e+=`M${x} ${y+S}h${S}`;t+=`M${x+(L?I:0)} ${y+S-I}H${x+S-(R?I:0)}`}
+    if(L){e+=`M${x} ${y}v${S}`;h+=`M${x+1.5} ${y+1.5}v${S-3}`;t+=`M${x+I} ${y+(U?I:0)}V${y+S-(D?I:0)}`}
+    if(R){e+=`M${x+S} ${y}v${S}`;t+=`M${x+S-I} ${y+(U?I:0)}V${y+S-(D?I:0)}`}}
+  g+=`<path d="${h}" stroke="${co.hi}" stroke-width="1.6" fill="none"/><path d="${t}" stroke="${co.trim}" stroke-width="${S/32}" fill="none"/><path d="${e}" stroke="${co.edge}" stroke-width="1.4" fill="none" ${extra}/>`;
+  if(cath){const ctr=cells.find(([r,c])=>has(r-1,c)&&has(r+1,c)&&has(r,c-1)&&has(r,c+1));if(ctr){const cx=ctr[1]*S+S/2,cy=ctr[0]*S+S/2-raise,R=S*.34;let pe='';for(let k=0;k<8;k++){const a=k*Math.PI/4;pe+=`M${cx} ${cy}L${(cx+R*Math.cos(a)).toFixed(1)} ${(cy+R*Math.sin(a)).toFixed(1)}`}
+      let pt='';for(let k=0;k<8;k++){const a=(k+.5)*Math.PI/4;pt+=`<circle cx="${(cx+R*.68*Math.cos(a)).toFixed(1)}" cy="${(cy+R*.68*Math.sin(a)).toFixed(1)}" r="${(R*.2).toFixed(1)}" fill="${co.win}" opacity=".8"/>`}
+      g+=`<circle cx="${cx}" cy="${cy}" r="${R+2}" fill="${co.edge}"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#2b2622"/>${pt}<path d="${pe}" stroke="${co.trim}" stroke-width="1.3"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${co.trim}" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${R*.22}" fill="${co.trim}"/>`;
+      const ends=cells.filter(([r,c])=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([dr,dc])=>has(r+dr,c+dc)).length===1);
+      const far=ends.reduce((m,q)=>Math.abs(q[0]-ctr[0])+Math.abs(q[1]-ctr[1])>Math.abs(m[0]-ctr[0])+Math.abs(m[1]-ctr[1])?q:m,ends[0]||ctr);
+      for(const q of ends){const qx=q[1]*S+S/2,qy=q[0]*S+S/2-raise,k=q===far?1.25:.85;g+=`<path d="M${qx} ${qy-8*k}V${qy+8*k}M${qx-5*k} ${qy-2.5*k}H${qx+5*k}" stroke="${co.trim}" stroke-width="${2.2*k}" stroke-linecap="round"/>`}}}
+  return g}
 function bar(k,isMe){
   const active=G.status==='playing'&&G.turn===k,who=G['p'+k];const co=k===G.light?COL.L:COL.D;
   const label=(mode==='local'?'':(isMe?'Toi · ':'Adversaire · '))+(k===G.light?'Clair':'Foncé');
   const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="ctlvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
-  return `<div class="av yav"><svg viewBox="-4 -10 48 52" aria-hidden="true">${pieceSvg([[0,0]],co,40,8)}</svg></div>
+  return `<div class="av yav"><svg viewBox="-4 -14 48 56" aria-hidden="true">${pieceSvg([[0,0]],co,40,10)}</svg></div>
 <div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Cases à poser">${score(G,k)}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-ctk="${k}">${fmt(remain(G,k))}</span>`:''}`}
 function ghostCells(){if(!sel)return null;const p=G.turn;const os=oriOf(sel.i,p===G.light),sh=os[sel.o%os.length];return sh.map(([dr,dc])=>[sel.r+dr,sel.c+dc])}
@@ -2968,10 +2981,14 @@ function render(){
   const bottom=mode==='local'?1:s,tp=3-bottom;
   $('cttop').innerHTML=bar(tp,false);$('ctbot').innerHTML=bar(bottom,true);
   const D=x=>{const v=VX(x);return[(v/10)|0,v%10]};
-  let g=`<rect x="-24" y="-30" width="448" height="456" rx="10" fill="url(#gCtWall)"/><rect x="-24" y="-30" width="448" height="456" rx="10" fill="url(#gCtStone)" opacity=".55"/>
-<rect x="-6" y="-12" width="412" height="418" rx="3" fill="#3a3226" opacity=".55"/><rect x="0" y="-6" width="400" height="400" fill="url(#gCtField)"/>`;
+  let g=`<rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtWall)"/><rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtStone)" opacity=".6"/>`;
+  {let n='';for(let k=0;k<16;k++){const p=-14+k*27.5;n+=`M${p} -36h12v7h-12zM${p} 425h12v7h-12zM-30 ${p-6}h7v12h-7zM423 ${p-6}h7v12h-7z`}g+=`<path d="${n}" fill="rgba(15,12,8,.45)"/>`}
+  g+=`<rect x="-9" y="-15" width="418" height="424" rx="2" fill="#1d1a16" opacity=".7"/><rect x="0" y="-6" width="400" height="400" fill="#3a352e"/>`;
+  {const sh=['#77705f','#6f6859','#7d7564','#6a6455'];let st='';for(let x=0;x<100;x++){const r=(x/10)|0,c=x%10,h=(x*37+r*11)%4;st+=`<rect x="${c*40+1.2}" y="${r*40-6+1.2}" width="37.6" height="37.6" rx="2.5" fill="${sh[h]}"/>`}g+=st+`<rect x="0" y="-6" width="400" height="400" fill="url(#gCtSheen)"/>`}
+  for(const[tx,ty]of[[-18,-24],[418,-24],[-18,420],[418,420]]){let n='';for(const k of[-1,1])n+=`M${tx+k*11-4} ${ty-24}h8v7h-8zM${tx+k*11-4} ${ty+17}h8v7h-8zM${tx-24} ${ty+k*11-4}h7v8h-7zM${tx+17} ${ty+k*11-4}h7v8h-7z`;
+    g+=`<rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtWall)" stroke="#2c2924" stroke-width="2"/><rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtStone)" opacity=".6"/><path d="${n}" fill="rgba(15,12,8,.5)"/><rect x="${tx-13}" y="${ty-13}" width="26" height="26" rx="2" fill="#3e3a33" stroke="#2a2621" stroke-width="1.5"/><path d="M${tx-4} ${ty+8}V${ty-1}Q${tx-4} ${ty-7} ${tx} ${ty-9}Q${tx+4} ${ty-7} ${tx+4} ${ty-1}V${ty+8}Z" fill="rgba(242,182,92,.75)"/>`}
   g+=`<g transform="translate(0 -6)">`;
-  for(let x=0;x<100;x++){const[r,c]=D(x);const t=G.t[x];if(t&&!G.c[x])g+=`<rect x="${c*40}" y="${r*40}" width="40" height="40" fill="${t===G.light?'rgba(255,246,222,.42)':'rgba(70,42,18,.34)'}"/>`}
+  for(let x=0;x<100;x++){const[r,c]=D(x);const t=G.t[x];if(t&&!G.c[x])g+=`<rect x="${c*40}" y="${r*40}" width="40" height="40" fill="${t===G.light?'rgba(240,226,190,.26)':'rgba(8,6,4,.38)'}"/>`}
   let gl='';for(let k=1;k<10;k++)gl+=`M${k*40} 0v400M0 ${k*40}h400`;g+=`<path d="${gl}" stroke="rgba(110,80,45,.28)" stroke-width="1"/>`;
   const capS=new Set((G.cap||[]).map(x=>{const[r,c]=D(x);return r*10+c}));for(const v of capS)g+=`<rect x="${(v%10)*40+4}" y="${((v/10)|0)*40+4}" width="32" height="32" rx="4" fill="rgba(255,255,255,.12)"/>`;
   g+=`</g><g transform="translate(0 0)">`;
@@ -2979,20 +2996,20 @@ function render(){
   const groups={};for(let x=0;x<100;x++){const v=G.c[x];if(v){(groups[v]=groups[v]||[]).push(D(x))}}
   const lm=new Set(G.lm||[]);const lastId=G.lm&&G.lm.length?G.c[G.lm[0]]:0;
   const order=Object.keys(groups).map(Number).sort((a,b)=>Math.max(...groups[a].map(q=>q[0]))-Math.max(...groups[b].map(q=>q[0])));
-  for(const v of order)g+=pieceSvg(groups[v],colOf(v),40,v===29?11:6,v===lastId&&G.status==='playing'?'':'');
-  if(lastId&&G.status!=='waiting'){const cs=groups[lastId];if(cs){const set=new Set(cs.map(([r,c])=>r*100+c));let e='';const rs=lastId===29?11:6;for(const[r,c]of cs){const x=c*40,y=r*40-rs;if(!set.has((r-1)*100+c))e+=`M${x} ${y}h40`;if(!set.has((r+1)*100+c))e+=`M${x} ${y+40}h40`;if(!set.has(r*100+c-1))e+=`M${x} ${y}v40`;if(!set.has(r*100+c+1))e+=`M${x+40} ${y}v40`}g+=`<path d="${e}" stroke="rgba(255,236,190,.85)" stroke-width="2.4" fill="none" stroke-linecap="square"/>`}}
+  for(const v of order)g+=pieceSvg(groups[v],colOf(v),40,v===29?16:10,'',v===29);
+  if(lastId&&G.status!=='waiting'){const cs=groups[lastId];if(cs){const set=new Set(cs.map(([r,c])=>r*100+c));let e='';const rs=lastId===29?16:10;for(const[r,c]of cs){const x=c*40,y=r*40-rs;if(!set.has((r-1)*100+c))e+=`M${x} ${y}h40`;if(!set.has((r+1)*100+c))e+=`M${x} ${y+40}h40`;if(!set.has(r*100+c-1))e+=`M${x} ${y}v40`;if(!set.has(r*100+c+1))e+=`M${x+40} ${y}v40`}g+=`<path d="${e}" stroke="rgba(255,236,190,.85)" stroke-width="2.4" fill="none" stroke-linecap="square"/>`}}
   // fantôme
   if(sel&&mt){const cs=ghostCells();const ok=!!legal(G,p,sel);const dc=cs.map(([r,c])=>{const v=VX(r*10+c);return[(v/10)|0,v%10]});
-    const co=sel.i<0?COL.C:(p===G.light?COL.L:COL.D);g+=`<g opacity="${ok?.9:.45}" class="ctghost">${pieceSvg(dc,co,40,ok?14:6)}</g>`}
+    const co=sel.i<0?COL.C:(p===G.light?COL.L:COL.D);g+=`<g opacity="${ok?.9:.45}" class="ctghost">${pieceSvg(dc,co,40,ok?20:10,'',sel.i<0)}</g>`}
   g+=`</g>`;
   $('ctbd').innerHTML=g;
   // réserve
   const trayP=mode==='local'?p:s;let tr='';
   if(G.status==='playing'){
-    if(G.phase==='cath'){if(mt)tr=`<button class="ctpc${sel?' pend':''}" data-i="-1" aria-label="Cathédrale"><svg viewBox="-10 -16 140 180">${pieceSvg(CATH,COL.C,32,6)}</svg></button>`}
+    if(G.phase==='cath'){if(mt)tr=`<button class="ctpc${sel?' pend':''}" data-i="-1" aria-label="Cathédrale"><svg viewBox="-10 -16 140 180">${pieceSvg(CATH,COL.C,32,8,'',true)}</svg></button>`}
     else{const ids=[...Array(14).keys()].filter(i=>G.hand[trayP][i]).sort((a,b)=>SIZE[b]-SIZE[a]);const co=trayP===G.light?COL.L:COL.D;
       tr=ids.map(i=>{const sh=oriOf(i,trayP===G.light)[0];const n=norm(sh);const w=Math.max(...n.map(a=>a[1]))+1,h=Math.max(...n.map(a=>a[0]))+1;
-        return `<button class="ctpc${sel&&sel.i===i?' pend':''}" data-i="${i}" ${mt&&trayP===p?'':'disabled'} aria-label="${PCS[i][0]}"><svg viewBox="${-6+ (3-w)*-16} ${-12+(3-h)*-16} 108 108">${pieceSvg(n,co,32,5)}</svg><small>${PCS[i][0]}</small></button>`}).join('')}}
+        return `<button class="ctpc${sel&&sel.i===i?' pend':''}" data-i="${i}" ${mt&&trayP===p?'':'disabled'} aria-label="${PCS[i][0]}"><svg viewBox="${-6+ (3-w)*-16} ${-12+(3-h)*-16} 108 108">${pieceSvg(n,co,32,8)}</svg><small>${PCS[i][0]}</small></button>`}).join('')}}
   $('cttray').innerHTML=tr;$('cttray').hidden=!tr;
   // statut
   let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
@@ -3045,12 +3062,12 @@ function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');ret
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
  const Q=(x0,z0,x1,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
  let g=`<ellipse cx="0" cy="${P(200,430)[1]+30}" rx="260" ry="24" fill="rgba(0,0,0,.3)"/>`;
- const W=Q(-30,-30,430,430);g+=`<polygon points="${pt([W[3],W[2],[W[2][0],W[2][1]+24],[W[3][0],W[3][1]+24]])}" fill="#6e6a60"/><polygon points="${pt(W)}" fill="url(#gCtWall)" stroke="#5c5850" stroke-width="3" stroke-linejoin="round"/>`;
+ const W=Q(-30,-30,430,430);g+=`<polygon points="${pt([W[3],W[2],[W[2][0],W[2][1]+24],[W[3][0],W[3][1]+24]])}" fill="#3d3933"/><polygon points="${pt(W)}" fill="url(#gCtWall)" stroke="#2c2924" stroke-width="3" stroke-linejoin="round"/>`;
  g+=`<polygon points="${pt(Q(0,0,400,400))}" fill="url(#gCtField)"/>`;
  let gl='';for(let k=1;k<10;k++){gl+=`M${pt([P(k*40,0)])}L${pt([P(k*40,400)])}M${pt([P(0,k*40)])}L${pt([P(400,k*40)])}`}g+=`<path d="${gl.replace(/,/g,' ')}" stroke="rgba(110,80,45,.3)" stroke-width="1.2"/>`;
  const city=[[29,[[3,4],[4,3],[4,4],[4,5],[5,4],[6,4]]],[1,[[1,1],[1,2],[1,3],[2,2]]],[1,[[6,1],[7,1],[7,2],[8,2],[8,3]]],[1,[[8,6]]],[2,[[1,6],[1,8],[2,6],[2,7],[2,8]]],[2,[[5,7],[6,7],[6,8]]],[2,[[8,8],[8,9]]]];
  const cells=[];for(const[k,cs]of city)for(const[r,c]of cs)cells.push([r,c,k,cs]);cells.sort((a,b)=>a[0]-b[0]);
- for(const[r,c,k,cs]of cells){const h=k===29?22:12,co=k===29?COL.C:k===1?COL.L:COL.D;const has=(rr,cc)=>cs.some(q=>q[0]===rr&&q[1]===cc);
+ for(const[r,c,k,cs]of cells){const h=k===29?26:14,co=k===29?COL.C:k===1?COL.L:COL.D;const has=(rr,cc)=>cs.some(q=>q[0]===rr&&q[1]===cc);
    const tp=Q(c*40,r*40,c*40+40,r*40+40).map(([x,y,kk])=>[x,y-h*kk]);
    if(!has(r+1,c)){const a=P(c*40,r*40+40),b=P(c*40+40,r*40+40);g+=`<polygon points="${pt([[a[0],a[1]-h*a[2]],[b[0],b[1]-h*b[2]],b,a])}" fill="${co.side}"/>`}
    if(!has(r,c+1)&&c*40+40>200){const a=P(c*40+40,r*40),b=P(c*40+40,r*40+40);g+=`<polygon points="${pt([[a[0],a[1]-h*a[2]],[b[0],b[1]-h*b[2]],b,a])}" fill="${co.side}" opacity=".85"/>`}
