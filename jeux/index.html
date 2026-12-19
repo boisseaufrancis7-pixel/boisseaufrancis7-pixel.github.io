@@ -76,7 +76,12 @@ body.quixo input,body.quixo .code{background:#1f101e}
   const FB='https://www.gstatic.com/firebasejs/10.12.2/';
   const dbP=(async()=>{if(!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId)||navigator.onLine===false)return null;
     try{await Promise.race([Promise.all([load(FB+'firebase-app-compat.js'),load(FB+'firebase-firestore-compat.js')]),new Promise((_,no)=>setTimeout(()=>no('lent'),15000))]);
-      firebase.initializeApp(window.FIREBASE_CONFIG);const db=firebase.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}window.__db=db;return db}catch(e){window.__dbFail=1;return null}})();
+      firebase.initializeApp(window.FIREBASE_CONFIG);const db=firebase.firestore();
+      const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent));
+      try{db.settings(apple?{experimentalForceLongPolling:true,merge:true}:{experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+      const nudge=()=>{db.disableNetwork().then(()=>db.enableNetwork()).catch(()=>{})};
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nudge()});addEventListener('online',nudge);addEventListener('pageshow',e=>{if(e.persisted)nudge()});
+      window.__db=db;return db}catch(e){window.__dbFail=1;return null}})();
   addEventListener('online',()=>{const pg=document.getElementById('pager');if(!window.__db&&pg&&!pg.hidden)location.reload()});
   const uid=()=>{try{let v=localStorage.getItem('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);localStorage.setItem('quarto.id',v)}return v}catch(e){return 'anon'}};
   const user={id:async()=>uid(),me:async()=>({id:uid()})};
