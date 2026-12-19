@@ -182,12 +182,12 @@ body.withtabs .wrap{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.2%;aspect-ratio:1}
 .cell{position:relative;padding:0;min-height:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#7a5330,var(--hole) 60%,#a77a48);box-shadow:inset 0 4px 8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.35);display:grid;place-items:center;overflow:visible}
 .cell svg{width:104%;height:132%;position:absolute;bottom:6%;pointer-events:none}
-.cell.can:hover{box-shadow:inset 0 4px 8px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.6)}
-.cell.pend{box-shadow:inset 0 4px 8px rgba(0,0,0,.45),0 0 0 4px var(--go)}
+@media(hover:hover) and (pointer:fine){.cell.can:hover{box-shadow:inset 0 4px 8px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.5)}}
+.cell.pend{box-shadow:inset 0 4px 8px rgba(0,0,0,.45),inset 0 0 0 999px rgba(255,240,220,.12)}
 .cell.win{box-shadow:inset 0 4px 8px rgba(0,0,0,.45),0 0 0 4px var(--hot),0 0 18px var(--hot)}
 .cell:focus,.cell:focus-visible,.pc:focus,.pc:focus-visible{outline:none}
 button:focus:not(:focus-visible){outline:none}
-.cell .ghost{opacity:.55}
+.cell .gh{opacity:.6}
 .dock{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px 12px 0 0;padding:8px 10px;margin-top:6px}
 .status{flex:1;display:flex;align-items:center;gap:10px;min-height:56px}
 #rgame .dock{min-height:76px}
@@ -649,7 +649,7 @@ function render(){
   $('board').innerHTML=G.board.map((p,i)=>{
     const can=mt&&G.phase==='place'&&p<0;
     let c='cell'+(can?' can':'')+(i===pendC?' pend':'')+(G.line?.includes(i)?' win':'')+(i===G.last&&G.status==='playing'?' last':'');
-    let inner=p>=0?piece(p,i===G.last?'drop':''):(i===pendC&&G.sel>=0?piece(G.sel,'ghost'):'');
+    let inner=p>=0?piece(p,i===G.last?'drop':''):(i===pendC&&G.sel>=0?piece(G.sel,'gh'):'');
     const lab=p>=0?'Case '+(i+1)+', pièce '+pname(p):'Case '+(i+1)+' libre';
     return `<button class="${c}" data-c="${i}" ${can?'':'tabindex="-1"'} aria-label="${lab}">${inner}</button>`;
   }).join('');
@@ -1008,7 +1008,7 @@ function render(){
       h+=`</g>`;
     }else if(targets.includes(s2)){
       h+=`<g class="yt" data-s="${s2}">`;
-      if(s2===pend)h+=`<g opacity=".8">${sh}${ball(p,r,x,y)}</g><circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#ff6a4d" stroke-width="5"/>`;
+      if(s2===pend)h+=`<g opacity=".8">${sh}${ball(p,r,x,y)}</g>`;
       else if(k===0)h+=`<ellipse cx="${gx}" cy="${gy}" rx="${36*sc}" ry="${36*sc*T}" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/><circle cx="${x}" cy="${y-4}" r="${r*.85}" fill="transparent"/>`;
       else h+=`<circle cx="${x}" cy="${y}" r="${r-4}" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/>`;
       h+=`</g>`;
