@@ -79,11 +79,12 @@ body.quixo input,body.quixo .code{background:#1f101e}
       firebase.initializeApp(window.FIREBASE_CONFIG);const db=firebase.firestore();
       const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent));
       try{db.settings(apple?{experimentalForceLongPolling:true,merge:true}:{experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-      const nudge=()=>{db.disableNetwork().then(()=>db.enableNetwork()).catch(()=>{})};
-      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nudge()});addEventListener('online',nudge);addEventListener('pageshow',e=>{if(e.persisted)nudge()});
+      addEventListener('online',()=>{db.enableNetwork().catch(()=>{})});
       // filet de sécurité : en partie, on redemande l'état au serveur toutes les 2 s (l'iPhone rate parfois des mises à jour)
       try{const DR=firebase.firestore.DocumentReference.prototype,oSnap=DR.onSnapshot,oSet=DR.set,oUpd=DR.update,wStart={},wBusy={};
         const mark=(path,pr)=>{wStart[path]=Date.now();wBusy[path]=(wBusy[path]||0)+1;Promise.resolve(pr).catch(()=>{}).finally(()=>{wBusy[path]--;wStart[path]=Date.now()});return pr};
+        const oGet=DR.get,soft=e=>/unavailable|offline|deadline|network|internal|failed to get/i.test(String(e&&(e.code||'')+' '+(e&&e.message||'')));
+        DR.get=function(...a){const ref=this;return new Promise((res,rej)=>{let n=0;const go=()=>oGet.apply(ref,a).then(res,e=>{if(++n<5&&soft(e))setTimeout(go,[600,1200,2000,3000][n-1]);else rej(e)});go()})};
         DR.set=function(...a){return mark(this.path,oSet.apply(this,a))};DR.update=function(...a){return mark(this.path,oUpd.apply(this,a))};
         DR.onSnapshot=function(...a){const i=a.findIndex(x=>typeof x==='function');if(i<0)return oSnap.apply(this,a);const cb=a[i],ref=this;let last='';
           const key=sn=>{try{return sn.exists?JSON.stringify(sn.data()):'-'}catch(e){return Math.random()+''}};
