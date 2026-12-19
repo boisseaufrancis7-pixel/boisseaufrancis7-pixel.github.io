@@ -12,6 +12,13 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+body.qomet{--bg:#1e2a48;--panel:#131c33;--panel2:#1d2a4a;--line:#2f416b;--mute:#c3cfe8;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.3px) 0 0/22px 22px,radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#2c3c66 0%,#1e2a48 55%,#121a30 100%);background-color:var(--bg)}
+body.qomet input,body.qomet .code{background:#0c1324}
+.klogo{width:130px;filter:drop-shadow(0 3px 4px rgba(5,8,20,.5))}
+#kbd{display:block;width:100%;height:auto;touch-action:manipulation}
+#kbd [data-i],#kbd [data-t],#kbd [data-e]{cursor:pointer}
+#kgame .dock{border-radius:12px;min-height:76px}#kgame .toprow{gap:8px}#kgame .pbar{gap:8px}#kback{padding:0 10px;font-size:13px}#kgame .av{width:36px;height:36px}#kgame .clk{min-width:58px;padding:6px 8px}
+.ks.lift polygon:nth-child(3){stroke:#fff;stroke-width:3}
 body.quixo{--bg:#4a2c47;--panel:#2e1a2c;--panel2:#3d2340;--line:#5c3a58;--mute:#e2c8dc;background:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#5e3a5a 0%,#4a2c47 55%,#331d31 100%);background-color:var(--bg)}
 body.quixo input,body.quixo .code{background:#1f101e}
 .xlogo{width:130px;filter:drop-shadow(0 3px 4px rgba(20,5,15,.45))}
@@ -40,7 +47,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
 </script>
 <title>Jeux en bois</title>
-<meta name="claude:search" content="Application de jeux de stratégie en bois, avec Quarto, Pylos, Quoridor et Quixo : on glisse le doigt d'un menu à l'autre pour changer de jeu. Le menu de chaque jeu propose d'abord de jouer une partie contre l'ordinateur, avec cinq niveaux de facile à grand maître. Aussi jouable en ligne à deux, chacun sur son téléphone : on crée une partie, l'autre la rejoint avec un code, puis on se choisit les pièces à tour de rôle sur un plateau de bois 4×4. Interface sur fond de feutre brun façon tapis de poker, inspirée des plateformes d'échecs en ligne, avec barres de joueurs et pièces en bois dessinées en relief. Aussi jouable à deux sur un même appareil.">
+<meta name="claude:search" content="Application de jeux de stratégie en bois, avec Quarto, Pylos, Quoridor, Quixo et Qomet : on glisse le doigt d'un menu à l'autre pour changer de jeu. Le menu de chaque jeu propose d'abord de jouer une partie contre l'ordinateur, avec cinq niveaux de facile à grand maître. Aussi jouable en ligne à deux, chacun sur son téléphone : on crée une partie, l'autre la rejoint avec un code, puis on se choisit les pièces à tour de rôle sur un plateau de bois 4×4. Interface sur fond de feutre brun façon tapis de poker, inspirée des plateformes d'échecs en ligne, avec barres de joueurs et pièces en bois dessinées en relief. Aussi jouable à deux sur un même appareil.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
@@ -145,7 +152,7 @@ body.pylos{--bg:#6e2628;--panel:#45181a;--panel2:#5c2224;--line:#7a3335;--mute:#
 .tcs button[aria-pressed=true],.lv button[aria-pressed=true]{background:#5a92d4!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
 body.pylos .tcs button[aria-pressed=true],body.pylos .lv button[aria-pressed=true]{background:#5a92d4;color:#fff;box-shadow:0 0 0 3px #fff}
 body.pylos input,body.pylos .code{background:#3e1617}
-.yplay,.rplay,.xplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
+.yplay,.rplay,.xplay,.kplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
 .ystage{}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
@@ -167,8 +174,8 @@ body.pylos input,body.pylos .code{background:#3e1617}
 .pgclone{pointer-events:none}
 #pager>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 
-#dots{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:6px;background:rgba(20,10,6,.75);backdrop-filter:blur(6px);border-radius:999px;padding:5px}
-#dots button{min-height:36px;padding:0 16px;border-radius:999px;background:transparent;color:#d8c6b4;font-size:14px}
+#dots{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:2px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;background:rgba(20,10,6,.75);backdrop-filter:blur(6px);border-radius:999px;padding:5px}
+#dots button{min-height:36px;padding:0 11px;border-radius:999px;background:transparent;color:#d8c6b4;font-size:13px;flex:none;white-space:nowrap}
 #dots button[aria-current=true]{background:#f7f0e6;color:#2b1d12}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:8px;background:rgba(25,14,8,.92);backdrop-filter:blur(6px);padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
 #tabs button{flex:0 1 180px;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;font-size:12px;color:#cdbba6;min-height:52px;padding:4px}
@@ -423,9 +430,65 @@ details li{margin:6px 0;color:#f0e4d4}
         </details>
       </div>
     </main>
+    <main id="klobby">
+      <div class="brand"><div class="klogo" id="kLogo" aria-hidden="true"></div><h1>Qomet</h1></div>
+
+      <section class="playbox">
+        <p class="lbl">Temps de partie</p>
+        <div class="tcs" id="ktcs"></div>
+        <p class="lbl">Niveau</p>
+        <div class="lv" id="kLv"></div>
+        <button class="go big kplay" id="kplay">Jouer une partie</button>
+        <button class="ghost" id="kresume" hidden>Reprendre la partie en cours</button>
+      </section>
+
+      <div class="menu">
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M11.5 19c.6-3 2.4-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>
+          </span><span class="mt"><b>Jouer avec quelqu'un</b><small>En ligne, chacun sur son téléphone</small></span><span class="chev">›</span></summary>
+          <div class="mbody">
+            <label class="lbl" for="kname">Ton nom</label>
+            <input id="kname" maxlength="20" placeholder="Ex. Francis" autocomplete="nickname">
+            <p class="muted" id="ktcInfo" style="margin:0"></p>
+            <button class="go" id="kcreate">Créer une partie</button>
+            <div class="joinrow"><input id="kjoinCode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters"><button id="kjoin">Rejoindre</button></div>
+            <p class="note" id="knetNote" hidden></p>
+            <p class="lbl" style="margin-top:14px">Tes parties</p>
+            <div class="list" id="kgames"><p class="muted">Connexion…</p></div>
+          </div>
+        </details>
+
+        <button class="mrow mbtn" id="klocal"><span class="ic">
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+        </span><span class="mt"><b>Deux joueurs, un téléphone</b><small>On se passe l'appareil à chaque tour</small></span><span class="chev">›</span></button>
+
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
+          </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
+          <ul class="mbody rules">
+            <li>Chacun a 7 étoiles. Forme un carré parfait avec 4 étoiles de ta couleur, droit ou en losange, le long des lignes du plateau.</li>
+            <li>À ton tour, une seule action : poser une étoile sur un emplacement libre, ou faire glisser une de tes étoiles d'une case le long d'une ligne.</li>
+            <li>En glissant, tu peux pousser une autre étoile d'une case si la place derrière elle est libre. Poussée hors du plateau, elle retourne à son propriétaire.</li>
+            <li>On ne pousse jamais deux étoiles d'un coup, et on ne peut pas annuler le coup précédent par le mouvement inverse.</li>
+            <li>Si ton coup forme un carré pour l'adversaire, c'est lui qui gagne. Après 100 coups chacun sans carré, la partie est nulle.</li>
+          </ul>
+        </details>
+      </div>
+    </main>
     <div class="pgclone" id="cloneF" aria-hidden="true" inert></div>
   </div>
-  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button></nav>
+  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button></nav>
+  <main id="kgame" class="gview" hidden>
+    <div class="stage"><div class="ystage"><svg id="kbd" viewBox="-84 -84 568 576" role="group" aria-label="Plateau de Qomet"></svg></div></div>
+    <div class="side">
+      <div class="toprow"><button id="kback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="ktop"></div></div>
+      <div class="dock"><div class="status" id="kstatus"></div><div class="acts" id="kacts"></div></div>
+      <div class="resign" id="krs"></div>
+      <div class="pbar" id="kbot" style="order:3"></div>
+    </div>
+  </main>
   <main id="xgame" class="gview" hidden>
     <div class="stage"><div class="ystage"><svg id="xbd" viewBox="-124 -124 700 700" role="group" aria-label="Plateau de Quixo"></svg></div></div>
     <div class="side">
@@ -490,16 +553,19 @@ details li{margin:6px 0;color:#f0e4d4}
     <linearGradient id="gPawnD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#140600"/><stop offset=".32" stop-color="#6e3a1a"/><stop offset=".7" stop-color="#3a1806"/><stop offset="1" stop-color="#0e0400"/></linearGradient>
     <radialGradient id="gCube" cx="35%" cy="28%" r="90%"><stop offset="0" stop-color="#fbe8c4"/><stop offset=".65" stop-color="#ebc68c"/><stop offset="1" stop-color="#d4a466"/></radialGradient>
     <radialGradient id="gRound" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#9a6238"/><stop offset=".7" stop-color="#6e3d1e"/><stop offset="1" stop-color="#55290f"/></radialGradient>
+    <radialGradient id="gBirch" cx="35%" cy="28%" r="95%"><stop offset="0" stop-color="#f0d6a6"/><stop offset=".7" stop-color="#d8b07a"/><stop offset="1" stop-color="#c49a62"/></radialGradient>
+    <radialGradient id="gStarL" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#fff4da"/><stop offset=".55" stop-color="#ecc890"/><stop offset="1" stop-color="#c8955a"/></radialGradient>
+    <radialGradient id="gStarD" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#b8784a"/><stop offset=".55" stop-color="#6a3618"/><stop offset="1" stop-color="#341606"/></radialGradient>
     <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
 </div>
 
 <script>
 window.APP={
-  games:['quarto','pylos','quoridor','quixo'],
-  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby'},
-  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame'},
-  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
+  games:['quarto','pylos','quoridor','quixo','qomet'],
+  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby'},
+  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame'},
+  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
   go(v){
     const pager=document.getElementById('pager'),dots=document.getElementById('dots');
     const mg=Object.keys(this.menus).find(k=>this.menus[k]===v),bg=Object.keys(this.boards).find(k=>this.boards[k]===v);
@@ -513,11 +579,11 @@ window.APP={
   },
   sync(inGame){
     const look=inGame||(!document.getElementById('pager').hidden?this.cur:'quarto');
-    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');
-    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
+    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');
+    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby()}
+    if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby()}
   },
   home(){this.go(this.menus[this.cur])},
   clones(){const strip=n=>{const c=n.cloneNode(true);c.removeAttribute('id');c.hidden=false;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('details[open]').forEach(d=>d.open=false);return c};
@@ -1808,6 +1874,268 @@ QXO.lobby();
   db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('xlobby').hidden)renderList()},()=>{$('xgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
 }
 </script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
+const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const MAXPLY=200,NS=7;
+
+/* ---------- règles ---------- */
+const RC=i=>[(i/5)|0,i%5],IX=(r,c)=>r*5+c,IN=(r,c)=>r>=0&&r<5&&c>=0&&c<5;
+const DIRS=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+const SQ=[];for(let s=1;s<5;s++)for(let r=0;r+s<5;r++)for(let c=0;c+s<5;c++)SQ.push([IX(r,c),IX(r,c+s),IX(r+s,c),IX(r+s,c+s)]);
+for(let d=1;d<=2;d++)for(let r=0;r+2*d<5;r++)for(let c=0;c+2*d<5;c++)SQ.push([IX(r,c+d),IX(r+d,c),IX(r+d,c+2*d),IX(r+2*d,c+d)]);
+const squareOf=(b,p)=>SQ.find(q=>q.every(x=>b[x]===p));
+function slides(b,i){const[r,c]=RC(i),out=[];for(const[dr,dc]of DIRS){const r1=r+dr,c1=c+dc;if(!IN(r1,c1))continue;const t=IX(r1,c1);
+  if(!b[t]){out.push({i,t,d:[dr,dc]});continue}
+  const r2=r1+dr,c2=c1+dc;if(!IN(r2,c2))out.push({i,t,d:[dr,dc],off:true});else if(!b[IX(r2,c2)])out.push({i,t,d:[dr,dc],push:IX(r2,c2)})}
+  return out}
+function doSlide(G,m){const b=G.b.slice(),res={...G.res},p=G.turn;
+  if(m.off){res[b[m.t]]++;b[m.t]=0}else if(m.push!==undefined){b[m.push]=b[m.t];b[m.t]=0}
+  b[m.t]=b[m.i];b[m.i]=0;return{b,res}}
+const sameState=(x,y)=>x&&y&&x.b.every((v,i)=>v===y.b[i])&&x.res[1]===y.res[1]&&x.res[2]===y.res[2];
+function legalMoves(G){const p=G.turn,out=[];
+  if(G.res[p]>0)for(let i=0;i<25;i++)if(!G.b[i])out.push({place:i});
+  for(let i=0;i<25;i++)if(G.b[i]===p)for(const m of slides(G.b,i)){const n=doSlide(G,m);if(G.prev&&sameState(n,G.prev))continue;out.push(m)}
+  return out}
+function fresh(starter,tc=0){return{kind:'qomet',b:Array(25).fill(0),res:{1:NS,2:NS},turn:starter,starter,status:'playing',winner:-1,reason:'',last:null,sq:[],prev:null,ply:0,tc,clock:{1:tc*1000,2:tc*1000},since:Date.now()}}
+function apply(G,m){const p=G.turn,o=3-p;let b,res;
+  if(m.place!==undefined){b=G.b.slice();res={...G.res};b[m.place]=p;res[p]--}else({b,res}=doSlide(G,m));
+  const n={...G,b,res,prev:{b:G.b.slice(),res:{...G.res}},last:m.place!==undefined?{t:m.place}:{i:m.i,t:m.t},ply:(G.ply|0)+1};
+  const so=squareOf(b,o),sp=squareOf(b,p);
+  if(so)return{...n,status:'done',winner:o,reason:sp?'both':'gift',sq:so};
+  if(sp)return{...n,status:'done',winner:p,reason:'square',sq:sp};
+  if(n.ply>=MAXPLY)return{...n,status:'done',winner:0,reason:'draw'};
+  return{...n,turn:o}}
+function clockify(o,n){if(!o.tc||o.status!=='playing')return n;const now=Date.now();
+  if(n.turn!==o.turn||n.status!=='playing'){const left=Math.max(0,(o.clock?.[o.turn]??0)-(now-(o.since||now)));return{...n,clock:{...o.clock,[o.turn]:left},since:now}}return n}
+const remain=(G,k)=>{if(!G.tc)return null;let v=G.clock?.[k]??0;if(G.status==='playing'&&G.turn===k)v-=Date.now()-(G.since||Date.now());return Math.max(0,v)};
+function valid(G){return G&&G.kind==='qomet'&&Array.isArray(G.b)&&G.b.length===25&&G.b.every(x=>x===0||x===1||x===2)&&G.res&&Number.isInteger(G.res[1])&&Number.isInteger(G.res[2])}
+
+/* ---------- intelligence artificielle ---------- */
+class Stop{}let deadline=0,nodes=0;
+const W=[0,1,6,40,1000];
+function ev(G,p){const o=3-p,b=G.b;let s=0;for(const q of SQ){let cp=0,co=0;for(const x of q){if(b[x]===p)cp++;else if(b[x]===o)co++}if(!co)s+=W[cp];if(!cp)s-=W[co]*1.2}
+  return s+(G.res[p]-G.res[o])*.5}
+function nega(G,depth,al,be){
+  if((++nodes&255)===0&&performance.now()>deadline)throw new Stop();
+  if(G.status==='done')return G.winner===0?0:-10000-depth;
+  if(depth<=0)return ev(G,G.turn);
+  let best=-1e9;
+  for(const m of legalMoves(G)){const n=apply(G,m);let v;
+    if(n.status==='done')v=n.winner===G.turn?10000+depth:n.winner===0?0:-10000-depth;else v=-nega(n,depth-1,-be,-al);
+    if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+  return best}
+function aiPlan(G){const p=G.turn,lvl=G.lvl|0;
+  const ms=legalMoves(G).sort(()=>Math.random()-.5);
+  const res=ms.map(m=>[m,apply(G,m)]);
+  const win=res.find(([,n])=>n.status==='done'&&n.winner===p);
+  const safe=res.filter(([,n])=>!(n.status==='done'&&n.winner!==p)).map(x=>x[0]);
+  if(lvl===0){if(win&&Math.random()<.5)return win[0];return(safe.length?safe:ms)[0]}
+  if(win)return win[0];
+  const [maxD,tm]=[[0,0],[1,300],[2,800],[3,1600],[8,2800]][lvl];
+  let bestM=(safe.length?safe:ms)[0];deadline=performance.now()+tm;
+  const ordered=res.map(([m,n])=>[n.status==='done'?-1e9:ev(n,p),m]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  for(let d=1;d<=maxD;d++){
+    try{let best=-1e9,mv=null;for(const m of ordered){const n=apply(G,m);let v;
+        if(n.status==='done')v=n.winner===p?10000:n.winner===0?0:-10000;else v=-nega(n,d-1,-1e9,-best);
+        if(v>best){best=v;mv=m}}
+      if(mv)bestM=mv;if(best>=10000)break}
+    catch(e){if(e instanceof Stop)break;throw e}}
+  return bestM}
+
+/* ---------- état ---------- */
+let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
+let sel=-1,pend=-1,prevKey='',RS_ASK=false;
+$('kname').value=store.get('quarto.name')||'';
+$('kname').addEventListener('input',()=>store.set('quarto.name',$('kname').value.trim()));
+const myName=()=>$('kname').value.trim()||store.get('quarto.name')||'Joueur';
+function localId(){let v=store.get('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);store.set('quarto.id',v)}return v}
+me.id=localId();
+const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id===me.id?2:0);
+const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
+const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
+// étoile en bois
+const starPts=(cx,cy,R,r)=>{const a=[];for(let k=0;k<10;k++){const t=-Math.PI/2+k*Math.PI/5,rr=k%2?r:R;a.push((cx+rr*Math.cos(t)).toFixed(1)+','+(cy+rr*Math.sin(t)).toFixed(1))}return a.join(' ')};
+function star(p,cx,cy,s=1,extra=''){const L=p===1,R=40*s,r=17*s;
+  return `<g ${extra}><polygon points="${starPts(cx+3*s,cy+7*s,R,r)}" fill="rgba(10,10,30,.45)"/><polygon points="${starPts(cx,cy+5*s,R,r)}" fill="${L?'#a7783f':'#2a1204'}"/>
+<polygon points="${starPts(cx,cy,R,r)}" fill="url(#${L?'gStarL':'gStarD'})" stroke="${L?'#8a5d2c':'#140700'}" stroke-width="${1.2*s}" stroke-linejoin="round"/>
+<polygon points="${starPts(cx,cy-1.5*s,R*.55,r*.55)}" fill="rgba(255,255,255,${L?.28:.12})"/></g>`}
+const miniStar=p=>`<svg viewBox="-46 -46 92 98" aria-hidden="true">${star(p,0,0)}</svg>`;
+
+async function commit(n){sel=-1;pend=-1;n=clockify(G,n);
+  if(mode!=='online'){G=n;render();maybeAI();return}
+  G=n;render();
+  db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
+function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
+  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const m=aiPlan(G);
+    if(m.place===undefined){sel=m.i;render()}
+    aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;sel=-1;G=clockify(G,apply(G,m));render()},m.place===undefined?500:0)},600)}
+
+/* ---------- rendu ---------- */
+let flip=false;
+const VI=i=>flip?24-i:i;
+const XY=i=>{const[r,c]=RC(VI(i));return[c*100,r*100]};
+function bar(k,isMe){
+  const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
+  const label=mode==='local'?'':(isMe?'Toi':'Adversaire');
+  const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="klvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
+  return `<div class="av yav">${miniStar(k)}</div>
+<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Étoiles en réserve">${miniStar(k)}${G.res[k]}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
+${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-kk="${k}">${fmt(remain(G,k))}</span>`:''}`}
+function render(){
+  if(!G)return;
+  const s=side()||1,mt=myTurn()&&!busy,p=G.turn;
+  flip=mode==='online'&&s===2;
+  const bottom=mode==='local'?1:s,top=3-bottom;
+  $('ktop').innerHTML=bar(top,false);$('kbot').innerHTML=bar(bottom,true);
+  // plateau
+  let h=`<rect x="-72" y="-64" width="544" height="544" rx="34" fill="#1a1006" opacity=".55"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#gBirch)"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#grain)" opacity=".5"/>
+<rect x="-70" y="-70" width="540" height="540" rx="32" fill="none" stroke="rgba(255,250,235,.5)" stroke-width="2.5"/><rect x="-48" y="-48" width="496" height="496" rx="18" fill="none" stroke="rgba(90,55,20,.35)" stroke-width="2"/>`;
+  // lignes gravées
+  let L='';for(let k=0;k<5;k++){L+=`M0 ${k*100}H400M${k*100} 0V400`}
+  for(let k=-4;k<=4;k++){const a=Math.max(0,k),b=Math.min(4,4+k);L+=`M${a*100} ${(a-k)*100}L${b*100} ${(b-k)*100}`}
+  for(let k=0;k<=8;k++){const a=Math.max(0,k-4),b=Math.min(4,k);L+=`M${a*100} ${(k-a)*100}L${b*100} ${(k-b)*100}`}
+  h+=`<path d="${L}" stroke="rgba(255,248,230,.55)" stroke-width="5" transform="translate(0 1.5)"/><path d="${L}" stroke="#7a5228" stroke-width="3.5" stroke-linecap="round"/>`;
+  // emplacements en étoile
+  for(let i=0;i<25;i++){const[x,y]=XY(i);h+=`<polygon points="${starPts(x,y+1.5,30,13)}" fill="rgba(255,250,235,.55)"/><polygon points="${starPts(x,y,30,13)}" fill="#c99d63"/><polygon points="${starPts(x,y+2,24,10.5)}" fill="#d9b47e"/>`}
+  // dernier carré
+  if(G.status==='done'&&G.sq?.length){const pts=G.sq.map(XY);const cx=pts.reduce((a,v)=>a+v[0],0)/4,cy=pts.reduce((a,v)=>a+v[1],0)/4;pts.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+    h+=`<polygon points="${pts.map(v=>v.join(',')).join(' ')}" fill="rgba(255,209,102,.25)" stroke="#ffd166" stroke-width="8" stroke-linejoin="round"/>`}
+  // cibles de glissement
+  const tg=new Map();if(mt&&sel>=0)for(const m of legalMoves(G).filter(m=>m.i===sel))tg.set(m.t,m);
+  // étoiles
+  const order=[...Array(25).keys()].sort((a,b)=>(a===sel)-(b===sel));
+  for(const i of order){const[x,y]=XY(i);
+    if(G.b[i])h+=star(G.b[i],x,y-(i===sel?9:0),1,`data-i="${i}" class="ks${i===sel?' lift':''}"`);
+    else if(i===pend)h+=`<g opacity=".65">${star(p,x,y)}</g>`;
+    if(tg.has(i)){const m=tg.get(i);h+=`<g class="kt" data-t="${i}"><circle cx="${x}" cy="${y}" r="40" fill="rgba(255,255,255,${m.push!==undefined||m.off?.08:.22})" stroke="rgba(255,255,255,.75)" stroke-width="3"/></g>`}}
+  // emplacements cliquables
+  for(let i=0;i<25;i++){if(G.b[i]||tg.has(i))continue;const[x,y]=XY(i);h+=`<circle class="kh" data-e="${i}" cx="${x}" cy="${y}" r="44" fill="transparent"/>`}
+  $('kbd').innerHTML=h;
+  // statut
+  let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
+  if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const Lz=3-G.winner;b=mode==='local'?nm(Lz)+' abandonne':(Lz===s?'Tu as abandonné':nm(Lz)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
+  else if(G.status==='done'&&G.reason==='time'){const Lz=3-G.winner;b='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&Lz===s?'Tu n\'as':nm(Lz)+' n\'a')+' plus de temps.'}
+  else if(G.status==='done'&&G.reason==='draw'){b='Partie nulle';sub='100 coups chacun sans carré.'}
+  else if(G.status==='done'){b='Carré parfait ! '+win(G.winner);sub=G.reason==='square'?'Quatre étoiles en carré.':'Le coup a formé le carré de l\'adversaire.'}
+  else if(!mt){b=`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
+  else if(sel>=0){b='Où glisser cette étoile ?';sub='Touche un cercle à côté. Elle peut pousser l\'étoile voisine.'}
+  else if(pend>=0){b='Poser ici ?';sub='Touche encore ou confirme.'}
+  else{b=(mode==='local'?nm(p)+' : ':'')+(G.res[p]?'Pose ou fais glisser une étoile':'Fais glisser une étoile');sub=G.res[p]?'Touche un emplacement libre, ou une de tes étoiles.':'Ta réserve est vide : touche une de tes étoiles.'}
+  $('kstatus').innerHTML=`<div class="slot">${G.status==='playing'?miniStar(p):''}</div><div class="msg"><b>${esc(b)}</b><span>${esc(sub)}</span></div>`;
+  let a='';
+  if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;
+  else if(G.status==='done')a=`<button class="go" id="krematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
+  else if(mt&&pend>=0)a=`<button class="go" id="kput">Poser</button>`;
+  $('kacts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());$('krs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
+  if(mode==='ai')store.set('qomet.ai',JSON.stringify(G));
+  const key=G.status+G.turn+G.b.join('');if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
+}
+$('kbd').addEventListener('click',e=>{if(!myTurn()||busy)return;const p=G.turn;
+  const t=e.target.closest('[data-t]');if(t&&sel>=0){const m=legalMoves(G).find(m=>m.i===sel&&m.t===+t.dataset.t);if(m)commit(apply(G,m));return}
+  const st=e.target.closest('[data-i]');
+  if(st){const i=+st.dataset.i;if(G.b[i]!==p){const sp=$('kstatus').querySelector('span');if(sp)sp.textContent='Cette étoile est à l\'adversaire.';return}
+    pend=-1;sel=sel===i?-1:i;if(sel>=0&&!legalMoves(G).some(m=>m.i===sel)){sel=-1;const sp=$('kstatus').querySelector('span');if(sp)sp.textContent='Cette étoile ne peut pas bouger.';return}render();return}
+  const em=e.target.closest('[data-e]');if(!em)return;const i=+em.dataset.e;
+  if(!G.res[p]){const sp=$('kstatus').querySelector('span');if(sp)sp.textContent='Ta réserve est vide : fais glisser une étoile.';return}
+  sel=-1;if(pend===i){commit(apply(G,{place:i}));return}pend=i;render()});
+$('kacts').addEventListener('click',e=>{const id=e.target.id;
+  if(id==='kput'&&pend>=0)commit(apply(G,{place:pend}));
+  if(id==='krematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('krs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
+  if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
+  RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
+
+/* ---------- menu ---------- */
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickLv=Math.min(4,Math.max(0,parseInt(store.get('qomet.lvl')??'1')||0));
+function drawTc(){$('ktcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ktcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawLv(){$('kLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+$('ktcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('kLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qomet.lvl',String(pickLv));drawLv()}});
+function savedAI(){try{const g=JSON.parse(store.get('qomet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+// logo : plateau vu de biais avec quelques étoiles
+{const T=.62,P=(X,Z,Y=0)=>{const k=1-(470-Z)/540*.18;return[(X-200)*k,Z*T*k-Y*k,k]};
+ const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
+ const F=[[-72,-72],[472,-72],[472,472],[-72,472]];
+ let g=`<polygon points="${pt(F.map(([x,z])=>P(x,z,0)))} ${pt([P(472,472,-26),P(-72,472,-26)])}" fill="#5a3a18"/><polygon points="${pt(F.map(([x,z])=>P(x,z,0)))}" fill="url(#gBirch)" stroke="#8a6234" stroke-width="5" stroke-linejoin="round"/>`;
+ let L='';const seg=(a,b,c,d)=>{const p1=P(a,b),p2=P(c,d);L+=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`};
+ for(let k=0;k<5;k++){seg(0,k*100,400,k*100);seg(k*100,0,k*100,400)}
+ for(let k=-4;k<=4;k++){const a=Math.max(0,k),b=Math.min(4,4+k);seg(a*100,(a-k)*100,b*100,(b-k)*100)}
+ for(let k=0;k<=8;k++){const a=Math.max(0,k-4),b=Math.min(4,k);seg(a*100,(k-a)*100,b*100,(k-b)*100)}
+ g+=`<path d="${L}" stroke="#7a5228" stroke-width="4" stroke-linecap="round"/>`;
+ const S=[[0,0,1],[0,2,1],[2,0,1],[1,3,2],[3,1,2],[3,3,2],[4,4,1],[2,2,0]];
+ S.sort((a,b)=>a[0]-b[0]);
+ for(let i=0;i<25;i++){const[r,c]=RC(i);const[x,y,k]=P(c*100,r*100);g+=`<ellipse cx="${x}" cy="${y}" rx="${24*k}" ry="${14*k}" fill="#c49a62"/>`}
+ for(const[r,c,pl]of S){if(!pl)continue;const[x,y,k]=P(c*100,r*100,14);g+=`<g transform="translate(${x} ${y}) scale(${k*.95} ${k*.95})">${star(pl,0,0)}</g>`}
+ $('kLogo').innerHTML=`<svg viewBox="-330 -110 660 470">${g}</svg>`}
+
+function show(v){APP.go(v==='lobby'?'klobby':'kgame')}
+function openAI(lvl,saved){mode='ai';gid=null;sel=-1;pend=-1;RS_ASK=false;store.set('qomet.lvl',String(lvl));
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+document.addEventListener('change',e=>{if(e.target.id==='klvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('qomet.lvl',e.target.value);render()}});
+$('kplay').onclick=()=>openAI(pickLv);
+$('kresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
+$('kback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
+$('klocal').onclick=()=>{mode='local';gid=null;sel=-1;pend=-1;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+
+/* ---------- en ligne ---------- */
+function openOnline(id){
+  if(!db)return;unsubG?.();mode='online';gid=id;G=null;prevKey='';sel=-1;pend=-1;RS_ASK=false;show('game');
+  $('kstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('kbd').innerHTML='';$('kacts').innerHTML='';
+  const t=setTimeout(()=>{if(!G)$('kstatus').innerHTML='<div class="msg"><b>Connexion impossible pour l\'instant</b><span>Vérifie ta connexion internet.</span></div>'},10000);
+  unsubG=db.doc('games/'+id).onSnapshot(s=>{
+    if(!s.exists){if(!s.metadata.fromCache){clearTimeout(t);$('kstatus').innerHTML='<div class="msg"><b>Partie introuvable</b><span>Vérifie le code.</span></div>'}return}
+    clearTimeout(t);const d=s.data();if(!valid(d)){$('kstatus').innerHTML='<div class="msg"><b>Ce code n\'est pas une partie de Qomet</b><span>Vérifie le jeu choisi.</span></div>';return}
+    const before=G;G=structuredClone(d);if(before&&before.turn!==G.turn){sel=-1;pend=-1}render();
+  },()=>{clearTimeout(t);$('kstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
+async function create(){if(!db||busy)return;busy=true;$('kcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
+  try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    busy=false;$('kcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('kcreate').disabled=false;netNote(e)}}
+async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
+  try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
+    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
+    else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
+$('kcreate').onclick=create;$('kjoin').onclick=()=>join($('kjoinCode').value);
+$('kjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('kjoinCode').value)});
+function netNote(e){const n=$('knetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
+let tt;function toast(m){const n=$('knetNote');if(!$('klobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('kstatus').querySelector('span');if(st)st.textContent=m}}
+function renderList(){const el=$('kgames');if(!db){el.innerHTML='<p class="muted">Le jeu en ligne n\'est pas encore configuré. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+  const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
+  const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
+  if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
+  el.innerHTML=rows.map(({g,kind})=>{const d=g.d,s=d.p1?.id===me.id?1:2,other=d['p'+(3-s)]?.name;let dot='',title='',sub='',btn='';
+    if(kind==='join'){dot='wait';title=(d.p1?.name||'Quelqu\'un')+' t\'attend';sub='Code '+g.id;btn='Rejoindre'}
+    else if(d.status==='waiting'){dot='wait';title='En attente d\'un adversaire';sub='Code '+g.id;btn='Ouvrir'}
+    else if(d.status==='done'){title='Contre '+(other||'?');sub=d.winner===0?'Nulle':d.winner===s?'Victoire':'Défaite';btn='Revoir'}
+    else{const mt=d['p'+d.turn]?.id===me.id;dot='on';title='Contre '+(other||'?');sub=mt?'À toi de jouer':'Son tour';btn=mt?'Jouer':'Ouvrir'}
+    return `<div class="g"><span class="dot ${dot}"></span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button data-k="${kind}" data-id="${esc(g.id)}" class="${btn==='Jouer'||btn==='Rejoindre'?'go':''}">${btn}</button></div>`}).join('')}
+$('kgames').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;b.dataset.k==='join'?join(b.dataset.id):openOnline(b.dataset.id)});
+
+/* ---------- chrono ---------- */
+let toSent='';
+setInterval(()=>{if(!G||!G.tc||$('kgame').hidden)return;
+  for(const el of document.querySelectorAll('[data-kk]')){const k=+el.dataset.kk,r=remain(G,k);el.textContent=fmt(r);el.classList.toggle('low',r<20000);el.classList.toggle('run',G.status==='playing'&&G.turn===k)}
+  if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
+
+/* ---------- démarrage ---------- */
+window.QMT={lobby(){drawTc();drawLv();$('kresume').hidden=!savedAI();renderList()}};
+QMT.lobby();
+(async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
+  db=await window.claude?.use?.('db')||null;if(!db){renderList();$('kcreate').disabled=true;$('kjoin').disabled=true;return}
+  db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('klobby').hidden)renderList()},()=>{$('kgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
+}
+</script>
+
 
 
 
