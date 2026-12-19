@@ -21,7 +21,7 @@
 /* Pont : remplace le service de données de Claude par Firebase */
 (function(){
   let db=null;
-  try{if(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId&&window.firebase){firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.firestore()}}catch(e){console.warn(e)}
+  try{if(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId&&window.firebase){firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}}}catch(e){console.warn(e)}
   const uid=()=>{try{let v=localStorage.getItem('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);localStorage.setItem('quarto.id',v)}return v}catch(e){return 'anon'}};
   const user={id:async()=>uid(),me:async()=>({id:uid()})};
   window.claude={use:async n=>n==='db'?db:n==='user'?user:null};
@@ -625,10 +625,8 @@ async function commit(n){
   pendP=-1;pendC=-1;
   n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
-  busy=true;render();
-  try{await db.doc('games/'+gid).set({...n,updatedAt:Date.now()})}
-  catch(e){toast('Le coup n\'a pas pu être envoyé. Réessaie.')}
-  busy=false;render();
+  G=n;render();
+  db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
 }
 
 /* ---------- rendu partie ---------- */
@@ -937,9 +935,8 @@ const mini=c=>`<svg viewBox="-50 -50 100 100" aria-hidden="true">${ball(c,44)}</
 async function commit(n){
   selA=-1;pend=-1;rem=[];n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
-  busy=true;render();
-  try{await db.doc('pylos/'+gid).set({...n,updatedAt:Date.now()})}catch(e){toast('Le coup n\'a pas pu être envoyé. Réessaie.')}
-  busy=false;render();
+  G=n;render();
+  db.doc('pylos/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
 }
 function maybeAI(){
   clearTimeout(aiTimer);
@@ -1299,7 +1296,8 @@ const wallRect=(r,c,o,cls='',extra='')=>{const x=o==='h'?c*50:c*50+40,y=o==='h'?
 
 async function commit(n){pend=null;selW=-1;n=clockify(G,n);
   if(mode!=='online'){G=n;if(G.status==='playing')tool='p';render();maybeAI();return}
-  busy=true;render();try{await db.doc('quoridor/'+gid).set({...n,updatedAt:Date.now()})}catch(e){toast('Le coup n\'a pas pu être envoyé. Réessaie.')}busy=false;tool='p';render()}
+  G=n;tool='p';render();
+  db.doc('quoridor/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
   aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const plan=aiPlan(G);
     const step=k=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing'||k>=plan.length)return;G=clockify(G,act(G,plan[k]));render();if(G.turn===2&&G.status==='playing')aiTimer=setTimeout(()=>step(k+1),600)};step(0)},650)}
