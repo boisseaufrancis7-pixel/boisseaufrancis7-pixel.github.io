@@ -120,7 +120,7 @@ body.quoridor input,body.quoridor .code{background:#14281f}
 .wall.a rect:nth-child(2),rect.wall.a{fill:url(#gWallA)}.wall.b rect:nth-child(2),rect.wall.b{fill:url(#gWallB)}
 .wall.lift rect:nth-child(2){stroke:#ff6a4d;stroke-width:3}
 .wall.lock{opacity:.45}
-.wall.new rect:nth-child(2){stroke:rgba(255,255,255,.75);stroke-width:2;stroke-dasharray:5 4}
+.wall.new rect:nth-child(2){stroke:rgba(255,255,255,.6);stroke-width:1.5}
 .wall.ghost rect:first-child{display:none}.wall.ghost.ok rect:nth-child(2){fill:#fff;opacity:.7;stroke:#ff6a4d;stroke-width:2}.wall.ghost.bad rect:nth-child(2){fill:#d23c3c;opacity:.6}
 .rctl{order:5;background:var(--panel);border-radius:12px;padding:8px;margin-top:6px}.rctl:empty{display:none}
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:6px}
@@ -1009,8 +1009,8 @@ function render(){
     }else if(targets.includes(s2)){
       h+=`<g class="yt" data-s="${s2}">`;
       if(s2===pend)h+=`<g opacity=".8">${sh}${ball(p,r,x,y)}</g><circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#ff6a4d" stroke-width="5"/>`;
-      else if(k===0)h+=`<ellipse cx="${gx}" cy="${gy}" rx="${36*sc}" ry="${36*sc*T}" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-dasharray="9 7"/><circle cx="${x}" cy="${y-4}" r="${r*.85}" fill="transparent"/>`;
-      else h+=`<circle cx="${x}" cy="${y}" r="${r-4}" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.9)" stroke-width="3" stroke-dasharray="9 7"/>`;
+      else if(k===0)h+=`<ellipse cx="${gx}" cy="${gy}" rx="${36*sc}" ry="${36*sc*T}" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/><circle cx="${x}" cy="${y-4}" r="${r*.85}" fill="transparent"/>`;
+      else h+=`<circle cx="${x}" cy="${y}" r="${r-4}" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/>`;
       h+=`</g>`;
     }
   }
@@ -1343,7 +1343,7 @@ function render(){
   for(let r=0;r<9;r++)for(let c=0;c<9;c++){const x=c*50,y=r*50;h+=`<rect x="${x}" y="${y}" width="40" height="40" rx="4" fill="url(#gTile)"/><rect x="${x+.75}" y="${y+.75}" width="38.5" height="38.5" rx="3.5" fill="none" stroke="rgba(255,220,180,.28)" stroke-width="1"/><path d="M${x+3} ${y+39.3}h34" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>`}
   // cibles du pion
   for(const t of targets){const[vr,vc]=V(t[0],t[1]);const x=vc*50+20,y=vr*50+20;const isP=pend&&pend.t==='p'&&pend.to[0]===t[0]&&pend.to[1]===t[1];
-    const capT=t[0]===G.pa[3-p][0]&&t[1]===G.pa[3-p][1];if(capT){h+=`<circle cx="${x}" cy="${y+6}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3" stroke-dasharray="6 4"/>`;continue}
+    const capT=t[0]===G.pa[3-p][0]&&t[1]===G.pa[3-p][1];if(capT){h+=`<circle cx="${x}" cy="${y+6}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3"/>`;continue}
     h+=`<g data-cell="${t[0]},${t[1]}">${isP?`<g opacity=".7">${pawnSvg(p,x,y)}</g><circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="7" fill="rgba(60,30,10,.45)"/><circle cx="${x}" cy="${y}" r="19" fill="transparent"/>`}</g>`}
   // barricades
   G.wl.forEach((w,i)=>{const[vr,vc]=VW(w.r,w.c);let cls='wall '+(w.p===1?'a':'b');if(mt&&tool==='m'&&locked(G,i))cls+=' lock';if(i===selW)cls+=' lift';if(G.last&&G.last.t==='w'&&G.last.i===i&&G.status==='playing')cls+=' new';
