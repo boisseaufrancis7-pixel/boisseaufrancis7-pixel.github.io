@@ -38,7 +38,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 :root{color-scheme:dark;--bg:#6f4e35;--panel:#4b3323;--panel2:#5e412d;--line:#7a593f;--ink:#f7f0e6;--mute:#d6c2aa;--go:#ff6a4d;--go2:#bf452d;--hot:#ffd166;--wood1:#d9b07a;--wood2:#b98952;--hole:#8d6438}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#86603f 0%,#6f4e35 55%,#563a26 100%) fixed;background-color:var(--bg);color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#86603f 0%,#6f4e35 55%,#563a26 100%);background-color:var(--bg);color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;background:var(--panel2);font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -112,7 +112,7 @@ html{background:inherit}body{min-height:100vh;
 input,select{-webkit-user-select:text;user-select:text}
 svg,svg *{-webkit-user-select:none;user-select:none}
 .gview svg,.gview button{touch-action:manipulation}
-body.quoridor{--bg:#2f5242;--panel:#1d362b;--panel2:#284a3b;--line:#3b6452;--mute:#c4dccf;background:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#3d6a55 0%,#2f5242 55%,#203a2e 100%) fixed;background-color:var(--bg)}
+body.quoridor{--bg:#2f5242;--panel:#1d362b;--panel2:#284a3b;--line:#3b6452;--mute:#c4dccf;background:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#3d6a55 0%,#2f5242 55%,#203a2e 100%);background-color:var(--bg)}
 body.quoridor input,body.quoridor .code{background:#14281f}
 
 .rlogo{width:130px;filter:drop-shadow(0 3px 4px rgba(0,15,5,.45))}
@@ -130,14 +130,14 @@ body.quoridor input,body.quoridor .code{background:#14281f}
 i.wl{display:inline-block;width:5px;height:15px;border-radius:2px;margin:0 3px 0 4px}i.wl.a{background:#e9c58e}i.wl.b{background:#5a2d12;box-shadow:0 0 0 1px #c9a070}
 #rgame .dock{border-radius:12px}
 #rgame .toprow{gap:8px}#rgame .pbar{gap:8px}#rback{padding:0 10px;font-size:13px}#rgame .av{width:36px;height:36px}#rgame .clk{min-width:58px;padding:6px 8px}
-body.pylos{--bg:#6e2628;--panel:#45181a;--panel2:#5c2224;--line:#7a3335;--mute:#e6c3bd;background:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#86353a 0%,#6e2628 55%,#511b1d 100%) fixed;background-color:var(--bg)}
+body.pylos{--bg:#6e2628;--panel:#45181a;--panel2:#5c2224;--line:#7a3335;--mute:#e6c3bd;background:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#86353a 0%,#6e2628 55%,#511b1d 100%);background-color:var(--bg)}
 .tcs button,.lv button,#yresume,#resume{background:#3f72ad!important;color:#fff!important;border:0}
 .tcs button[aria-pressed=true],.lv button[aria-pressed=true]{background:#5a92d4!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
 body.pylos .tcs button[aria-pressed=true],body.pylos .lv button[aria-pressed=true]{background:#5a92d4;color:#fff;box-shadow:0 0 0 3px #fff}
 body.pylos input,body.pylos .code{background:#3e1617}
 .yplay,.rplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
-.ystage{filter:drop-shadow(0 10px 22px rgba(30,5,5,.45))}
+.ystage{}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
 #ybd [data-s]{cursor:pointer}
 .yav{background:rgba(0,0,0,.2);padding:4px}.yav svg{width:32px;height:32px}
@@ -1001,9 +1001,9 @@ function render(){
       const isRem=rem.includes(s2),cls=[movable.has(s2)?'mv':'',removable.has(s2)||isRem?'rmv':'',s2===selA?'sel':''].join(' ');
       h+=`<g class="yb ${cls}" data-s="${s2}" ${isRem?'opacity=".3"':''}>${sh}${ball(pos[s2],r,x,y)}${isFree(pos,s2)?'':`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(25,8,0,.28)"/>`}`;
       if(s2===selA)h+=`<circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#ff6a4d" stroke-width="6"/>`;
-      else if(G.last.includes(s2)&&G.status==='playing')h+=`<circle cx="${x}" cy="${y}" r="${r*.4}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-dasharray="6 5"/>`;
+      
       if(isRem)h+=`<path d="M${x-14} ${y-14}L${x+14} ${y+14}M${x+14} ${y-14}L${x-14} ${y+14}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
-      else if(removable.has(s2))h+=`<circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="10 7"/>`;
+      else if(removable.has(s2))h+=`<circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#ffd166" stroke-width="4" opacity=".85"/>`;
       h+=`</g>`;
     }else if(targets.includes(s2)){
       h+=`<g class="yt" data-s="${s2}">`;
@@ -1339,7 +1339,7 @@ function render(){
   // lignes d'arrivée
   h+=`<rect x="-10" y="-10" width="460" height="4" rx="2" fill="${bottom===1?'#f3d9a6':'#7a4525'}" opacity=".9"/><rect x="-10" y="446" width="460" height="4" rx="2" fill="${bottom===1?'#7a4525':'#f3d9a6'}" opacity=".9"/>`;
   // cases
-  for(let r=0;r<9;r++)for(let c=0;c<9;c++){const x=c*50,y=r*50;h+=`<rect x="${x}" y="${y}" width="40" height="40" rx="4" fill="url(#gTile)"/><rect x="${x}" y="${y}" width="40" height="40" rx="4" fill="url(#grain)" opacity=".6"/><rect x="${x+.75}" y="${y+.75}" width="38.5" height="38.5" rx="3.5" fill="none" stroke="rgba(255,220,180,.28)" stroke-width="1"/><path d="M${x+3} ${y+39.3}h34" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>`}
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){const x=c*50,y=r*50;h+=`<rect x="${x}" y="${y}" width="40" height="40" rx="4" fill="url(#gTile)"/><rect x="${x+.75}" y="${y+.75}" width="38.5" height="38.5" rx="3.5" fill="none" stroke="rgba(255,220,180,.28)" stroke-width="1"/><path d="M${x+3} ${y+39.3}h34" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>`}
   // cibles du pion
   for(const t of targets){const[vr,vc]=V(t[0],t[1]);const x=vc*50+20,y=vr*50+20;const isP=pend&&pend.t==='p'&&pend.to[0]===t[0]&&pend.to[1]===t[1];
     const capT=t[0]===G.pa[3-p][0]&&t[1]===G.pa[3-p][1];if(capT){h+=`<circle cx="${x}" cy="${y+6}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3" stroke-dasharray="6 4"/>`;continue}
