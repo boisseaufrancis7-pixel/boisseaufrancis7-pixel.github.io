@@ -15,7 +15,7 @@
 body.qawale{--bg:#164a4f;--panel:#0d2f33;--panel2:#173f44;--line:#2a5a60;--mute:#c4dcdc;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#20626a 0%,#164a4f 55%,#0d3236 100%);background-color:var(--bg)}
 body.qawale input,body.qawale .code{background:#082225}
 .wlogo{width:130px;filter:drop-shadow(0 3px 4px rgba(0,15,18,.5))}
-#wbd{display:block;width:100%;height:auto;touch-action:manipulation}#wbd [data-c]{cursor:pointer}
+#wbd{display:block;width:100%;height:auto;touch-action:none;user-select:none}@media (prefers-reduced-motion:no-preference){.wdrop{animation:wdrop .2s ease-out}@keyframes wdrop{from{transform:translateY(-16px);opacity:.2}}.whand{animation:whand .18s ease-out}@keyframes whand{from{transform:translateY(8px);opacity:0}}}#wbd [data-c]{cursor:pointer}
 #wgame .dock{border-radius:12px;min-height:76px}#wgame .toprow{gap:8px}#wgame .pbar{gap:8px}#wback{padding:0 10px;font-size:13px}#wgame .av{width:36px;height:36px}#wgame .clk{min-width:58px;padding:6px 8px}
 #wgame .slot svg{width:100%;height:100%}
 body.quantik{--bg:#33373b;--panel:#1f2225;--panel2:#2b2f33;--line:#464c52;--mute:#cdd3d9;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#464b50 0%,#33373b 55%,#222528 100%);background-color:var(--bg)}
@@ -702,7 +702,11 @@ details li{margin:6px 0;color:#f0e4d4}
     <radialGradient id="gNavy" cx="35%" cy="28%" r="95%"><stop offset="0" stop-color="#2d3f6e"/><stop offset=".65" stop-color="#1b274a"/><stop offset="1" stop-color="#121a33"/></radialGradient>
     <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dca4"/><stop offset=".5" stop-color="#c9a15e"/><stop offset="1" stop-color="#e8c987"/></linearGradient>
     <radialGradient id="gQw" cx="35%" cy="25%" r="95%"><stop offset="0" stop-color="#f2dcb2"/><stop offset=".65" stop-color="#dcb987"/><stop offset="1" stop-color="#c9a26c"/></radialGradient>
-    <radialGradient id="gQcup" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#9a7346"/><stop offset=".75" stop-color="#b48c5a"/><stop offset="1" stop-color="#c9a571"/></radialGradient>
+    <radialGradient id="gQcup" cx="50%" cy="58%" r="60%"><stop offset="0" stop-color="#c7a170"/><stop offset=".55" stop-color="#b08655"/><stop offset=".92" stop-color="#94693c"/><stop offset="1" stop-color="#7d5730"/></radialGradient>
+    <linearGradient id="gQrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4a22" stop-opacity=".55"/><stop offset=".5" stop-color="#9a7346" stop-opacity=".2"/><stop offset="1" stop-color="#fff6e2" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="gQframe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a62"/><stop offset=".5" stop-color="#b0814b"/><stop offset="1" stop-color="#8e6236"/></linearGradient>
+    <radialGradient id="gPbHi" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <pattern id="gQgrain" width="120" height="40" patternUnits="userSpaceOnUse"><path d="M0 8Q30 4 60 9T120 8M0 21Q40 17 70 22T120 20M0 33Q25 30 55 34T120 32" fill="none" stroke="#7a4e22" stroke-width=".8" opacity=".35"/></pattern>
     <radialGradient id="gPbL" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8ea"/><stop offset=".55" stop-color="#ecd3a8"/><stop offset="1" stop-color="#c7a273"/></radialGradient>
     <radialGradient id="gPbD" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#6a4a36"/><stop offset=".55" stop-color="#3a2518"/><stop offset="1" stop-color="#1c110a"/></radialGradient>
     <radialGradient id="gPbO" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffc38a"/><stop offset=".55" stop-color="#e07b2e"/><stop offset="1" stop-color="#a94b14"/></radialGradient>
@@ -2594,9 +2598,11 @@ const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id=
 const myTurn=()=>G&&G.status==='playing'&&!anim&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 const PG={'0':'gPbO','1':'gPbL','2':'gPbD'},PE={'0':'#7a3410','1':'#9c7a4c','2':'#160a04'};
-function peb(c,x,y,s=1){return `<ellipse cx="${x}" cy="${y+5*s}" rx="${33*s}" ry="${20*s}" fill="rgba(0,0,0,.32)"/><ellipse cx="${x}" cy="${y}" rx="${33*s}" ry="${21*s}" fill="url(#${PG[c]})" stroke="${PE[c]}" stroke-width="${1.2*s}"/><ellipse cx="${x-10*s}" cy="${y-8*s}" rx="${11*s}" ry="${5*s}" fill="rgba(255,255,255,${c==='2'?.22:.38})"/>`}
-function stackSvg(st,x,y,h=62){const n=st.length;if(!n)return'';const off=n>1?Math.min(11,h/(n-1)):0;let g='';for(let k=0;k<n;k++)g+=peb(st[k],x,y-k*off);return g}
-function mini(st){const n=st.length;return `<svg viewBox="-40 ${-30-Math.min(11,60/(Math.max(1,n-1)))*(n-1)} 80 ${62+Math.min(11,60/Math.max(1,n-1))*(n-1)}" aria-hidden="true">${stackSvg(st,0,0,60)}</svg>`}
+const BLOB=["M29.7 -4.5Q32.3 0.0 29.8 4.6Q27.4 9.1 22.1 12.9Q16.8 16.8 8.4 17.4Q0.0 18.0 -8.3 17.3Q-16.6 16.5 -22.3 12.9Q-28.1 9.3 -29.7 4.7Q-31.2 0.0 -29.9 -4.8Q-28.6 -9.5 -22.1 -12.5Q-15.6 -15.5 -7.8 -17.2Q-0.0 -18.8 7.8 -17.2Q15.6 -15.6 21.4 -12.3Q27.2 -9.0 29.7 -4.5Z", "M30.3 -4.6Q32.7 0.0 31.2 4.9Q29.7 9.9 22.7 12.8Q15.8 15.7 7.9 17.0Q0.0 18.4 -8.4 17.5Q-16.8 16.7 -23.4 13.4Q-30.1 10.0 -31.7 5.0Q-33.3 0.0 -30.8 -4.7Q-28.2 -9.4 -22.8 -13.4Q-17.4 -17.4 -8.7 -17.7Q-0.0 -18.0 8.6 -17.6Q17.2 -17.2 22.5 -13.2Q27.9 -9.3 30.3 -4.6Z", "M29.6 -4.6Q31.6 0.0 29.4 4.5Q27.3 9.1 21.7 12.6Q16.1 16.1 8.1 17.9Q0.0 19.7 -7.9 17.8Q-15.9 15.8 -22.4 12.7Q-28.9 9.6 -31.2 4.8Q-33.6 0.0 -30.8 -4.7Q-28.1 -9.4 -22.4 -13.0Q-16.6 -16.5 -8.3 -17.3Q-0.0 -18.0 7.8 -16.8Q15.6 -15.6 21.6 -12.4Q27.6 -9.2 29.6 -4.6Z", "M31.8 -5.0Q33.7 0.0 31.0 4.7Q28.3 9.4 22.2 12.8Q16.1 16.1 8.1 17.6Q0.0 19.2 -8.2 17.8Q-16.4 16.4 -22.1 12.8Q-27.9 9.3 -31.0 4.6Q-34.2 0.0 -31.7 -4.9Q-29.3 -9.7 -22.6 -12.8Q-16.0 -15.9 -8.0 -17.6Q-0.0 -19.2 8.3 -17.8Q16.5 -16.5 23.2 -13.2Q29.9 -9.9 31.8 -5.0Z", "M31.4 -4.8Q33.9 0.0 30.9 4.6Q27.9 9.3 22.7 13.3Q17.5 17.4 8.7 17.8Q0.0 18.1 -8.2 17.2Q-16.3 16.3 -22.9 13.0Q-29.5 9.8 -30.5 4.9Q-31.6 0.0 -30.1 -4.7Q-28.5 -9.5 -22.1 -12.5Q-15.6 -15.5 -7.8 -17.5Q-0.0 -19.4 8.5 -18.2Q17.0 -17.0 22.9 -13.3Q28.8 -9.6 31.4 -4.8Z", "M31.9 -4.9Q34.5 0.0 31.2 4.6Q27.9 9.3 22.4 13.1Q16.9 16.8 8.4 18.0Q0.0 19.2 -8.3 17.9Q-16.7 16.6 -22.5 13.0Q-28.4 9.5 -31.4 4.7Q-34.3 0.0 -32.2 -5.0Q-30.1 -10.0 -23.3 -13.2Q-16.4 -16.4 -8.2 -17.9Q-0.0 -19.4 7.8 -17.5Q15.6 -15.6 22.4 -12.7Q29.3 -9.7 31.9 -4.9Z"];
+const PSIDE={'0':'#93400f','1':'#b38a5a','2':'#0e0704'},PEDGE={'0':'#6e2c08','1':'#8a6840','2':'#000'};
+function peb(c,x,y,s=1,v=0,shadow=true){const d=BLOB[v%6];return `<g transform="translate(${x} ${y}) scale(${s})">${shadow?'<ellipse cx="2" cy="12" rx="35" ry="17" fill="rgba(40,22,8,.30)"/>':''}<path d="${d}" transform="translate(0 6.5)" fill="${PSIDE[c]}" stroke="${PEDGE[c]}" stroke-width="1"/><path d="${d}" fill="url(#${PG[c]})" stroke="${PEDGE[c]}" stroke-width=".8" stroke-opacity=".6"/><ellipse cx="-9" cy="-7" rx="15" ry="6.5" fill="url(#gPbHi)" opacity="${c==='2'?.55:.9}"/></g>`}
+const OFF=n=>n>1?Math.min(9.5,58/(n-1)):0;
+function stackSvg(st,x,y,h=58,seed=0,dropTop=false){const n=st.length;if(!n)return'';const off=n>1?Math.min(9.5,h/(n-1)):0;let g='';for(let k=0;k<n;k++){const one=peb(st[k],x,y-k*off,1,seed+k*5+(st.charCodeAt(k)),k===0);g+=dropTop&&k===n-1?`<g class="wdrop">${one}</g>`:one}return g}
 
 function commit(n){pend=null;n=clockify(G,n);
   G=n;render();
@@ -2619,7 +2625,7 @@ function bar(k,isMe){
   return `<div class="av yav"><svg viewBox="-40 -30 80 60" aria-hidden="true">${peb(String(k),0,0)}</svg></div>
 <div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Galets en main">${G.hand[k]}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-wk="${k}">${fmt(remain(G,k))}</span>`:''}`}
-function targets(){const t=new Set();if(!myTurn())return t;
+function targets(){const t=new Set();if(!myTurn()||(pend&&!pend.hand.length))return t;
   if(!pend){for(let i=0;i<16;i++)if(G.b[i])t.add(i);return t}
   const pv=pend.path.length?pend.path[pend.path.length-1]:pend.from,pp=pend.path.length>1?pend.path[pend.path.length-2]:pend.path.length?pend.from:-1;
   for(const c of NB[pv])if(c!==pp)t.add(c);return t}
@@ -2632,20 +2638,24 @@ function render(){
   const cur=anim||pend,b=cur?cur.b:G.b;
   const tg=targets(),line=G.status==='done'&&!anim?new Set(G.line||[]):new Set();
   const lm=cur?{from:cur.from,path:cur.path}:G.lm,trail=new Set(lm?lm.path:[]);
-  let g=`<rect x="-26" y="-60" width="452" height="486" rx="30" fill="url(#gQw)" stroke="#8a6a3e" stroke-width="2"/><rect x="-18" y="-52" width="436" height="470" rx="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>`;
-  for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi);
-    g+=`<circle cx="${x}" cy="${y+8}" r="42" fill="url(#gQcup)"/><circle cx="${x}" cy="${y+8}" r="42" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/>`;
-    if(trail.has(i)||(lm&&lm.from===i))g+=`<circle cx="${x}" cy="${y+8}" r="38" fill="rgba(255,248,225,${lm&&lm.from===i?.10:.2})"/>`}
+  const C=i=>XY(flip?15-i:i);
+  let g=`<rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQframe)"/><rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQgrain)" opacity=".22"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQw)"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQgrain)" opacity=".16"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="none" stroke="rgba(90,58,25,.35)" stroke-width="2"/><rect x="-26.5" y="-60.5" width="453" height="487" rx="33" fill="none" stroke="rgba(255,240,210,.35)" stroke-width="1.5"/>`;
+  for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi),cy=y+8;
+    g+=`<circle cx="${x}" cy="${cy}" r="41" fill="url(#gQcup)"/><circle cx="${x}" cy="${cy}" r="40.5" fill="none" stroke="url(#gQrim)" stroke-width="2.2"/>`;
+    if(tg.has(i))g+=`<circle cx="${x}" cy="${cy}" r="39" fill="rgba(255,246,220,.20)"/><circle cx="${x}" cy="${cy}" r="42.5" fill="none" stroke="rgba(255,244,214,.85)" stroke-width="2.5"/>`;
+    if(line.has(i))g+=`<circle cx="${x}" cy="${cy}" r="43" fill="none" stroke="#f2c14e" stroke-width="4"/>`}
+  if(lm&&lm.path&&lm.path.length){const pts=[lm.from,...lm.path].map(i=>{const[x,y]=C(i);return x+','+(y+8)}).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="rgba(255,250,236,${cur?.55:.3})" stroke-width="${cur?5:4}" stroke-linecap="round" stroke-linejoin="round"/>`;const[fx,fy]=C(lm.from);g+=`<circle cx="${fx}" cy="${fy+8}" r="6" fill="rgba(255,250,236,${cur?.7:.4})"/>`}
+  const dropAt=cur&&cur.path.length?cur.path[cur.path.length-1]:-1;
   for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi);const st=b[i];
-    if(line.has(i))g+=`<circle cx="${x}" cy="${y+8}" r="45" fill="none" stroke="#ffd166" stroke-width="5"/>`;
-    if(tg.has(i))g+=`<circle cx="${x}" cy="${y+8}" r="44" fill="none" stroke="rgba(255,240,205,.9)" stroke-width="4"/>`;
-    g+=stackSvg(st,x,y+14);
-    if(st.length>1){const off=Math.min(11,62/(st.length-1));const ty=y+14-(st.length-1)*off;g+=`<g class="wcnt"><circle cx="${x+34}" cy="${ty-16}" r="12" fill="rgba(20,16,12,.78)"/><text x="${x+34}" y="${ty-11.5}" text-anchor="middle" font-size="14" font-weight="700" fill="#f3e9da">${st.length}</text></g>`}}
+    g+=stackSvg(st,x,y+14,58,i*3,i===dropAt);
+    if(st.length>1)g+=`<text x="${x+43}" y="${y+49}" text-anchor="end" font-size="13" font-weight="700" fill="rgba(110,72,32,.75)">${st.length}</text>`}
+  if(cur&&cur.hand&&cur.hand.length){const pv=cur.path.length?cur.path[cur.path.length-1]:cur.from;const[x,y]=C(pv);const n=cur.hand.length,off=Math.min(8,40/Math.max(1,n-1));
+    g+=`<g class="whand"><ellipse cx="${x+4}" cy="${y+22}" rx="30" ry="12" fill="rgba(40,22,8,.25)"/>`;for(let k=0;k<n;k++)g+=peb(cur.hand[k],x,y-34-k*off,.82,k*7+1,false);g+=`</g>`}
   for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi);g+=`<rect data-c="${i}" x="${x-50}" y="${y-50}" width="100" height="100" fill="transparent"/>`}
   $('wbd').innerHTML=g;
   // statut
   let bb='',sub='',slot='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
-  if(anim){bb=`${nm(p)} égraine…`;sub=anim.hand.length?anim.hand.length+' galet'+(anim.hand.length>1?'s':'')+' en main':'';slot=anim.hand.length?mini(anim.hand):''}
+  if(anim){bb=`${nm(p)} égraine…`;sub=anim.hand.length?anim.hand.length+' galet'+(anim.hand.length>1?'s':'')+' en main':'';slot=''}
   else if(G.status==='waiting'){bb='En attente de ton adversaire';sub='Envoie-lui ce code.'}
   else if(G.status==='done'&&G.reason==='resign'){const Lz=3-G.winner;bb=mode==='local'?nm(Lz)+' abandonne':(Lz===s?'Tu as abandonné':nm(Lz)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
   else if(G.status==='done'&&G.reason==='time'){const Lz=3-G.winner;bb='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&Lz===s?'Tu n\'as':nm(Lz)+' n\'a')+' plus de temps.'}
@@ -2653,9 +2663,9 @@ function render(){
   else if(G.status==='done'&&G.reason==='gift'){bb=win(G.winner);sub='Le dernier coup lui a fait un alignement.'}
   else if(G.status==='done'){bb='Alignement ! '+win(G.winner);sub='Quatre galets visibles de sa couleur.'}
   else if(!mt){bb=`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
-  else if(!pend){bb=(mode==='local'?nm(p)+' : ':'')+'Pose ton galet sur une pile';sub='Touche une pile éclairée.'}
-  else{const n=pend.hand.length;bb='Égraine ta pile';sub=`Touche une case voisine. ${n} galet${n>1?'s':''} en main, celui du bas d'abord.`;slot=mini(pend.hand)}
-  $('wstatus').innerHTML=`<div class="slot">${slot}</div><div class="msg"><b>${esc(bb)}</b><span>${esc(sub)}</span></div>`;
+  else if(!pend){bb=(mode==='local'?nm(p)+' : ':'')+'Pose ton galet sur une pile';sub='Touche une pile éclairée, puis égraine-la.'}
+  else{const n=pend.hand.length;bb='Égraine ta pile';sub=`Glisse le doigt ou touche les cases voisines. ${n} galet${n>1?'s':''} en main.`}
+  if(!slot&&G.status==='playing')slot=`<svg viewBox="-40 -30 80 60" aria-hidden="true">${peb(String(p),0,0,1,2)}</svg>`;$('wstatus').innerHTML=`<div class="slot">${slot}</div><div class="msg"><b>${esc(bb)}</b><span>${esc(sub)}</span></div>`;
   let a='';
   if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;
   else if(pend&&!anim)a=`<button id="wundo">Recommencer</button>`;
@@ -2665,12 +2675,20 @@ function render(){
   if(mode==='ai'&&!anim)store.set('qawale.ai',JSON.stringify(G));
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
-$('wbd').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c||!myTurn())return;const i=+c.dataset.c;const tg=targets();
+function hitCell(e){const svg=$('wbd'),m=svg.getScreenCTM();if(!m)return -1;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  const vx=Math.floor(pt.x/100),vy=Math.floor((pt.y)/100);if(vx<0||vx>3||vy<0||vy>3)return -1;const cx=vx*100+50,cy=vy*100+58;
+  if(e.type==='pointermove'&&Math.hypot(pt.x-cx,pt.y-cy)>36)return -1;return VI(vy*4+vx)}
+function act(i){if(i<0||!myTurn()||(pend&&!pend.hand.length))return;const tg=targets();
   if(!tg.has(i)){if(pend&&i===pend.from&&!pend.path.length){pend=null;render()}return}
   if(!pend){const b=G.b.slice();const hand=b[i]+G.turn;b[i]='';pend={from:i,path:[],hand,full:hand,b};render();return}
   const b=pend.b.slice();b[i]+=pend.hand[0];pend={...pend,path:[...pend.path,i],hand:pend.hand.slice(1),b};
-  if(!pend.hand.length){const m={from:pend.from,path:pend.path};if(okPath(G.b,m.from,m.path,pend.full.length))commit(apply(G,m));else{pend=null;render()}return}
-  render()});
+  try{navigator.vibrate?.(8)}catch(e){}
+  if(!pend.hand.length){const m={from:pend.from,path:pend.path};if(okPath(G.b,m.from,m.path,pend.full.length))setTimeout(()=>commit(apply(G,m)),220);render();return}
+  render()}
+let dragging=false;
+$('wbd').addEventListener('pointerdown',e=>{if(!myTurn())return;dragging=true;try{$('wbd').setPointerCapture(e.pointerId)}catch(_){}act(hitCell(e))});
+$('wbd').addEventListener('pointermove',e=>{if(!dragging||!pend||!pend.hand.length)return;const i=hitCell(e);if(i>=0&&targets().has(i))act(i)});
+addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
 $('wacts').addEventListener('click',e=>{if(e.target.id==='wundo'){pend=null;render()}else if(e.target.id==='wrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
 $('wrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
