@@ -789,6 +789,13 @@ details li{margin:6px 0;color:#f0e4d4}
 </div>
 
 <script>
+window.mkAI=(src,sync)=>{let w=null,ok=!!window.Worker,seq=0;const pend=new Map();
+  const stub="const __D=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>''):k==='then'?undefined:__D,apply:()=>__D,set:()=>true,construct:()=>__D,has:()=>true});self.document=__D;self.APP=__D;self.localStorage={getItem:()=>null,setItem(){},removeItem(){},clear(){}};self.addEventListener=()=>{};self.matchMedia=()=>({matches:false,addEventListener(){}});self.requestAnimationFrame=()=>0;self.setInterval=()=>0;self.window=self;self.claude=undefined;self.innerWidth=400;self.innerHeight=800;\n";
+  const start=()=>{try{const i=src.lastIndexOf('}');const code=stub+src.slice(0,i)+';self.__AI=aiPlan;'+src.slice(i)+'\nself.onmessage=e=>{let r;try{r={ok:1,v:self.__AI(e.data.G)}}catch(err){r={ok:0,e:String(err)}}postMessage({id:e.data.id,...r})};';
+    w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+    w.onmessage=e=>{const p=pend.get(e.data.id);if(!p)return;pend.delete(e.data.id);clearTimeout(p.t);if(e.data.ok)p.res(e.data.v);else{ok=false;p.res(sync(p.G))}};
+    w.onerror=e=>{e.preventDefault?.();ok=false;try{w.terminate()}catch(_){}w=null;for(const[id,p]of pend){clearTimeout(p.t);p.res(sync(p.G))}pend.clear()}}catch(e){ok=false;w=null}};
+  return G=>new Promise(res=>{if(!ok){res(sync(G));return}if(!w)start();if(!w){res(sync(G));return}const id=++seq;const t=setTimeout(()=>{if(pend.has(id)){pend.delete(id);res(sync(G))}},12000);pend.set(id,{res,G,t});try{w.postMessage({id,G})}catch(e){pend.delete(id);clearTimeout(t);res(sync(G))}})};
 window.APP={
   games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral'],
   menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby',cathedral:'ctlobby'},
@@ -811,7 +818,7 @@ window.APP={
     {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');{const d=document.getElementById('dots'),c=d.querySelector('[aria-current=true]');if(c&&!d.hidden){const l=c.offsetLeft-d.clientWidth/2+c.offsetWidth/2;d.scrollTo({left:l,behavior:'smooth'})}}
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby()}
+    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby()}},160);
   },
   home(){this.go(this.menus[this.cur])},
   clones(){const strip=n=>{const c=n.cloneNode(true);c.removeAttribute('id');c.hidden=false;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('details[open]').forEach(d=>d.open=false);return c};
@@ -821,11 +828,11 @@ window.APP={
 {const pager=document.getElementById('pager'),n=APP.games.length;let t;
  const at=()=>Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth));
  const gameAt=i=>APP.games[(i-1+n)%n];
- const loop=()=>{const i=at();if(i===0||i===n+1){const j=i===0?n:1;pager.scrollTo({left:j*pager.clientWidth,behavior:'instant'});APP.clones()}};
+ const loop=()=>{const i=at();if(i===0||i===n+1){const j=i===0?n:1;pager.scrollTo({left:j*pager.clientWidth,behavior:'instant'})}};
  pager.addEventListener('scroll',()=>{const g=gameAt(at());if(g!==APP.cur){APP.cur=g;APP.sync(null)}clearTimeout(t);t=setTimeout(loop,140)},{passive:true});
  pager.addEventListener('scrollend',loop);
  document.getElementById('dots').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const idx=APP.games.indexOf(b.dataset.g)+1;pager.scrollTo({left:idx*pager.clientWidth,behavior:'smooth'})});
- document.addEventListener('keydown',e=>{if(pager.hidden||e.target.closest('input,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){APP.clones();const i=APP.games.indexOf(APP.cur)+1+(e.key==='ArrowRight'?1:-1);pager.scrollTo({left:i*pager.clientWidth,behavior:'smooth'})}});
+ document.addEventListener('keydown',e=>{if(pager.hidden||e.target.closest('input,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=APP.games.indexOf(APP.cur)+1+(e.key==='ArrowRight'?1:-1);pager.scrollTo({left:i*pager.clientWidth,behavior:'smooth'})}});
  addEventListener('resize',()=>{if(!pager.hidden)pager.scrollTo({left:(APP.games.indexOf(APP.cur)+1)*pager.clientWidth,behavior:'instant'})});}
 {const el=document.documentElement,app=['fullscreen','standalone','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true,can=!app&&!!(el.requestFullscreen||el.webkitRequestFullscreen);
  const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -839,6 +846,7 @@ window.APP={
 
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LINES=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
@@ -963,9 +971,9 @@ let aiTimer=null;
 function maybeAI(){
   clearTimeout(aiTimer);
   if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{
+  aiTimer=setTimeout(async()=>{
     if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;
-    const plan=aiPlan(G);
+    const g0=G;const plan=await AI(G);if(G!==g0||mode!=='ai')return;
     if(G.phase==='pick'){G=clockify(G,doPick(G,plan.p));render();return}
     G=clockify(G,doPlace(G,plan.c));render();
     if(G.status==='playing'&&plan.p>=0){aiTimer=setTimeout(()=>{if(mode==='ai'&&G.turn===2&&G.phase==='pick'&&G.status==='playing'){G=clockify(G,doPick(G,plan.p));render()}},650)}
@@ -1185,6 +1193,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1311,9 +1320,9 @@ async function commit(n){
 function maybeAI(){
   clearTimeout(aiTimer);
   if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{
+  aiTimer=setTimeout(async()=>{
     if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;
-    const plan=aiPlan(G);
+    const g0=G;const plan=await AI(G);if(G!==g0||mode!=='ai')return;
     if(G.phase==='remove'){G=clockify(G,applyRemove(G,plan.rem||[]));render();maybeAI();return}
     G=clockify(G,applyMove(G,plan.a,plan.s));render();
     if(G.status==='playing'&&G.phase==='remove'){aiTimer=setTimeout(()=>{if(mode==='ai'&&G.phase==='remove'&&G.status==='playing'){const r=plan.rem||aiPlan(G).rem||[];G=clockify(G,applyRemove(G,r));render();maybeAI()}},700)}
@@ -1547,6 +1556,7 @@ PYL.lobby();
 </script>
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1673,7 +1683,7 @@ async function commit(n){pend=null;selW=-1;n=clockify(G,n);
   G=n;tool='p';render();
   db.doc('quoridor/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const plan=aiPlan(G);
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const plan=await AI(G);if(G!==g0||mode!=='ai')return;
     const step=k=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing'||k>=plan.length)return;G=clockify(G,act(G,plan[k]));render();if(G.turn===2&&G.status==='playing')aiTimer=setTimeout(()=>step(k+1),600)};step(0)},650)}
 
 /* ---------- rendu ---------- */
@@ -1687,6 +1697,7 @@ function bar(k,isMe){
   return `<div class="av yav">${miniPawn(k)}</div>
 <div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Barricades restantes"><i class="wl ${k===1?'a':'b'}"></i>${G.sup[k]}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-rk="${k}">${fmt(remain(G,k))}</span>`:''}`}
+let RQ_BASE='',RQ_DYN=null;
 function render(){
   if(!G)return;
   const s=side()||1,mt=myTurn()&&!busy,p=G.turn;
@@ -1709,23 +1720,24 @@ function render(){
 <rect x="${x-6}" y="${y+9}" width="12" height="38" rx="2.5" fill="url(#${L?'gWallA':'gWallB'})" stroke="${L?'#8a5d2c':'#140700'}" stroke-width=".8"/>
 <rect x="${x-6}" y="${y+9}" width="12" height="5" rx="2.5" fill="rgba(255,255,255,${L?.45:.22})"/><path d="M${x+4.5} ${y+13}v31" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/>`}
     return g};
-  h+=trench(-82,top)+trench(464,bottom);
+  let d=trench(-82,top)+trench(464,bottom);
   // lignes d'arrivée
   h+=`<rect x="-10" y="-10" width="460" height="4" rx="2" fill="${bottom===1?'#f3d9a6':'#7a4525'}" opacity=".9"/><rect x="-10" y="446" width="460" height="4" rx="2" fill="${bottom===1?'#7a4525':'#f3d9a6'}" opacity=".9"/>`;
   // cases
   for(let r=0;r<9;r++)for(let c=0;c<9;c++){const x=c*50,y=r*50;h+=`<rect x="${x}" y="${y}" width="40" height="40" rx="4" fill="url(#gTile)"/><rect x="${x+.75}" y="${y+.75}" width="38.5" height="38.5" rx="3.5" fill="none" stroke="rgba(255,220,180,.28)" stroke-width="1"/><path d="M${x+3} ${y+39.3}h34" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>`}
   // cibles du pion
   for(const t of targets){const[vr,vc]=V(t[0],t[1]);const x=vc*50+20,y=vr*50+20;const isP=pend&&pend.t==='p'&&pend.to[0]===t[0]&&pend.to[1]===t[1];
-    const capT=t[0]===G.pa[3-p][0]&&t[1]===G.pa[3-p][1];if(capT){h+=`<circle cx="${x}" cy="${y+6}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3"/>`;continue}
-    h+=`<g data-cell="${t[0]},${t[1]}">${isP?`<g opacity=".7">${pawnSvg(p,x,y)}</g><circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="7" fill="rgba(60,30,10,.45)"/><circle cx="${x}" cy="${y}" r="19" fill="transparent"/>`}</g>`}
+    const capT=t[0]===G.pa[3-p][0]&&t[1]===G.pa[3-p][1];if(capT){d+=`<circle cx="${x}" cy="${y+6}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3"/>`;continue}
+    d+=`<g data-cell="${t[0]},${t[1]}">${isP?`<g opacity=".7">${pawnSvg(p,x,y)}</g><circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#ff6a4d" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="7" fill="rgba(60,30,10,.45)"/><circle cx="${x}" cy="${y}" r="19" fill="transparent"/>`}</g>`}
   // barricades
   G.wl.forEach((w,i)=>{const[vr,vc]=VW(w.r,w.c);let cls='wall '+(w.p===1?'a':'b');if(mt&&tool==='m'&&(w.p!==p||locked(G,i)))cls+=' lock';if(i===selW)cls+=' lift';if(G.last&&G.last.t==='w'&&G.last.i===i&&G.status==='playing')cls+=' new';
-    h+=wallRect(vr,vc,w.o,cls,`data-w="${i}"`)});
+    d+=wallRect(vr,vc,w.o,cls,`data-w="${i}"`)});
   // pions
-  for(const k of[1,2].sort((a,b)=>V(...G.pa[a])[0]-V(...G.pa[b])[0])){const[vr,vc]=V(G.pa[k][0],G.pa[k][1]);h+=pawnSvg(k,vc*50+20,vr*50+20)}
+  for(const k of[1,2].sort((a,b)=>V(...G.pa[a])[0]-V(...G.pa[b])[0])){const[vr,vc]=V(G.pa[k][0],G.pa[k][1]);d+=pawnSvg(k,vc*50+20,vr*50+20)}
   // aperçu de barricade
-  if(pend&&pend.t!=='p'){const[vr,vc]=VW(pend.r,pend.c);const ok=pend.ok;h+=wallRect(vr,vc,pend.o,'wall ghost '+(ok?'ok':'bad'))}
-  $('rbd').innerHTML=h;
+  if(pend&&pend.t!=='p'){const[vr,vc]=VW(pend.r,pend.c);const ok=pend.ok;d+=wallRect(vr,vc,pend.o,'wall ghost '+(ok?'ok':'bad'))}
+  if(h!==RQ_BASE||!$('rbase')){RQ_BASE=h;$('rbd').innerHTML=`<g id="rbase">${h}</g><g id="rdyn"></g>`;RQ_DYN=null}
+  if(d!==RQ_DYN){RQ_DYN=d;$('rdyn').innerHTML=d}
   // outils
   const own=G.wl.some((w,i)=>w.p===p&&!locked(G,i));
   const off=!mt?'disabled':'';
@@ -1821,7 +1833,7 @@ $('rlocal').onclick=()=>{mode='local';gid=null;tool='p';pend=null;selW=-1;G={...
 /* ---------- en ligne ---------- */
 function openOnline(id){
   if(!db)return;unsubG?.();mode='online';gid=id;G=null;prevKey='';tool='p';pend=null;selW=-1;show('game');
-  $('rstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('rbd').innerHTML='';$('rctl').innerHTML='';$('racts').innerHTML='';
+  $('rstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('rbd').innerHTML='';RQ_BASE='';$('rctl').innerHTML='';$('racts').innerHTML='';
   const t=setTimeout(()=>{if(!G)$('rstatus').innerHTML='<div class="msg"><b>Connexion impossible pour l\'instant</b><span>Vérifie ta connexion internet.</span></div>'},10000);
   unsubG=db.doc('quoridor/'+id).onSnapshot(s=>{
     if(!s.exists){if(!s.metadata.fromCache){clearTimeout(t);$('rstatus').innerHTML='<div class="msg"><b>Partie introuvable</b><span>Vérifie le code.</span></div>'}return}
@@ -1868,6 +1880,7 @@ QRD.lobby();
 </script>
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1957,7 +1970,7 @@ async function commit(n){sel=-1;n=clockify(G,n);
   G=n;render();
   db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const[i,t]=aiPlan(G);
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const[i,t]=await AI(G);if(G!==g0||mode!=='ai')return;
     sel=i;render();aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;sel=-1;G=clockify(G,apply(G,i,t));render()},550)},600)}
 
 /* ---------- rendu ---------- */
@@ -2104,6 +2117,7 @@ QXO.lobby();
 </script>
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -2205,7 +2219,7 @@ async function commit(n){sel=-1;pend=-1;n=clockify(G,n);
   G=n;render();
   db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const m=aiPlan(G);
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const m=await AI(G);if(G!==g0||mode!=='ai')return;
     if(m.place===undefined){sel=m.i;render()}
     aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;sel=-1;G=clockify(G,apply(G,m));render()},m.place===undefined?500:0)},600)}
 
@@ -2369,6 +2383,7 @@ QMT.lobby();
 </script>
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -2452,7 +2467,7 @@ async function commit(n){pick=-1;n=clockify(G,n);
   G=n;render();
   db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const m=aiPlan(G);pick=m.s;render();
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const m=await AI(G);if(G!==g0||mode!=='ai')return;pick=m.s;render();
     aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;pick=-1;G=clockify(G,apply(G,m));render()},550)},600)}
 
 /* ---------- rendu ---------- */
@@ -2588,6 +2603,7 @@ QNT.lobby();
 </script>
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -2687,7 +2703,7 @@ function animate(prevB,lm,p,then){clearTimeout(animT);if(!lm||!lm.path){then();r
   const step=()=>{if(!anim)return;if(k>=lm.path.length){anim=null;then();return}b=b.slice();b[lm.path[k]]+=st[k];k++;anim={b,from:lm.from,path:lm.path.slice(0,k),hand:st.slice(k)};render();animT=setTimeout(step,260)};
   animT=setTimeout(step,380)}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const m=aiPlan(G);const prev=G.b;const n=clockify(G,apply(G,m));
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const m=await AI(G);if(G!==g0||mode!=='ai')return;const prev=G.b;const n=clockify(G,apply(G,m));
     animate(prev,m,'2',()=>{if(mode!=='ai')return;G=n;render()})},350)}
 
 /* ---------- rendu ---------- */
@@ -2854,6 +2870,7 @@ QWL.lobby();
 </script>
 <script>
 {
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -2939,7 +2956,7 @@ function commit(n){sel=null;n=clockify(G,n);G=n;render();
   if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
   else maybeAI()}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
-  aiTimer=setTimeout(()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const m=aiPlan(G);if(!m)return;commit(apply(G,m))},450)}
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const m=await AI(G);if(G!==g0||mode!=='ai')return;if(!m)return;commit(apply(G,m))},450)}
 
 /* ---------- rendu ---------- */
 let flip=false;const VX=x=>flip?99-x:x;
