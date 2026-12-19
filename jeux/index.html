@@ -12,6 +12,7 @@
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+#ver{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:10px;color:rgba(255,255,255,.4);pointer-events:none;z-index:5}body:has(#pager[hidden]) #ver{display:none}
 body.cathedral{--bg:#45472b;--panel:#2a2b19;--panel2:#3a3b24;--line:#5a5c3a;--mute:#d8d8c0;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#5a5c39 0%,#45472b 55%,#2e2f1c 100%);background-color:var(--bg)}
 body.cathedral input,body.cathedral .code{background:#1d1e10}
 .ctlogo{width:136px;filter:drop-shadow(0 3px 4px rgba(10,10,0,.45))}
@@ -70,33 +71,65 @@ body.quixo input,body.quixo .code{background:#1f101e}
 </style>
 <script src="config.js"></script>
 <script>
-/* Pont : remplace le service de données de Claude par Firebase */
+/* Pont : parties en ligne par requêtes web simples vers Firestore (fiable sur iPhone) */
 (function(){
-  const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-  const FB='https://www.gstatic.com/firebasejs/10.12.2/';
-  const dbP=(async()=>{if(!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId)||navigator.onLine===false)return null;
-    try{await Promise.race([Promise.all([load(FB+'firebase-app-compat.js'),load(FB+'firebase-firestore-compat.js')]),new Promise((_,no)=>setTimeout(()=>no('lent'),15000))]);
-      firebase.initializeApp(window.FIREBASE_CONFIG);const db=firebase.firestore();
-      const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent));
-      try{db.settings(apple?{experimentalForceLongPolling:true,merge:true}:{experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-      addEventListener('online',()=>{db.enableNetwork().catch(()=>{})});
-      // filet de sécurité : en partie, on redemande l'état au serveur toutes les 2 s (l'iPhone rate parfois des mises à jour)
-      try{const DR=firebase.firestore.DocumentReference.prototype,oSnap=DR.onSnapshot,oSet=DR.set,oUpd=DR.update,wStart={},wBusy={};
-        const mark=(path,pr)=>{wStart[path]=Date.now();wBusy[path]=(wBusy[path]||0)+1;Promise.resolve(pr).catch(()=>{}).finally(()=>{wBusy[path]--;wStart[path]=Date.now()});return pr};
-        const oGet=DR.get,soft=e=>/unavailable|offline|deadline|network|internal|failed to get/i.test(String(e&&(e.code||'')+' '+(e&&e.message||'')));
-        DR.get=function(...a){const ref=this;return new Promise((res,rej)=>{let n=0;const go=()=>oGet.apply(ref,a).then(res,e=>{if(++n<5&&soft(e))setTimeout(go,[600,1200,2000,3000][n-1]);else rej(e)});go()})};
-        DR.set=function(...a){return mark(this.path,oSet.apply(this,a))};DR.update=function(...a){return mark(this.path,oUpd.apply(this,a))};
-        DR.onSnapshot=function(...a){const i=a.findIndex(x=>typeof x==='function');if(i<0)return oSnap.apply(this,a);const cb=a[i],ref=this;let last='';
-          const key=sn=>{try{return sn.exists?JSON.stringify(sn.data()):'-'}catch(e){return Math.random()+''}};
-          a[i]=sn=>{last=key(sn);cb(sn)};const un=oSnap.apply(this,a);let on=true,inflight=false;
-          const iv=setInterval(()=>{if(!on||inflight||document.visibilityState!=='visible'||navigator.onLine===false||wBusy[ref.path])return;const t0=Date.now();inflight=true;
-            ref.get({source:'server'}).then(sn=>{inflight=false;if(!on||wBusy[ref.path]||(wStart[ref.path]||0)>=t0-300)return;const k=key(sn);if(k!==last){last=k;cb(sn)}}).catch(()=>{inflight=false})},apple?2000:3500);
-          return()=>{on=false;clearInterval(iv);un()}}}catch(e){}
-      window.__db=db;return db}catch(e){window.__dbFail=1;return null}})();
-  addEventListener('online',()=>{const pg=document.getElementById('pager');if(!window.__db&&pg&&!pg.hidden)location.reload()});
+  const CFG=window.FIREBASE_CONFIG||{};
+  const BASE=CFG.projectId?`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents`:'';
+  const KEY=CFG.apiKey?`key=${encodeURIComponent(CFG.apiKey)}`:'';
+  const enc=v=>{if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};
+    if(typeof v==='number')return Number.isSafeInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};
+    if(Array.isArray(v))return{arrayValue:v.length?{values:v.map(enc)}:{}};const f={};for(const k in v)if(v[k]!==undefined)f[k]=enc(v[k]);return{mapValue:{fields:f}}};
+  const dec=v=>{if(!v)return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return Number(v.integerValue);if('doubleValue'in v)return Number(v.doubleValue);
+    if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;if('arrayValue'in v)return(v.arrayValue.values||[]).map(dec);
+    if('mapValue'in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=dec(f[k]);return o}if('timestampValue'in v)return v.timestampValue;return null};
+  const fields=o=>{const f={};for(const k in o)if(o[k]!==undefined)f[k]=enc(o[k]);return f};
+  const fromDoc=d=>{const o={},f=d.fields||{};for(const k in f)o[k]=dec(f[k]);return o};
+  const req=async(url,opt={},tries=4)=>{let last;for(let n=0;n<tries;n++){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
+      try{const r=await fetch(url,{...opt,signal:ac.signal,cache:'no-store',headers:{'Content-Type':'application/json'}});clearTimeout(t);
+        if(r.status===404)return null;if(r.ok)return await r.json();const txt=await r.text();last=new Error(txt);last.code=r.status===403?'permission-denied':'http-'+r.status;if(r.status<500&&r.status!==429)throw last}
+      catch(e){clearTimeout(t);if(e.code==='permission-denied'||/^http-4/.test(e.code||'')&&e.code!=='http-429')throw e;last=e}
+      await new Promise(r=>setTimeout(r,[500,1000,2000,3000][n]))}throw last||new Error('réseau')};
+  class Snap{constructor(id,d,fromCache=false){this.id=id;this._d=d;this.exists=d!=null;this.metadata={fromCache,hasPendingWrites:false}}data(){return this._d==null?undefined:JSON.parse(JSON.stringify(this._d))}}
+  const visible=()=>document.visibilityState==='visible'&&navigator.onLine!==false;
+  const busy={},wdone={},local={};// écritures en cours par document, et écouteurs locaux
+  const tell=(path,d)=>{for(const f of local[path]||[])try{f(new Snap(path.split('/').pop(),d))}catch(e){}};
+  function docRef(path){const id=path.split('/').pop(),url=`${BASE}/${path}?${KEY}`;
+    const write=async(body,mask)=>{busy[path]=(busy[path]||0)+1;try{let u=url;if(mask)u+=mask.map(k=>'&updateMask.fieldPaths='+encodeURIComponent(k)).join('')+'&currentDocument.exists=true';
+        const r=await req(u,{method:'PATCH',body:JSON.stringify({fields:fields(body)})});return r}finally{busy[path]--;wdone[path]=Date.now()}};
+    return{id,path,
+      async get(){const r=await req(url);return new Snap(id,r?fromDoc(r):null)},
+      async set(o){const d=JSON.parse(JSON.stringify(o));tell(path,d);await write(d)},
+      async update(o){const r=await write(o,Object.keys(o));if(r)tell(path,fromDoc(r))},
+      onSnapshot(cb,err){let on=true,last=null,timer=null,inflight=false;const mine=d=>{last=JSON.stringify(d);};(local[path]=local[path]||[]).push(mine);
+        const poll=async()=>{if(!on)return;if(visible()&&!inflight&&!busy[path]){inflight=true;const t0=Date.now();
+            try{const r=await req(url,{},1);const d=r?fromDoc(r):null;const k=JSON.stringify(d);
+              if(on&&!busy[path]&&(wdone[path]||0)<t0&&k!==last){last=k;cb(new Snap(id,d))}}catch(e){}inflight=false}
+          timer=setTimeout(poll,visible()?1500:4000)};
+        poll();const vis=()=>{if(visible()){clearTimeout(timer);poll()}};document.addEventListener('visibilitychange',vis);
+        return()=>{on=false;clearTimeout(timer);document.removeEventListener('visibilitychange',vis);local[path]=(local[path]||[]).filter(f=>f!==mine)}}}}
+  // listes de parties : une seule requête partagée par collection, seulement pour le jeu affiché dans le menu
+  const lists={};let lastTouch=Date.now();addEventListener('pointerdown',()=>{lastTouch=Date.now()},{passive:true});
+  const collFor=()=>{const c=window.APP&&APP.cur;return c==='pylos'?'pylos':c==='quoridor'?'quoridor':'games'};
+  function query(coll,ord,lim){return{orderBy(f,dir){return query(coll,[f,dir],lim)},limit(n){return query(coll,ord,n)},
+    onSnapshot(cb,err){const key=coll;let L=lists[key];
+      if(!L){L=lists[key]={subs:new Set(),last:null,snap:null,timer:null};
+        const run=async(force)=>{const pg=document.getElementById('pager');const idle=Date.now()-lastTouch>180000;
+          if(force||(visible()&&pg&&!pg.hidden&&collFor()===coll)){try{
+            const body={structuredQuery:{from:[{collectionId:coll}],orderBy:[{field:{fieldPath:(ord&&ord[0])||'updatedAt'},direction:ord&&ord[1]==='asc'?'ASCENDING':'DESCENDING'}],limit:Math.min(lim||25,25)}};
+            const r=await req(`${BASE}:runQuery?${KEY}`,{method:'POST',body:JSON.stringify(body)},2);
+            const docs=(r||[]).filter(x=>x.document).map(x=>new Snap(x.document.name.split('/').pop(),fromDoc(x.document)));const k=JSON.stringify(docs.map(d=>[d.id,d._d]));
+            if(k!==L.last){L.last=k;L.snap={docs,empty:!docs.length,size:docs.length};for(const s of L.subs)try{s.cb(L.snap)}catch(e){}}}catch(e){}}
+          L.timer=setTimeout(run,idle?30000:8000)};
+        L.run=run;setTimeout(()=>run(true),300);document.addEventListener('visibilitychange',()=>{if(visible()){clearTimeout(L.timer);run()}})}
+      const sub={cb};L.subs.add(sub);if(L.snap)setTimeout(()=>cb(L.snap),0);return()=>L.subs.delete(sub)},
+    async get(){const body={structuredQuery:{from:[{collectionId:coll}],limit:Math.min(lim||25,25)}};const r=await req(`${BASE}:runQuery?${KEY}`,{method:'POST',body:JSON.stringify(body)});const docs=(r||[]).filter(x=>x.document).map(x=>new Snap(x.document.name.split('/').pop(),fromDoc(x.document)));return{docs,empty:!docs.length,size:docs.length}}}}
+  const db=BASE?{doc:docRef,collection:c=>query(c,null,null),settings(){},enableNetwork:async()=>{}}:null;
+  window.__db=db;
+  // quand on revient au menu d'un autre jeu, rafraîchir sa liste tout de suite
+  window.__refreshLists=()=>{for(const k in lists){clearTimeout(lists[k].timer);lists[k].run()}};
   const uid=()=>{try{let v=localStorage.getItem('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);localStorage.setItem('quarto.id',v)}return v}catch(e){return 'anon'}};
   const user={id:async()=>uid(),me:async()=>({id:uid()})};
-  window.claude={use:async n=>n==='db'?await dbP:n==='user'?user:null};
+  window.claude={use:async n=>n==='db'?db:n==='user'?user:null};
 })();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
@@ -295,6 +328,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
+  <div id="ver" aria-hidden="true">v37</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -837,7 +871,7 @@ window.APP={
     {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');{const d=document.getElementById('dots'),c=d.querySelector('[aria-current=true]');if(c&&!d.hidden){const l=c.offsetLeft-d.clientWidth/2+c.offsetWidth/2;d.scrollTo({left:l,behavior:'smooth'})}}
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby()}},160);
+    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby()}},160);
   },
   home(){this.go(this.menus[this.cur])},
   clones(){const strip=n=>{const c=n.cloneNode(true);c.removeAttribute('id');c.hidden=false;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('details[open]').forEach(d=>d.open=false);return c};
