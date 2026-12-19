@@ -12,7 +12,14 @@
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
-#ver{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:10px;color:rgba(255,255,255,.4);pointer-events:none;z-index:5}body:has(#pager[hidden]) #ver{display:none}
+body.squadro{--bg:#6e5418;--panel:#3e2f0c;--panel2:#5a4514;--line:#7d6328;--mute:#eadcb4;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#87692a 0%,#6e5418 55%,#4a380e 100%);background-color:var(--bg)}
+body.squadro input,body.squadro .code{background:#2a1f07}
+.slogo{width:132px;filter:drop-shadow(0 3px 4px rgba(20,12,0,.45))}
+#sbd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+#sbd .sqp{cursor:pointer;transition:transform .32s cubic-bezier(.3,.7,.3,1),opacity .3s}
+@media (prefers-reduced-motion:reduce){#sbd .sqp{transition:none}}
+#sgame .dock{border-radius:12px;min-height:76px}#sgame .toprow{gap:8px}#sgame .pbar{gap:8px}#sback{padding:0 10px;font-size:13px}#sgame .av{width:36px;height:36px}#sgame .clk{min-width:58px;padding:6px 8px}
+#ver{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 4px);font-size:10px;color:rgba(255,255,255,.4);pointer-events:none;z-index:5}body:has(#pager[hidden]) #ver{display:none}
 body.cathedral{--bg:#45472b;--panel:#2a2b19;--panel2:#3a3b24;--line:#5a5c3a;--mute:#d8d8c0;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#5a5c39 0%,#45472b 55%,#2e2f1c 100%);background-color:var(--bg)}
 body.cathedral input,body.cathedral .code{background:#1d1e10}
 .ctlogo{width:136px;filter:drop-shadow(0 3px 4px rgba(10,10,0,.45))}
@@ -242,7 +249,7 @@ body.pylos{--bg:#6e2628;--panel:#45181a;--panel2:#5c2224;--line:#7a3335;--mute:#
 .tcs button[aria-pressed=true],.lv button[aria-pressed=true]{background:#5a92d4!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
 body.pylos .tcs button[aria-pressed=true],body.pylos .lv button[aria-pressed=true]{background:#5a92d4;color:#fff;box-shadow:0 0 0 3px #fff}
 body.pylos input,body.pylos .code{background:#3e1617}
-.yplay,.rplay,.xplay,.kplay,.nplay,.wplay,.ctplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
+.yplay,.rplay,.xplay,.kplay,.nplay,.wplay,.ctplay,.splay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
 .ystage{}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
@@ -330,7 +337,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v37</div>
+  <div id="ver" aria-hidden="true">v38</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -714,9 +721,66 @@ details li{margin:6px 0;color:#f0e4d4}
       </div>
     </main>
 
+    <main id="slobby">
+      <div class="brand"><div class="slogo" id="sLogo" aria-hidden="true"></div><h1>Squadro</h1></div>
+
+      <section class="playbox">
+        <p class="lbl">Temps de partie</p>
+        <div class="tcs" id="stcs"></div>
+        <p class="lbl">Niveau</p>
+        <div class="lv" id="sLv"></div>
+        <button class="go big splay" id="splay">Jouer une partie</button>
+        <button class="ghost" id="sresume" hidden>Reprendre la partie en cours</button>
+      </section>
+
+      <div class="menu">
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M11.5 19c.6-3 2.4-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>
+          </span><span class="mt"><b>Jouer avec quelqu'un</b><small>En ligne, chacun sur son téléphone</small></span><span class="chev">›</span></summary>
+          <div class="mbody">
+            <label class="lbl" for="sname">Ton nom</label>
+            <input id="sname" maxlength="20" placeholder="Ex. Francis" autocomplete="nicnname">
+            <p class="muted" id="stcInfo" style="margin:0"></p>
+            <button class="go" id="screate">Créer une partie</button>
+            <div class="joinrow"><input id="sjoinCode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters"><button id="sjoin">Rejoindre</button></div>
+            <p class="note" id="snetNote" hidden></p>
+            <p class="lbl" style="margin-top:14px">Tes parties</p>
+            <div class="list" id="sgames"><p class="muted">Connexion…</p></div>
+          </div>
+        </details>
+
+        <button class="mrow mbtn" id="slocal"><span class="ic">
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+        </span><span class="mt"><b>Deux joueurs, un téléphone</b><small>On se passe l'appareil à chaque tour</small></span><span class="chev">›</span></button>
+
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
+          </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
+          <ul class="mbody rules">
+            <li>Chacun a 5 pièces. Elles doivent traverser le plateau, faire demi-tour au bord opposé, puis revenir à leur départ.</li>
+            <li>À ton tour, tu déplaces une seule pièce, tout droit, du nombre de cases indiqué par les points gravés à son départ (1, 2 ou 3). Au retour, sa vitesse est celle des points du bord où elle a fait demi-tour.</li>
+            <li>En arrivant au bord opposé, la pièce fait demi-tour et s'arrête, même s'il lui restait des cases.</li>
+            <li>Si ta pièce passe par-dessus des pièces adverses, elle s'arrête juste après elles. Les pièces sautées retournent à leur départ, ou au bord du demi-tour si elles revenaient déjà.</li>
+            <li>Le premier qui ramène 4 de ses 5 pièces gagne.</li>
+          </ul>
+        </details>
+      </div>
+    </main>
+
     <div class="pgclone" id="cloneF" aria-hidden="true" inert></div>
   </div>
-  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button></nav>
+  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button><button data-g="squadro">Squadro</button></nav>
+  <main id="sgame" class="gview" hidden>
+    <div class="stage"><div class="ystage"><svg id="sbd" viewBox="-20 -20 460 460" role="group" aria-label="Plateau de Squadro"></svg></div></div>
+    <div class="side">
+      <div class="toprow"><button id="sback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="stop"></div></div>
+      <div class="dock"><div class="status" id="sstatus"></div><div class="acts" id="sacts"></div></div>
+      <div class="resign" id="srs"></div>
+      <div class="pbar" id="sbot" style="order:3"></div>
+    </div>
+  </main>
   <main id="ctgame" class="gview" hidden>
     <div class="stage"><div class="ystage"><svg id="ctbd" viewBox="-44 -50 488 496" role="group" aria-label="Plateau de Cathédrale"></svg></div></div>
     <div class="side">
@@ -838,6 +902,10 @@ details li{margin:6px 0;color:#f0e4d4}
     <pattern id="gCtStone" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 .5H36M0 9.5H36M12 0V9M30 9V18" stroke="#2c2924" stroke-width="1" opacity=".6"/><path d="M1 1.5H11M19 10.5H29" stroke="#fff" stroke-width=".8" opacity=".25"/></pattern>
     <linearGradient id="gCtSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
     <radialGradient id="gCtField" cx="40%" cy="30%" r="90%"><stop offset="0" stop-color="#857d6b"/><stop offset=".7" stop-color="#716a5a"/><stop offset="1" stop-color="#5e584b"/></radialGradient>
+    <linearGradient id="gSqFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a52"/><stop offset="1" stop-color="#8a5f30"/></linearGradient>
+    <radialGradient id="gSqWood" cx="35%" cy="25%" r="95%"><stop offset="0" stop-color="#f1d6a4"/><stop offset=".6" stop-color="#dfba80"/><stop offset="1" stop-color="#c99d62"/></radialGradient>
+    <linearGradient id="gSqL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d8"/><stop offset=".5" stop-color="#ecd2a2"/><stop offset="1" stop-color="#c9a06a"/></linearGradient>
+    <linearGradient id="gSqD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a46a40"/><stop offset=".5" stop-color="#6e3f1e"/><stop offset="1" stop-color="#3e200c"/></linearGradient>
     <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
 </div>
@@ -852,10 +920,10 @@ window.mkAI=(src,sync)=>{let w=null,ok=!!window.Worker,seq=0;const pend=new Map(
     w.onerror=e=>{e.preventDefault?.();ok=false;try{w.terminate()}catch(_){}w=null;for(const[id,p]of pend){clearTimeout(p.t);p.res(sync(p.G))}pend.clear()}}catch(e){ok=false;w=null}};
   return G=>new Promise(res=>{if(!ok){res(sync(G));return}if(!w)start();if(!w){res(sync(G));return}const id=++seq;const t=setTimeout(()=>{if(pend.has(id)){pend.delete(id);res(sync(G))}},12000);pend.set(id,{res,G,t});try{w.postMessage({id,G})}catch(e){pend.delete(id);clearTimeout(t);res(sync(G))}})};
 window.APP={
-  games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral'],
-  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby',cathedral:'ctlobby'},
-  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame',quantik:'ngame',qawale:'wgame',cathedral:'ctgame'},
-  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet','quantik','qawale','cathedral'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
+  games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro'],
+  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby',cathedral:'ctlobby',squadro:'slobby'},
+  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame',quantik:'ngame',qawale:'wgame',cathedral:'ctgame',squadro:'sgame'},
+  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
   go(v){
     const pager=document.getElementById('pager'),dots=document.getElementById('dots');
     const mg=Object.keys(this.menus).find(k=>this.menus[k]===v),bg=Object.keys(this.boards).find(k=>this.boards[k]===v);
@@ -869,11 +937,11 @@ window.APP={
   },
   sync(inGame){
     const look=inGame||(!document.getElementById('pager').hidden?this.cur:'quarto');
-    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');document.body.classList.toggle('qawale',look==='qawale');document.body.classList.toggle('cathedral',look==='cathedral');
-    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
+    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');document.body.classList.toggle('qawale',look==='qawale');document.body.classList.toggle('cathedral',look==='cathedral');document.body.classList.toggle('squadro',look==='squadro');
+    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');{const d=document.getElementById('dots'),c=d.querySelector('[aria-current=true]');if(c&&!d.hidden){const l=c.offsetLeft-d.clientWidth/2+c.offsetWidth/2;d.scrollTo({left:l,behavior:'smooth'})}}
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby()}},160);
+    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby();if(this.cur==='squadro')window.SQD?.lobby()}},160);
   },
   home(){this.go(this.menus[this.cur])},
   clones(){const strip=n=>{const c=n.cloneNode(true);c.removeAttribute('id');c.hidden=false;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('details[open]').forEach(d=>d.open=false);return c};
@@ -3207,6 +3275,239 @@ CTH.lobby();
   db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('ctlobby').hidden)renderList()},()=>{$('ctgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
 }
 </script>
+<script>
+{
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
+const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+/* ---------- règles ----------
+   Joueur 1 (clair) : pièces sur les lignes 1..5, partent de la gauche (colonne 0) vers la droite.
+   Joueur 2 (foncé) : pièces sur les colonnes 1..5, partent du bas (ligne 6) vers le haut.
+   État d'une pièce : s de 0 à 12. 0..5 = aller (position s), 6 = demi-tour au bord, 7..11 = retour (position 12-s), 12 = rentrée. */
+const OUT={1:[1,3,2,3,1],2:[3,1,2,1,3]},BACK={1:[3,1,2,1,3],2:[1,3,2,3,1]};
+const phys=s=>s<=6?s:12-s;
+const cellOf=(p,k,s)=>{const x=phys(s);return p===1?[k+1,x]:[6-x,k+1]};// [ligne, colonne]
+function fresh(starter,tc=0){return{kind:'squadro',a:[0,0,0,0,0],b:[0,0,0,0,0],turn:starter,starter,status:'playing',winner:-1,reason:'',ply:0,lm:null,jumped:[],tc,clock:{1:tc*1000,2:tc*1000},since:Date.now()}}
+const arr=(G,p)=>p===1?G.a:G.b;
+function oppAt(G,p,r,c){const o=3-p,A=arr(G,o);for(let k=0;k<5;k++){const s=A[k];if(s===12)continue;const[rr,cc]=cellOf(o,k,s);if(rr===r&&cc===c)return k}return -1}
+function move(G,k){const p=G.turn,o=3-p,A=arr(G,p).slice(),B=arr(G,o).slice();let s=A[k];if(s===12)return null;
+  const back=s>=6,sp=back?BACK[p][k]:OUT[p][k];let x=phys(s);const dir=back?-1:1;const jumped=[];
+  const Gt={...G,a:p===1?A:B,b:p===1?B:A};
+  const at=xx=>{const[r,c]=p===1?[k+1,xx]:[6-xx,k+1];return oppAt(Gt,p,r,c)};
+  for(let n=0;n<sp;n++){const nx=x+dir;if(nx<0||nx>6)break;let j=at(nx);
+    if(j>=0){let y=nx;while(y>=0&&y<=6&&(j=at(y))>=0){jumped.push(j);B[j]=B[j]<6?0:6;y+=dir}x=y;break}
+    x=nx;if(x===6||x===0)break}
+  x=Math.max(0,Math.min(6,x));
+  s=back?(x===0?12:12-x):(x===6?6:x);A[k]=s;
+  const n={...G,a:p===1?A:B,b:p===1?B:A,ply:(G.ply|0)+1,lm:{p,k},jumped:jumped.map(j=>j)};
+  if(A.filter(v=>v===12).length>=4)return{...n,status:'done',winner:p,reason:'four'};
+  return{...n,turn:o}}
+const canMove=(G,k)=>arr(G,G.turn)[k]!==12;
+function clockify(o,n){if(!o.tc||o.status!=='playing')return n;const now=Date.now();
+  if(n.turn!==o.turn||n.status!=='playing'){const left=Math.max(0,(o.clock?.[o.turn]??0)-(now-(o.since||now)));return{...n,clock:{...o.clock,[o.turn]:left},since:now}}return n}
+const remain=(G,k)=>{if(!G.tc)return null;let v=G.clock?.[k]??0;if(G.status==='playing'&&G.turn===k)v-=Date.now()-(G.since||Date.now());return Math.max(0,v)};
+const okA=a=>Array.isArray(a)&&a.length===5&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=12);
+function valid(G){return G&&G.kind==='squadro'&&okA(G.a)&&okA(G.b)&&(G.turn===1||G.turn===2)}
+
+/* ---------- intelligence artificielle ---------- */
+class Stop{}let deadline=Infinity,nodes=0;
+function turnsLeft(p,k,s){if(s===12)return 0;const o=OUT[p][k],b=BACK[p][k];if(s<6)return Math.ceil((6-s)/o)+Math.ceil(6/b);return Math.ceil(phys(s)/b)}
+function need(G,p){const t=arr(G,p).map((s,k)=>turnsLeft(p,k,s)).sort((x,y)=>x-y);return t[0]+t[1]+t[2]+t[3]}
+function ev(G,p){const o=3-p;let v=(need(G,o)-need(G,p))*10;
+  // pièces menacées d'être sautées : petite pénalité
+  const A=arr(G,p);for(let k=0;k<5;k++){const s=A[k];if(s===0||s===6||s===12)continue;v-=(s<6?s:12-s+6)*.6*threat(G,p,k)}
+  return v+(G.turn===p?4:-4)}
+function threat(G,p,k){const o=3-p,[r,c]=cellOf(p,k,arr(G,p)[k]);const B=arr(G,o);// une pièce adverse peut-elle atterrir/passer sur cette case au prochain coup ?
+  const lane=o===1?r-1:c-1;if(lane<0||lane>4)return 0;const s=B[lane];if(s===12)return 0;const back=s>=6,sp=back?BACK[o][lane]:OUT[o][lane],x=phys(s),tx=o===1?c:6-r;const d=back?x-tx:tx-x;return d>0&&d<=sp?1:0}
+function nega(G,d,al,be){if((++nodes&511)===0&&performance.now()>deadline)throw new Stop();
+  if(G.status==='done')return G.winner===G.turn?1e5+d:-1e5-d;if(d<=0)return ev(G,G.turn);
+  let best=-1e9;const ks=[0,1,2,3,4].filter(k=>canMove(G,k));
+  for(const k of ks){const n=move(G,k);const v=n.status==='done'?(n.winner===G.turn?1e5+d:-1e5-d):-nega(n,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+  return best}
+function aiPlan(G){const p=G.turn,lvl=G.lvl|0;const ks=[0,1,2,3,4].filter(k=>canMove(G,k)).sort(()=>Math.random()-.5);
+  if(lvl===0)return Math.random()<.35?bestAt(G,ks,1):ks[0];
+  const [maxD,tm]=[[0,0],[2,300],[5,900],[9,1700],[20,2800]][lvl];
+  return bestAt(G,ks,maxD,tm)}
+function bestAt(G,ks,maxD,tm=500){const p=G.turn;let best=ks[0];deadline=performance.now()+tm;
+  for(let d=1;d<=maxD;d++){try{let bv=-1e9,bk=best;const order=[best,...ks.filter(k=>k!==best)];
+      for(const k of order){const n=move(G,k);const v=n.status==='done'?(n.winner===p?1e5:-1e5):-nega(n,d-1,-1e9,-bv)+Math.random()*.01;if(v>bv){bv=v;bk=k}}
+      best=bk;if(bv>=1e5-50)break}catch(e){if(e instanceof Stop)break;throw e}}
+  deadline=Infinity;return best}
+
+/* ---------- état ---------- */
+let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
+let sel=-1,prevKey='',RS_ASK=false;
+$('sname').value=store.get('quarto.name')||'';
+$('sname').addEventListener('input',()=>store.set('quarto.name',$('sname').value.trim()));
+const myName=()=>$('sname').value.trim()||store.get('quarto.name')||'Joueur';
+function localId(){let v=store.get('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);store.set('quarto.id',v)}return v}
+me.id=localId();
+const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id===me.id?2:0);
+const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
+const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
+const home=(G,p)=>arr(G,p).filter(v=>v===12).length;
+
+function commit(n){sel=-1;n=clockify(G,n);G=n;render();
+  if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
+  else maybeAI()}
+function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const k=await AI(G);if(G!==g0||mode!=='ai')return;
+    sel=k;render();aiTimer=setTimeout(()=>{if(G!==g0||mode!=='ai')return;sel=-1;G=clockify(G,move(G,k));render()},380)},450)}
+
+/* ---------- rendu ---------- */
+const S=60;let flip=false;
+// coordonnées d'affichage : le joueur du bas voit ses pièces partir de sa gauche/bas comme sur la vraie boîte ; en ligne, le joueur 2 voit le plateau tourné
+const D=(r,c)=>flip?[6-c,r]:[r,c];// flip : le joueur 1 est en bas, ses pièces partent du bas
+function pieceSvg(p,dirV,light){// pièce en bois allongée, pointe vers dirV ('r','l','u','d')
+  const c=light?{a:'#f7e2b6',b:'#d9b07a',e:'#9a7444',h:'rgba(255,255,245,.7)'}:{a:'#9a6238',b:'#5e3519',e:'#2a1606',h:'rgba(255,220,180,.35)'};
+  const rot={r:0,d:90,l:180,u:270}[dirV];const g=light?'gSqL':'gSqD';
+  return `<g transform="rotate(${rot})"><ellipse cx="2" cy="6" rx="25" ry="11" fill="rgba(25,14,4,.35)"/><path d="M-24 -10H8L24 0L8 10H-24Q-27 10 -27 7V-7Q-27 -10 -24 -10Z" fill="url(#${g})" stroke="${c.e}" stroke-width="1.4"/><path d="M-22 -7H7L18 0" fill="none" stroke="${c.h}" stroke-width="1.6"/><path d="M8 -10L24 0L8 10" fill="none" stroke="${c.e}" stroke-width="1" opacity=".6"/><circle cx="-14" cy="0" r="2.4" fill="${c.e}" opacity=".55"/></g>`}
+function dirOf(p,s){const back=s>=6;const d=p===1?(back?'l':'r'):(back?'d':'u');return flip?{r:'u',l:'d',u:'l',d:'r'}[d]:d}
+let BASE_KEY='';
+function drawBase(){const key=String(flip);if(key===BASE_KEY&&$('sqpieces'))return;BASE_KEY=key;
+  let g=`<rect x="-14" y="-14" width="${7*S+28}" height="${7*S+28}" rx="22" fill="url(#gSqFrame)"/><rect x="-6" y="-6" width="${7*S+12}" height="${7*S+12}" rx="16" fill="url(#gSqWood)"/><rect x="-6" y="-6" width="${7*S+12}" height="${7*S+12}" rx="16" fill="url(#gCtSheen)"/>`;
+  // zones de départ / demi-tour
+  for(const[r0,c0,w,h]of[[1,0,1,5],[1,6,1,5],[0,1,5,1],[6,1,5,1]]){const[a,b]=D(r0,c0),[a2,b2]=D(r0+h-1,c0+w-1);const r=Math.min(a,a2),c=Math.min(b,b2);g+=`<rect x="${c*S+4}" y="${r*S+4}" width="${(Math.abs(b2-b)+1)*S-8}" height="${(Math.abs(a2-a)+1)*S-8}" rx="10" fill="rgba(90,55,20,.14)"/>`}
+  // rainures des couloirs
+  for(let i=1;i<=5;i++){const[a1,b1]=D(i,0),[a2,b2]=D(i,6);g+=`<line x1="${b1*S+S/2}" y1="${a1*S+S/2}" x2="${b2*S+S/2}" y2="${a2*S+S/2}" stroke="#7a5228" stroke-width="12" stroke-linecap="round" opacity=".55"/><line x1="${b1*S+S/2}" y1="${a1*S+S/2+2}" x2="${b2*S+S/2}" y2="${a2*S+S/2+2}" stroke="rgba(255,240,210,.35)" stroke-width="2" stroke-linecap="round"/>`;
+    const[c1,d1]=D(0,i),[c2,d2]=D(6,i);g+=`<line x1="${d1*S+S/2}" y1="${c1*S+S/2}" x2="${d2*S+S/2}" y2="${c2*S+S/2}" stroke="#7a5228" stroke-width="12" stroke-linecap="round" opacity=".55"/><line x1="${d1*S+S/2+2}" y1="${c1*S+S/2}" x2="${d2*S+S/2+2}" y2="${c2*S+S/2}" stroke="rgba(255,240,210,.35)" stroke-width="2" stroke-linecap="round"/>`}
+  // croisements
+  for(let r=1;r<=5;r++)for(let c=1;c<=5;c++){const[a,b]=D(r,c);g+=`<circle cx="${b*S+S/2}" cy="${a*S+S/2}" r="9" fill="#6e4722" opacity=".7"/><circle cx="${b*S+S/2}" cy="${a*S+S/2}" r="9" fill="none" stroke="rgba(255,240,210,.35)" stroke-width="1.2"/>`}
+  // points de vitesse gravés
+  const dots=(r,c,n,vert)=>{const[a,b]=D(r,c);const[a2,b2]=vert?D(r,c+1):D(r+1,c);const ux=b2-b,uy=a2-a;const cx=b*S+S/2,cy=a*S+S/2;let o='';for(let i=0;i<n;i++){const t=(i-(n-1)/2)*9;const x=cx+ux*t,y=cy+uy*t;o+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#5a3714"/><circle cx="${x-.8}" cy="${y-.8}" r="1.1" fill="rgba(255,240,210,.5)"/>`}return o};
+  for(let k=0;k<5;k++){g+=dots(k+1,0,OUT[1][k],false)+dots(k+1,6,BACK[1][k],false)+dots(6,k+1,OUT[2][k],true)+dots(0,k+1,BACK[2][k],true)}
+  g+=`<path d="M${-6+12} ${-6}H${7*S-6}" stroke="rgba(255,245,220,.5)" stroke-width="1.5"/>`;
+  $('sbd').innerHTML=`<g>${g}</g><g id="sqpieces"></g>`;PIECE_EL={}}
+let PIECE_EL={};
+function bar(k,isMe){
+  const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
+  const label=mode==='local'?'':(isMe?'Toi':'Adversaire');
+  const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="slvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
+  return `<div class="av yav"><svg viewBox="-30 -16 60 32" aria-hidden="true">${pieceSvg(k,'r',k===1)}</svg></div>
+<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Pièces rentrées">${home(G,k)}/4</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
+${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-sk="${k}">${fmt(remain(G,k))}</span>`:''}`}
+let B1=null,B2=null;
+function render(){
+  if(!G)return;
+  const s=side()||1,mt=myTurn(),p=G.turn;
+  const bottom=mode==='local'?1:s,tp=3-bottom;flip=bottom===1;
+  {const t1=bar(tp,false),t2=bar(bottom,true);if(t1!==B1){B1=t1;$('stop').innerHTML=t1}if(t2!==B2){B2=t2;$('sbot').innerHTML=t2}}
+  drawBase();
+  const layer=$('sqpieces');const seen=new Set();
+  for(const pl of[1,2])for(let k=0;k<5;k++){const st=arr(G,pl)[k],id=pl+'-'+k;seen.add(id);let el=PIECE_EL[id];
+    if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','sqp');el.dataset.p=pl;el.dataset.k=k;layer.appendChild(el);PIECE_EL[id]=el;el._key=''}
+    const done=st===12;const[r,c]=cellOf(pl,k,done?0:st);const[a,b]=D(r,c);const dv=dirOf(pl,st);
+    const key=dv+(sel===k&&p===pl?'s':'')+(done?'d':'');if(el._key!==key){el._key=key;el.innerHTML=(sel===k&&p===pl&&!done?`<circle r="27" fill="rgba(255,246,220,.22)" stroke="rgba(255,244,214,.8)" stroke-width="2"/>`:'')+pieceSvg(pl,dv,pl===1)}
+    el.style.transform=`translate(${b*S+S/2}px,${a*S+S/2}px)${sel===k&&p===pl?' scale(1.08)':''}`;el.style.opacity=done?'0':'1';el.style.pointerEvents=done?'none':''}
+  // statut
+  let bb='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
+  if(G.status==='waiting'){bb='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const Lz=3-G.winner;bb=mode==='local'?nm(Lz)+' abandonne':(Lz===s?'Tu as abandonné':nm(Lz)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
+  else if(G.status==='done'&&G.reason==='time'){const Lz=3-G.winner;bb='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&Lz===s?'Tu n\'as':nm(Lz)+' n\'a')+' plus de temps.'}
+  else if(G.status==='done'){bb=win(G.winner);sub='Quatre pièces sont rentrées.'}
+  else if(!mt){bb=`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
+  else if(sel<0){bb=(mode==='local'?nm(p)+' : ':'')+'Choisis une pièce';sub=G.jumped&&G.jumped.length&&G.lm&&G.lm.p!==p?`${G.jumped.length>1?G.jumped.length+' de tes pièces ont été renvoyées':'Une de tes pièces a été renvoyée'} !`:'Touche une de tes pièces.'}
+  else{bb='Touche-la encore pour avancer';sub='Ou choisis une autre pièce.'}
+  {const h=`<div class="msg"><b>${esc(bb)}</b><span>${esc(sub)}</span></div>`;if($('sstatus').innerHTML!==h)$('sstatus').innerHTML=h}
+  let a='';
+  if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;
+  else if(G.status==='done')a=`<button class="go" id="srematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
+  if($('sacts').innerHTML!==a)$('sacts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());const h=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if($('srs').innerHTML!==h)$('srs').innerHTML=h;if(!canR)RS_ASK=false}
+  if(mode==='ai')store.set('squadro.ai',JSON.stringify(G));
+  const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
+}
+$('sbd').addEventListener('click',e=>{const g=e.target.closest('.sqp');if(!g||!myTurn())return;const pl=+g.dataset.p,k=+g.dataset.k;if(pl!==G.turn||!canMove(G,k))return;
+  if(sel===k){commit(move(G,k));return}sel=k;render()});
+$('sacts').addEventListener('click',e=>{if(e.target.id==='srematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
+  if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
+  RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
+
+/* ---------- menu ---------- */
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickLv=Math.min(4,Math.max(0,parseInt(store.get('squadro.lvl')??'1')||0));
+function drawTc(){$('stcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('stcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+$('stcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('sLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('squadro.lvl',String(pickLv));drawLv()}});
+function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+// logo : plateau de biais avec ses couloirs et quelques pièces
+{const T=.56,P=(X,Z)=>{const k=1-(420-Z)/480*.2;return[(X-210)*k,Z*T*k,k]};
+ const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
+ const Q=(x0,z0,x1,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
+ let g=`<ellipse cx="0" cy="${P(210,440)[1]+28}" rx="250" ry="22" fill="rgba(0,0,0,.3)"/>`;
+ const F=Q(-14,-14,434,434);g+=`<polygon points="${pt([F[3],F[2],[F[2][0],F[2][1]+20],[F[3][0],F[3][1]+20]])}" fill="#6e4a22"/><polygon points="${pt(F)}" fill="url(#gSqFrame)" stroke="#6e4a22" stroke-width="3" stroke-linejoin="round"/><polygon points="${pt(Q(-4,-4,424,424))}" fill="url(#gSqWood)"/>`;
+ for(let i=1;i<=5;i++){const a=P(30,i*60+30),b=P(390,i*60+30);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#7a5228" stroke-width="${9*a[2]}" stroke-linecap="round" opacity=".55"/>`;const c=P(i*60+30,30),d=P(i*60+30,390);g+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#7a5228" stroke-width="${9*d[2]}" stroke-linecap="round" opacity=".55"/>`}
+ const pcs=[[1,2,90,'r'],[1,4,270,'r'],[1,1,330,'l'],[2,1,150,'u'],[2,3,90,'d'],[2,5,270,'u'],[1,5,30,'r'],[2,2,390,'u']];
+ const all=pcs.map(([pl,lane,pos,d])=>{const X=pl===1?pos:lane*60+30,Z=pl===1?lane*60+30:pos;return[Z,X,pl,d]}).sort((a,b)=>a[0]-b[0]);
+ for(const[Z,X,pl,d]of all){const[a,b,k]=P(X,Z);g+=`<g transform="translate(${a} ${b}) scale(${k*1.25} ${k*1.25*.75})">${pieceSvg(pl,d,pl===1)}</g>`}
+ $('sLogo').innerHTML=`<svg viewBox="-250 -40 500 330">${g}</svg>`}
+
+function show(v){B1=B2=null;BASE_KEY='';APP.go(v==='lobby'?'slobby':'sgame')}
+function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=-1;RS_ASK=false;store.set('squadro.lvl',String(lvl));
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+document.addEventListener('change',e=>{if(e.target.id==='slvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('squadro.lvl',e.target.value);render()}});
+$('splay').onclick=()=>openAI(pickLv);
+$('sresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
+$('sback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;sel=-1;show('lobby')};
+$('slocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=-1;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+
+/* ---------- en ligne ---------- */
+function openOnline(id){
+  if(!db)return;unsubG?.();clearTimeout(aiTimer);mode='online';gid=id;G=null;prevKey='';sel=-1;RS_ASK=false;show('game');
+  $('sstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('sbd').innerHTML='';BASE_KEY='';$('sacts').innerHTML='';
+  const t=setTimeout(()=>{if(!G)$('sstatus').innerHTML='<div class="msg"><b>Connexion impossible pour l\'instant</b><span>Vérifie ta connexion internet.</span></div>'},10000);
+  unsubG=db.doc('games/'+id).onSnapshot(s=>{
+    if(!s.exists){if(!s.metadata.fromCache){clearTimeout(t);$('sstatus').innerHTML='<div class="msg"><b>Partie introuvable</b><span>Vérifie le code.</span></div>'}return}
+    clearTimeout(t);const d=s.data();if(!valid(d)){$('sstatus').innerHTML='<div class="msg"><b>Ce code n\'est pas une partie de Squadro</b><span>Vérifie le jeu choisi.</span></div>';return}
+    const before=G;G=structuredClone(d);if(before&&(before.turn!==G.turn||before.ply!==G.ply))sel=-1;render();
+  },()=>{clearTimeout(t);$('sstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
+async function create(){if(!db||busy)return;busy=true;$('screate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
+  try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    busy=false;$('screate').disabled=false;openOnline(code)}catch(e){busy=false;$('screate').disabled=false;netNote(e)}}
+async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
+  try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
+    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
+    else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
+$('screate').onclick=create;$('sjoin').onclick=()=>join($('sjoinCode').value);
+$('sjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('sjoinCode').value)});
+function netNote(e){const n=$('snetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
+let tt;function toast(m){const n=$('snetNote');if(!$('slobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else{const st=$('sstatus').querySelector('span');if(st)st.textContent=m}}
+function renderList(){const el=$('sgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?'Connexion au serveur de parties… ':'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+  const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
+  const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
+  if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
+  el.innerHTML=rows.map(({g,kind})=>{const d=g.d,s=d.p1?.id===me.id?1:2,other=d['p'+(3-s)]?.name;let dot='',title='',sub='',btn='';
+    if(kind==='join'){dot='wait';title=(d.p1?.name||'Quelqu\'un')+' t\'attend';sub='Code '+g.id;btn='Rejoindre'}
+    else if(d.status==='waiting'){dot='wait';title='En attente d\'un adversaire';sub='Code '+g.id;btn='Ouvrir'}
+    else if(d.status==='done'){title='Contre '+(other||'?');sub=d.winner===s?'Victoire':'Défaite';btn='Revoir'}
+    else{const mt=d['p'+d.turn]?.id===me.id;dot='on';title='Contre '+(other||'?');sub=mt?'À toi de jouer':'Son tour';btn=mt?'Jouer':'Ouvrir'}
+    return `<div class="g"><span class="dot ${dot}"></span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button data-k="${kind}" data-id="${esc(g.id)}" class="${btn==='Jouer'||btn==='Rejoindre'?'go':''}">${btn}</button></div>`}).join('')}
+$('sgames').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;b.dataset.k==='join'?join(b.dataset.id):openOnline(b.dataset.id)});
+
+/* ---------- chrono ---------- */
+let toSent='';
+setInterval(()=>{if(!G||!G.tc||$('sgame').hidden)return;
+  for(const el of document.querySelectorAll('[data-sk]')){const k=+el.dataset.sk,r=remain(G,k);el.textContent=fmt(r);el.classList.toggle('low',r<20000);el.classList.toggle('run',G.status==='playing'&&G.turn===k)}
+  if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
+
+/* ---------- démarrage ---------- */
+window.SQD={lobby(){drawTc();drawLv();$('sresume').hidden=!savedAI();renderList()}};
+SQD.lobby();
+(async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
+  db=await window.claude?.use?.('db')||null;if(!db){renderList();$('screate').disabled=true;$('sjoin').disabled=true;return}
+  db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('slobby').hidden)renderList()},()=>{$('sgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
+}
+</script>
+
 
 
 
