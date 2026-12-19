@@ -127,6 +127,8 @@ body.quixo input,body.quixo .code{background:#1f101e}
   window.__db=db;
   // quand on revient au menu d'un autre jeu, rafraîchir sa liste tout de suite
   window.__refreshLists=()=>{for(const k in lists){clearTimeout(lists[k].timer);lists[k].run()}};
+  const offMsg=()=>{if(navigator.onLine!==false)return;for(const el of document.querySelectorAll('.list'))if(/Connexion…|Aucune partie/.test(el.textContent))el.innerHTML='<p class="muted">Hors ligne : le jeu en ligne revient dès que tu as internet. Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>'};
+  addEventListener('DOMContentLoaded',()=>setTimeout(offMsg,600));addEventListener('offline',offMsg);addEventListener('online',()=>{for(const k in lists)lists[k].last=null;window.__refreshLists()});
   const uid=()=>{try{let v=localStorage.getItem('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);localStorage.setItem('quarto.id',v)}return v}catch(e){return 'anon'}};
   const user={id:async()=>uid(),me:async()=>({id:uid()})};
   window.claude={use:async n=>n==='db'?db:n==='user'?user:null};
