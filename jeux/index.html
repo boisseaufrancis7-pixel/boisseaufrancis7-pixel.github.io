@@ -337,7 +337,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v39</div>
+  <div id="ver" aria-hidden="true">v40</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -3435,8 +3435,13 @@ function render(){
   if(mode==='ai')store.set('squadro.ai',JSON.stringify(G));
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
-$('sbd').addEventListener('click',e=>{const g=e.target.closest('.sqp');if(!g||!myTurn())return;const pl=+g.dataset.p,k=+g.dataset.k;if(pl!==G.turn||!canMove(G,k))return;
-  if(sel===k){commit(move(G,k));return}sel=k;render()});
+let sqDown=null;
+function sqPick(e){const m=$('sbd').getScreenCTM();if(!m)return -1;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const p=G.turn;let best=-1,bd=S*.8;
+  for(let k=0;k<5;k++){if(!canMove(G,k))continue;const[r,c]=cellOf(p,k,arr(G,p)[k]);const[a,b]=D(r,c);const d=Math.hypot(pt.x-(b*S+S/2),pt.y-(a*S+S/2));if(d<bd){bd=d;best=k}}return best}
+$('sbd').addEventListener('pointerdown',e=>{if(e.button>0)return;sqDown={x:e.clientX,y:e.clientY,t:Date.now()}});
+$('sbd').addEventListener('pointerup',e=>{const d=sqDown;sqDown=null;if(!d||!G||!myTurn())return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||Date.now()-d.t>900)return;
+  const k=sqPick(e);if(k<0)return;if(sel===k){commit(move(G,k));return}sel=k;render()});
+$('sbd').addEventListener('pointercancel',()=>{sqDown=null});
 $('sacts').addEventListener('click',e=>{if(e.target.id==='srematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
 $('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
