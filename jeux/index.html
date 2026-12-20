@@ -12,6 +12,17 @@
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+body.gobblet{--bg:#7a3a1e;--panel:#43200f;--panel2:#5e2d16;--line:#8a4a2c;--mute:#f0d8c8;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#94492a 0%,#7a3a1e 55%,#552612 100%);background-color:var(--bg)}
+body.gobblet input,body.gobblet .code{background:#2e1509}
+.gblogo{width:132px;filter:drop-shadow(0 3px 4px rgba(30,8,0,.45))}
+#gbbd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+.gbtray{order:5;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:12px;padding:8px 10px}
+.gbrow{display:flex;align-items:center;gap:8px}.gbrow>span{width:72px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.gbst{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gbpc{height:clamp(58px,15vw,76px);padding:2px;background:#5e2d16;border-radius:12px;display:flex;align-items:flex-end;justify-content:center}
+.gbpc svg{height:100%;width:auto}.gbpc i{width:34px;height:10px;border-radius:50%;border:1.5px solid rgba(240,216,200,.25);margin-bottom:10px}
+.gbpc.pend{background:#7a3d1f;box-shadow:0 0 0 2px #f3e3d0}.gbpc:disabled{opacity:.6}
+#gbgame .dock{border-radius:12px;min-height:76px}#gbgame .toprow{gap:8px}#gbgame .pbar{gap:8px}#gbback{padding:0 10px;font-size:13px}#gbgame .av{width:36px;height:36px}#gbgame .clk{min-width:58px;padding:6px 8px}
 body.squadro{--bg:#6e5418;--panel:#3e2f0c;--panel2:#5a4514;--line:#7d6328;--mute:#eadcb4;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#87692a 0%,#6e5418 55%,#4a380e 100%);background-color:var(--bg)}
 body.squadro input,body.squadro .code{background:#2a1f07}
 .slogo{width:132px;filter:drop-shadow(0 3px 4px rgba(20,12,0,.45))}
@@ -249,7 +260,7 @@ body.pylos{--bg:#6e2628;--panel:#45181a;--panel2:#5c2224;--line:#7a3335;--mute:#
 .tcs button[aria-pressed=true],.lv button[aria-pressed=true]{background:#5a92d4!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
 body.pylos .tcs button[aria-pressed=true],body.pylos .lv button[aria-pressed=true]{background:#5a92d4;color:#fff;box-shadow:0 0 0 3px #fff}
 body.pylos input,body.pylos .code{background:#3e1617}
-.qplay,.yplay,.rplay,.xplay,.kplay,.nplay,.wplay,.ctplay,.splay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
+.qplay,.yplay,.rplay,.xplay,.kplay,.nplay,.wplay,.ctplay,.splay,.gbplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
 .ystage{}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
@@ -338,7 +349,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v43</div>
+  <div id="ver" aria-hidden="true">v44</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -770,9 +781,67 @@ details li{margin:6px 0;color:#f0e4d4}
       </div>
     </main>
 
+    <main id="gblobby">
+      <div class="brand"><div class="gblogo" id="gbLogo" aria-hidden="true"></div><h1>Gobblet</h1></div>
+
+      <section class="playbox">
+        <p class="lbl">Temps de partie</p>
+        <div class="tcs" id="gbtcs"></div>
+        <p class="lbl">Niveau</p>
+        <div class="lv" id="gbLv"></div>
+        <button class="go big gbplay" id="gbplay">Jouer une partie</button>
+        <button class="ghost" id="gbresume" hidden>Reprendre la partie en cours</button>
+      </section>
+
+      <div class="menu">
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M11.5 19c.6-3 2.4-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>
+          </span><span class="mt"><b>Jouer avec quelqu'un</b><small>En ligne, chacun sur son téléphone</small></span><span class="chev">›</span></summary>
+          <div class="mbody">
+            <label class="lbl" for="gbname">Ton nom</label>
+            <input id="gbname" maxlength="20" placeholder="Ex. Francis" autocomplete="nicnname">
+            <p class="muted" id="gbtcInfo" style="margin:0"></p>
+            <button class="go" id="gbcreate">Créer une partie</button>
+            <div class="joinrow"><input id="gbjoinCode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters"><button id="gbjoin">Rejoindre</button></div>
+            <p class="note" id="gbnetNote" hidden></p>
+            <p class="lbl" style="margin-top:14px">Tes parties</p>
+            <div class="list" id="gbgames"><p class="muted">Connexion…</p></div>
+          </div>
+        </details>
+
+        <button class="mrow mbtn" id="gblocal"><span class="ic">
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+        </span><span class="mt"><b>Deux joueurs, un téléphone</b><small>On se passe l'appareil à chaque tour</small></span><span class="chev">›</span></button>
+
+        <details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
+          </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
+          <ul class="mbody rules">
+            <li>Chacun a 12 gobelets de 4 grosseurs, rangés hors du plateau en 3 piles. On prend toujours le gobelet du dessus d'une pile.</li>
+            <li>À ton tour, soit tu mets en jeu un nouveau gobelet sur une case vide, soit tu déplaces un de tes gobelets déjà sur le plateau.</li>
+            <li>Un gobelet plus gros peut gober (couvrir) n'importe quel plus petit, le tien ou celui de l'adversaire. La pièce gobée est cachée jusqu'à ce qu'on déplace celle du dessus.</li>
+            <li>Un nouveau gobelet va toujours sur une case vide, sauf si l'adversaire a 3 gobelets alignés : tu peux alors gober directement un de ces trois-là avec une pièce de ta réserve.</li>
+            <li>Le premier qui aligne 4 gobelets visibles de sa couleur, en ligne, en colonne ou en diagonale, gagne. Attention : si tu soulèves un gobelet et que ça révèle un alignement adverse, c'est l'adversaire qui gagne, à moins que ton gobelet aille couvrir une pièce de cet alignement.</li>
+          </ul>
+        </details>
+      </div>
+    </main>
+
     <div class="pgclone" id="cloneF" aria-hidden="true" inert></div>
   </div>
-  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button><button data-g="squadro">Squadro</button></nav>
+  <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button><button data-g="squadro">Squadro</button><button data-g="gobblet">Gobblet</button></nav>
+  <main id="gbgame" class="gview" hidden>
+    <div class="stage"><div class="ystage"><svg id="gbbd" viewBox="-34 -34 468 468" role="group" aria-label="Plateau de Gobblet"></svg></div></div>
+    <div class="side">
+      <div class="toprow"><button id="gbback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="gbtop"></div></div>
+      <div class="dock"><div class="status" id="gbstatus"></div><div class="acts" id="gbacts"></div></div>
+      <div class="gbtray" id="gbtray"></div>
+      <div class="resign" id="gbrs"></div>
+      <div class="pbar" id="gbbot" style="order:3"></div>
+    </div>
+  </main>
   <main id="sgame" class="gview" hidden>
     <div class="stage"><div class="ystage"><svg id="sbd" viewBox="-48 -48 516 516" role="group" aria-label="Plateau de Squadro"></svg></div></div>
     <div class="side">
@@ -914,6 +983,13 @@ details li{margin:6px 0;color:#f0e4d4}
     <radialGradient id="gSqWood" cx="35%" cy="25%" r="95%"><stop offset="0" stop-color="#f1d6a4"/><stop offset=".6" stop-color="#dfba80"/><stop offset="1" stop-color="#c99d62"/></radialGradient>
     <linearGradient id="gSqL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d8"/><stop offset=".5" stop-color="#ecd2a2"/><stop offset="1" stop-color="#c9a06a"/></linearGradient>
     <linearGradient id="gSqD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a46a40"/><stop offset=".5" stop-color="#6e3f1e"/><stop offset="1" stop-color="#3e200c"/></linearGradient>
+    <linearGradient id="gGbS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7e868e"/><stop offset=".32" stop-color="#f5f7f9"/><stop offset=".55" stop-color="#cdd2d7"/><stop offset="1" stop-color="#666e76"/></linearGradient>
+    <linearGradient id="gGbW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e1a0e"/><stop offset=".32" stop-color="#9a643c"/><stop offset=".55" stop-color="#6a4225"/><stop offset="1" stop-color="#241309"/></linearGradient>
+    <radialGradient id="gGbSk" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d3d8dc"/><stop offset="1" stop-color="#6d757c"/></radialGradient>
+    <radialGradient id="gGbWk" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#c08452"/><stop offset=".5" stop-color="#7a4b2a"/><stop offset="1" stop-color="#2b170a"/></radialGradient>
+    <linearGradient id="gGbFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3a1d"/><stop offset=".55" stop-color="#5b2912"/><stop offset="1" stop-color="#3e1b0b"/></linearGradient>
+    <radialGradient id="gGbIvory" cx="38%" cy="28%" r="90%"><stop offset="0" stop-color="#fffaf1"/><stop offset=".6" stop-color="#f1e5d1"/><stop offset="1" stop-color="#e2d0b4"/></radialGradient>
+    <radialGradient id="gGbWell" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#d8c2a2"/><stop offset=".75" stop-color="#e6d6bd"/><stop offset="1" stop-color="#f3e8d6"/></radialGradient>
     <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
 </div>
@@ -928,10 +1004,10 @@ window.mkAI=(src,sync)=>{let w=null,ok=!!window.Worker,seq=0;const pend=new Map(
     w.onerror=e=>{e.preventDefault?.();ok=false;try{w.terminate()}catch(_){}w=null;for(const[id,p]of pend){clearTimeout(p.t);p.res(sync(p.G))}pend.clear()}}catch(e){ok=false;w=null}};
   return G=>new Promise(res=>{if(!ok){res(sync(G));return}if(!w)start();if(!w){res(sync(G));return}const id=++seq;const t=setTimeout(()=>{if(pend.has(id)){pend.delete(id);res(sync(G))}},12000);pend.set(id,{res,G,t});try{w.postMessage({id,G})}catch(e){pend.delete(id);clearTimeout(t);res(sync(G))}})};
 window.APP={
-  games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro'],
-  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby',cathedral:'ctlobby',squadro:'slobby'},
-  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame',quantik:'ngame',qawale:'wgame',cathedral:'ctgame',squadro:'sgame'},
-  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
+  games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro','gobblet'],
+  menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby',cathedral:'ctlobby',squadro:'slobby',gobblet:'gblobby'},
+  boards:{quarto:'game',pylos:'ygame',quoridor:'rgame',quixo:'xgame',qomet:'kgame',quantik:'ngame',qawale:'wgame',cathedral:'ctgame',squadro:'sgame',gobblet:'gbgame'},
+  cur:(()=>{try{const g=localStorage.getItem('app.game');return['pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro','gobblet'].includes(g)?g:'quarto'}catch(e){return 'quarto'}})(),
   go(v){
     const pager=document.getElementById('pager'),dots=document.getElementById('dots');
     const mg=Object.keys(this.menus).find(k=>this.menus[k]===v),bg=Object.keys(this.boards).find(k=>this.boards[k]===v);
@@ -945,14 +1021,14 @@ window.APP={
   },
   sync(inGame){
     const look=inGame||(!document.getElementById('pager').hidden?this.cur:'quarto');
-    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');document.body.classList.toggle('qawale',look==='qawale');document.body.classList.toggle('cathedral',look==='cathedral');document.body.classList.toggle('squadro',look==='squadro');
-    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
+    document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');document.body.classList.toggle('qawale',look==='qawale');document.body.classList.toggle('cathedral',look==='cathedral');document.body.classList.toggle('squadro',look==='squadro');document.body.classList.toggle('gobblet',look==='gobblet');
+    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');{const d=document.getElementById('dots'),c=d.querySelector('[aria-current=true]');if(c&&!d.hidden){const l=c.offsetLeft-d.clientWidth/2+c.offsetWidth/2;d.scrollTo({left:l,behavior:'smooth'})}}
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby();if(this.cur==='squadro')window.SQD?.lobby()}},160);
+    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby();if(this.cur==='squadro')window.SQD?.lobby();if(this.cur==='gobblet')window.GBT?.lobby()}},160);
   },
   home(){this.go(this.menus[this.cur])},
-  raster(){const ids=['yLogo','rLogo','xLogo','kLogo','nLogo','wLogo','ctLogo','sLogo'];
+  raster(){const ids=['yLogo','rLogo','xLogo','kLogo','nLogo','wLogo','ctLogo','sLogo','gbLogo'];
     for(const id of ids){const box=document.getElementById(id),svg=box&&box.querySelector(':scope>svg');if(!svg)continue;
       try{const html=svg.outerHTML,need=new Set(),add=t=>{for(const m of t.matchAll(/url\(#([\w-]+)\)|href="#([\w-]+)"/g))need.add(m[1]||m[2])};add(html);
         let defs='',seen=new Set(),q=[...need];while(q.length){const n=q.shift();if(seen.has(n))continue;seen.add(n);const el=document.getElementById(n);if(!el)continue;const o=el.outerHTML;defs+=o;const before=need.size;add(o);for(const x of need)if(!seen.has(x))q.push(x)}
@@ -3552,5 +3628,247 @@ SQD.lobby();
 
 
 <script>addEventListener('load',()=>setTimeout(()=>{try{APP.raster()}catch(e){}},250))</script>
+<script>
+{
+const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)):(g=>Promise.resolve(aiPlan(g)));
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
+const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+/* ---------- règles ----------
+   Case = pile de bas en haut, une lettre par gobelet : a b c d (joueur 1, grosseurs 1 à 4), A B C D (joueur 2).
+   Réserve : 3 piles par joueur ; le nombre restant d'une pile est aussi la grosseur de son gobelet du dessus. */
+const LINES=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+const enc=(p,z)=>String.fromCharCode((p===1?96:64)+z),own=ch=>ch?(ch>='a'?1:2):0,sz=ch=>ch?(ch.toLowerCase().charCodeAt(0)-96):0;
+const top=st=>st?st[st.length-1]:'';
+function fresh(starter,tc=0){return{kind:'gobblet',b:Array(16).fill(''),res:{1:[4,4,4],2:[4,4,4]},turn:starter,starter,status:'playing',winner:-1,reason:'',ply:0,lm:null,line:[],tc,clock:{1:tc*1000,2:tc*1000},since:Date.now()}}
+function lineOf(b,p){for(const L of LINES)if(L.every(i=>own(top(b[i]))===p))return L;return null}
+function threeOf(b,p){const s=new Set();for(const L of LINES){if(L.filter(i=>own(top(b[i]))===p).length===3)for(const i of L)if(own(top(b[i]))===p)s.add(i)}return s}
+function legal(G,m){const p=G.turn;let z;
+  if(m.f==='r'){z=G.res[p][m.s];if(!z)return false;const t=top(G.b[m.to]);if(!t)return true;return own(t)!==p&&sz(t)<z&&threeOf(G.b,3-p).has(m.to)}
+  const t0=top(G.b[m.from]);if(own(t0)!==p||m.to===m.from)return false;z=sz(t0);const t=top(G.b[m.to]);return !t||sz(t)<z}
+function apply(G,m){const p=G.turn,o=3-p,b=G.b.slice(),res={1:G.res[1].slice(),2:G.res[2].slice()};let ch;
+  if(m.f==='r'){ch=enc(p,res[p][m.s]);res[p][m.s]--}else{ch=top(b[m.from]);b[m.from]=b[m.from].slice(0,-1)}
+  b[m.to]+=ch;const n={...G,b,res,ply:(G.ply|0)+1,lm:{...m}};
+  const lo=lineOf(b,o),lp=lineOf(b,p);
+  if(lo)return{...n,status:'done',winner:o,reason:m.f==='b'?'reveal':'line',line:lo};
+  if(lp)return{...n,status:'done',winner:p,reason:'line',line:lp};
+  const nn={...n,turn:o};if(!allMoves(nn).length)return{...n,status:'done',winner:p,reason:'stuck'};
+  return nn}
+function allMoves(G){const p=G.turn,out=[];const seen=new Set();
+  for(let s=0;s<3;s++){const z=G.res[p][s];if(!z||seen.has(z))continue;seen.add(z);for(let to=0;to<16;to++){const m={f:'r',s,to};if(legal(G,m))out.push(m)}}
+  for(let from=0;from<16;from++){if(own(top(G.b[from]))!==p)continue;for(let to=0;to<16;to++){const m={f:'b',from,to};if(legal(G,m))out.push(m)}}
+  return out}
+function clockify(o,n){if(!o.tc||o.status!=='playing')return n;const now=Date.now();
+  if(n.turn!==o.turn||n.status!=='playing'){const left=Math.max(0,(o.clock?.[o.turn]??0)-(now-(o.since||now)));return{...n,clock:{...o.clock,[o.turn]:left},since:now}}return n}
+const remain=(G,k)=>{if(!G.tc)return null;let v=G.clock?.[k]??0;if(G.status==='playing'&&G.turn===k)v-=Date.now()-(G.since||Date.now());return Math.max(0,v)};
+const okR=a=>Array.isArray(a)&&a.length===3&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=4);
+function valid(G){return G&&G.kind==='gobblet'&&Array.isArray(G.b)&&G.b.length===16&&G.b.every(x=>typeof x==='string'&&/^[a-dA-D]{0,4}$/.test(x))&&G.res&&okR(G.res[1])&&okR(G.res[2])}
+
+/* ---------- intelligence artificielle ---------- */
+class Stop{}let deadline=Infinity,nodes=0;
+const LW=[0,1,6,40,0];
+function ev(G,p){const o=3-p;let v=0;for(const L of LINES){let m=0,q=0,ms=0;for(const i of L){const t=top(G.b[i]);const w=own(t);if(w===p){m++;ms+=sz(t)}else if(w===o)q++}if(!q)v+=LW[m]+ms*.15;if(!m)v-=LW[q]*1.1}
+  for(let i=0;i<16;i++){const st=G.b[i];if(st.length>1){const t=top(st);// ce qui est caché compte un peu
+      for(let k=0;k<st.length-1;k++)v+=(own(st[k])===p?-.3:.4)*(own(t)===p?1:-1)}}
+  return v}
+function order(G,ms){const p=G.turn;return ms.map(m=>{const n=apply(G,m);return[n.status==='done'?(n.winner===p?1e6:-1e6):ev(n,p),m,n]}).sort((a,b)=>b[0]-a[0])}
+function nega(G,d,al,be){if((++nodes&255)===0&&performance.now()>deadline)throw new Stop();
+  if(d<=0)return ev(G,G.turn);const p=G.turn;const ms=order(G,allMoves(G));if(!ms.length)return 0;
+  if(ms[0][0]>=1e6)return 1e5+d;
+  let best=-1e9;for(const[s0,m,n]of ms.slice(0,d>=3?14:24)){const v=n.status==='done'?(n.winner===p?1e5+d:-1e5-d):-nega(n,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+  return best}
+function aiPlan(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G).sort(()=>Math.random()-.5);if(!ms.length)return null;
+  const sc=order(G,ms);if(sc[0][0]>=1e6&&lvl>0)return sc[0][1];
+  if(lvl===0){if(sc[0][0]>=1e6&&Math.random()<.5)return sc[0][1];const ok=sc.filter(x=>x[0]>-1e6);return(ok.length?ok:sc)[Math.floor(Math.random()*Math.min(ok.length||sc.length,8))][1]}
+  const [maxD,tm,beam]=[[0,0,0],[2,350,10],[3,900,16],[4,1700,20],[7,2800,24]][lvl];
+  deadline=performance.now()+tm;let best=sc.find(x=>x[0]>-1e6)?.[1]||sc[0][1];let cand=sc.slice(0,beam);
+  for(let d=1;d<=maxD;d++){try{let bv=-1e9,bm=null;const out=[];
+      for(const[s0,m,n]of cand){const v=n.status==='done'?(n.winner===p?1e5:-1e5):-nega(n,d-1,-1e9,-bv)+Math.random()*.05;out.push([v,m,n]);if(v>bv){bv=v;bm=m}}
+      if(bm)best=bm;cand=out.sort((a,b)=>b[0]-a[0]);if(bv>=1e5-50)break}catch(e){if(e instanceof Stop)break;throw e}}
+  deadline=Infinity;return best}
+
+/* ---------- état ---------- */
+let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
+let sel=null,prevKey='',RS_ASK=false;
+$('gbname').value=store.get('quarto.name')||'';
+$('gbname').addEventListener('input',()=>store.set('quarto.name',$('gbname').value.trim()));
+const myName=()=>$('gbname').value.trim()||store.get('quarto.name')||'Joueur';
+function localId(){let v=store.get('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);store.set('quarto.id',v)}return v}
+me.id=localId();
+const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id===me.id?2:0);
+const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
+const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
+const left=(G,k)=>G.res[k].reduce((a,b)=>a+b,0);
+
+function commit(n){sel=null;n=clockify(G,n);G=n;render();
+  if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
+  else maybeAI()}
+function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
+  aiTimer=setTimeout(async()=>{if(mode!=='ai'||G.turn!==2||G.status!=='playing')return;const g0=G;const m=await AI(G);if(G!==g0||mode!=='ai'||!m)return;
+    sel=m.f==='r'?{f:'r',s:m.s}:{f:'b',from:m.from};render();aiTimer=setTimeout(()=>{if(G!==g0||mode!=='ai')return;sel=null;G=clockify(G,apply(G,m));render()},420)},450)}
+
+/* ---------- rendu ---------- */
+// gobelet vu de côté, posé sur (0,0) ; grosseur z de 1 à 4
+const KZ=[0,.46,.63,.81,1];
+function cup(p,z,lift=0){const k=KZ[z],L=p===1;const g=L?'gGbS':'gGbW',band=L?'#5f6870':'#c98a5b',edge=L?'#565e66':'#1f1209',knob=L?'gGbSk':'gGbWk';
+  return `<g transform="translate(0 ${-lift}) scale(${k})"><ellipse cx="0" cy="${4+lift/k}" rx="${36}" ry="10" fill="rgba(25,12,4,${lift?.22:.38})"/>
+<path d="M-34 0C-34 -9 -27 -13 -25 -28C-23 -50 -14 -64 0 -66C14 -64 23 -50 25 -28C27 -13 34 -9 34 0A34 8 0 0 1 -34 0Z" fill="url(#${g})" stroke="${edge}" stroke-width="1.4"/>
+<path d="M-26.5 -22Q0 -15 26.5 -22" fill="none" stroke="${band}" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M-16 -50C-12 -58 -6 -62 2 -63" fill="none" stroke="#fff" stroke-opacity="${L?.75:.3}" stroke-width="3" stroke-linecap="round"/>
+<circle cx="0" cy="-71" r="8.5" fill="url(#${knob})" stroke="${edge}" stroke-width="1.2"/><circle cx="-2.6" cy="-73.5" r="2.4" fill="#fff" opacity="${L?.85:.35}"/></g>`}
+let flip=false;const VI=vi=>flip?15-vi:vi;
+function bar(k,isMe){
+  const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
+  const label=mode==='local'?'':(isMe?'Toi':'Adversaire');
+  const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="gblvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
+  return `<div class="av yav"><svg viewBox="-40 -86 80 100" aria-hidden="true">${cup(k,4)}</svg></div>
+<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Gobelets en réserve">${left(G,k)}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
+${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-gbk="${k}">${fmt(remain(G,k))}</span>`:''}`}
+let BKEY='',B1=null,B2=null,TR=null;
+function render(){
+  if(!G)return;
+  const s=side()||1,mt=myTurn(),p=G.turn;
+  flip=mode==='online'&&s===2;
+  const bottom=mode==='local'?1:s,tp=3-bottom;
+  {const t1=bar(tp,false),t2=bar(bottom,true);if(t1!==B1){B1=t1;$('gbtop').innerHTML=t1}if(t2!==B2){B2=t2;$('gbbot').innerHTML=t2}}
+  // plateau (dessiné une fois)
+  if(BKEY!=='x'||!$('gbpcs')){BKEY='x';let g=`<rect x="-26" y="-26" width="452" height="452" rx="34" fill="url(#gGbFrame)"/><rect x="-25" y="-25" width="450" height="450" rx="33" fill="none" stroke="rgba(255,240,225,.35)" stroke-width="1.5"/>
+<rect x="-12" y="-12" width="424" height="424" rx="24" fill="url(#gGbIvory)"/><rect x="-12" y="-12" width="424" height="424" rx="24" fill="none" stroke="#b5623a" stroke-opacity=".55" stroke-width="1.4"/><rect x="-5" y="-5" width="410" height="410" rx="19" fill="none" stroke="#b5623a" stroke-opacity=".3" stroke-width=".9"/>`;
+    for(let k=1;k<4;k++)g+=`<path d="M${k*100} 14V386M14 ${k*100}H386" stroke="#c9a98a" stroke-opacity=".45" stroke-width="1"/>`;
+    for(let i=0;i<16;i++){const x=(i&3)*100+50,y=(i>>2)*100+50;g+=`<circle cx="${x}" cy="${y}" r="38" fill="url(#gGbWell)"/><circle cx="${x}" cy="${y}" r="38" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="27" fill="none" stroke="rgba(150,100,70,.22)" stroke-width="1"/>`}
+    $('gbbd').innerHTML=`<g>${g}</g><g id="gbhl"></g><g id="gbpcs"></g><g id="gbhit"></g>`;
+    let h='';for(let i=0;i<16;i++){const x=(i&3)*100,y=(i>>2)*100;h+=`<rect data-vc="${i}" x="${x}" y="${y-30}" width="100" height="130" fill="transparent"/>`}$('gbhit').innerHTML=h}
+  // pièces, de l'arrière vers l'avant
+  const line=G.status==='done'?new Set(G.line||[]):new Set();const lm=G.lm;
+  let hl='',pc='';
+  for(let vi=0;vi<16;vi++){const i=VI(vi),x=(vi&3)*100+50,y=(vi>>2)*100+50;
+    if(line.has(i))hl+=`<circle cx="${x}" cy="${y}" r="41" fill="none" stroke="#e7b16d" stroke-width="4"/>`;
+    else if(lm&&lm.to===i&&G.status==='playing')hl+=`<circle cx="${x}" cy="${y}" r="41" fill="none" stroke="rgba(181,98,58,.55)" stroke-width="2.5"/>`;
+    const t=top(G.b[i]);if(t){const lifted=sel&&sel.f==='b'&&sel.from===i;pc+=`<g transform="translate(${x} ${y+22})">${cup(own(t),sz(t),lifted?16:0)}</g>`}}
+  $('gbhl').innerHTML=hl;$('gbpcs').innerHTML=pc;
+  // réserves
+  const row=k=>{const act=mt&&p===k;return `<div class="gbrow"><span>${esc(mode==='local'?nm(k):(k===s?'Toi':nm(k)))}</span><div class="gbst">${[0,1,2].map(j=>{const z=G.res[k][j];const on=sel&&sel.f==='r'&&sel.s===j&&p===k;
+      return `<button class="gbpc${on?' pend':''}" data-s="${j}" data-k="${k}" ${act&&z?'':'disabled'} aria-label="Pile ${j+1}">${z?`<svg viewBox="-40 -88 80 100" aria-hidden="true">${cup(k,z,on?10:0)}</svg>`:'<i></i>'}</button>`}).join('')}</div></div>`};
+  const tr=row(tp)+row(bottom);if(tr!==TR){TR=tr;$('gbtray').innerHTML=tr}
+  // statut
+  let bb='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
+  if(G.status==='waiting'){bb='En attente de ton adversaire';sub='Envoie-lui ce code.'}
+  else if(G.status==='done'&&G.reason==='resign'){const Lz=3-G.winner;bb=mode==='local'?nm(Lz)+' abandonne':(Lz===s?'Tu as abandonné':nm(Lz)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
+  else if(G.status==='done'&&G.reason==='time'){const Lz=3-G.winner;bb='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&Lz===s?'Tu n\'as':nm(Lz)+' n\'a')+' plus de temps.'}
+  else if(G.status==='done'&&G.reason==='stuck'){bb=win(G.winner);sub='L\'adversaire ne pouvait plus jouer aucun coup.'}
+  else if(G.status==='done'&&G.reason==='reveal'){bb=win(G.winner);sub='Le gobelet soulevé a révélé son alignement.'}
+  else if(G.status==='done'){bb=win(G.winner);sub='Quatre gobelets alignés.'}
+  else if(!mt){bb=`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
+  else if(!sel){bb=(mode==='local'?nm(p)+' : ':'')+'À toi de jouer';sub='Prends un gobelet de ta réserve ou du plateau.'}
+  else bb='Où le poses-tu ?',sub=sel.f==='r'?'Touche une case vide, ou un gobelet adverse d\'un alignement de trois.':'Touche une case vide ou un gobelet plus petit.';
+  {const h=`<div class="msg"><b>${esc(bb)}</b><span>${esc(sub)}</span></div>`;if($('gbstatus').innerHTML!==h)$('gbstatus').innerHTML=h}
+  let a='';
+  if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;
+  else if(G.status==='done')a=`<button class="go" id="gbrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
+  if($('gbacts').innerHTML!==a)$('gbacts').innerHTML=a;
+  {const canR=G.status==='playing'&&(mode!=='online'||side());const h=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if($('gbrs').innerHTML!==h)$('gbrs').innerHTML=h;if(!canR)RS_ASK=false}
+  if(mode==='ai')store.set('gobblet.ai',JSON.stringify(G));
+  const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
+}
+function say(t){const st=$('gbstatus').querySelector('span');if(st)st.textContent=t}
+$('gbtray').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled||!myTurn())return;const j=+b.dataset.s;
+  sel=sel&&sel.f==='r'&&sel.s===j?null:{f:'r',s:j};render()});
+let gbDown=null;
+$('gbbd').addEventListener('pointerdown',e=>{if(e.button>0)return;gbDown={x:e.clientX,y:e.clientY}});
+$('gbbd').addEventListener('pointerup',e=>{const d=gbDown;gbDown=null;if(!d||!G||!myTurn())return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14)return;
+  const m=$('gbbd').getScreenCTM();if(!m)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  // une pièce debout dépasse vers le haut : on vise un peu plus bas que le doigt
+  const c=Math.floor(pt.x/100),r=Math.floor((pt.y+18)/100);if(c<0||c>3||r<0||r>3)return;const i=VI(r*4+c),p=G.turn;
+  if(sel){if(sel.f==='b'&&sel.from===i){sel=null;render();return}const mv={...sel,to:i};
+    if(legal(G,mv)){commit(apply(G,mv));return}
+    if(own(top(G.b[i]))===p){sel={f:'b',from:i};render();return}
+    const t=top(G.b[i]);say(!t?'':sel.f==='r'?'Une pièce de la réserve va sur une case vide, sauf pour gober un alignement de trois.':'Ce gobelet n\'est pas plus gros que celui-là.');return}
+  if(own(top(G.b[i]))===p){sel={f:'b',from:i};render()}});
+$('gbbd').addEventListener('pointercancel',()=>{gbDown=null});
+$('gbacts').addEventListener('click',e=>{if(e.target.id==='gbrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('gbrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
+  if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
+  RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
+
+/* ---------- menu ---------- */
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickLv=Math.min(4,Math.max(0,parseInt(store.get('gobblet.lvl')??'1')||0));
+function drawTc(){$('gbtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('gbtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawLv(){$('gbLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+$('gbtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('gbLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('gobblet.lvl',String(pickLv));drawLv()}});
+function savedAI(){try{const g=JSON.parse(store.get('gobblet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+// logo : plateau ivoire vu de biais, avec des gobelets argent et noyer
+{const T=.58,P=(X,Z)=>{const k=1-(400-Z)/460*.2;return[(X-200)*k,Z*T*k,k]};
+ const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');const Q=(x0,z0,x1,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
+ let g=`<ellipse cx="0" cy="${P(200,430)[1]+34}" rx="250" ry="22" fill="rgba(40,10,0,.35)"/>`;
+ const F=Q(-26,-26,426,426);g+=`<polygon points="${pt([F[3],F[2],[F[2][0],F[2][1]+22],[F[3][0],F[3][1]+22]])}" fill="#5e2a14"/><polygon points="${pt(F)}" fill="url(#gGbFrame)" stroke="#5e2a14" stroke-width="3" stroke-linejoin="round"/><polygon points="${pt(Q(-12,-12,412,412))}" fill="url(#gGbIvory)" stroke="#b5623a" stroke-opacity=".6" stroke-width="1.5"/>`;
+ for(let i=0;i<16;i++){const[a,b,k]=P((i&3)*100+50,(i>>2)*100+50);g+=`<ellipse cx="${a}" cy="${b}" rx="${38*k}" ry="${38*k*T}" fill="url(#gGbWell)"/><ellipse cx="${a}" cy="${b}" rx="${38*k}" ry="${38*k*T}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/>`}
+ for(const[i,pl,z]of[[1,2,3],[2,1,2],[5,1,4],[6,2,4],[9,2,2],[10,1,3],[12,1,1],[15,2,3]].sort((a,b)=>a[0]-b[0])){const[a,b,k]=P((i&3)*100+50,(i>>2)*100+50);g+=`<g transform="translate(${a} ${b+6*k}) scale(${k*1.05})">${cup(pl,z)}</g>`}
+ $('gbLogo').innerHTML=`<svg viewBox="-260 -90 520 400">${g}</svg>`}
+
+function show(v){B1=B2=TR=null;BKEY='';APP.go(v==='lobby'?'gblobby':'gbgame')}
+function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=null;RS_ASK=false;store.set('gobblet.lvl',String(lvl));
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+document.addEventListener('change',e=>{if(e.target.id==='gblvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('gobblet.lvl',e.target.value);render()}});
+$('gbplay').onclick=()=>openAI(pickLv);
+$('gbresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
+$('gbback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;sel=null;show('lobby')};
+$('gblocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=null;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+
+/* ---------- en ligne ---------- */
+function openOnline(id){
+  if(!db)return;unsubG?.();clearTimeout(aiTimer);mode='online';gid=id;G=null;prevKey='';sel=null;RS_ASK=false;show('game');
+  $('gbstatus').innerHTML='<div class="msg"><b>Chargement…</b></div>';$('gbbd').innerHTML='';BKEY='';$('gbtray').innerHTML='';TR=null;$('gbacts').innerHTML='';
+  const t=setTimeout(()=>{if(!G)$('gbstatus').innerHTML='<div class="msg"><b>Connexion impossible pour l\'instant</b><span>Vérifie ta connexion internet.</span></div>'},10000);
+  unsubG=db.doc('games/'+id).onSnapshot(s=>{
+    if(!s.exists){if(!s.metadata.fromCache){clearTimeout(t);$('gbstatus').innerHTML='<div class="msg"><b>Partie introuvable</b><span>Vérifie le code.</span></div>'}return}
+    clearTimeout(t);const d=s.data();if(!valid(d)){$('gbstatus').innerHTML='<div class="msg"><b>Ce code n\'est pas une partie de Gobblet</b><span>Vérifie le jeu choisi.</span></div>';return}
+    const before=G;G=structuredClone(d);if(before&&(before.turn!==G.turn||before.ply!==G.ply))sel=null;render();
+  },()=>{clearTimeout(t);$('gbstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
+async function create(){if(!db||busy)return;busy=true;$('gbcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
+  try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    busy=false;$('gbcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('gbcreate').disabled=false;netNote(e)}}
+async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
+  try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
+    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
+    else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
+$('gbcreate').onclick=create;$('gbjoin').onclick=()=>join($('gbjoinCode').value);
+$('gbjoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('gbjoinCode').value)});
+function netNote(e){const n=$('gbnetNote');n.hidden=false;n.textContent=e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur de parties pour l\'instant.'}
+let tt;function toast(m){const n=$('gbnetNote');if(!$('gblobby').hidden&&!$('pager').hidden){n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}else say(m)}
+function renderList(){const el=$('gbgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">'+(navigator.onLine?'Connexion au serveur de parties… ':'Hors ligne : le jeu en ligne revient dès que tu as internet. ')+'Tu peux quand même jouer contre l\'ordi ou à deux sur ce téléphone.</p>';return}
+  const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id);
+  const rows=[...open.map(g=>({g,kind:'join'})),...mine.slice(0,12).map(g=>({g,kind:'mine'}))];
+  if(!rows.length){el.innerHTML='<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>';return}
+  el.innerHTML=rows.map(({g,kind})=>{const d=g.d,s=d.p1?.id===me.id?1:2,other=d['p'+(3-s)]?.name;let dot='',title='',sub='',btn='';
+    if(kind==='join'){dot='wait';title=(d.p1?.name||'Quelqu\'un')+' t\'attend';sub='Code '+g.id;btn='Rejoindre'}
+    else if(d.status==='waiting'){dot='wait';title='En attente d\'un adversaire';sub='Code '+g.id;btn='Ouvrir'}
+    else if(d.status==='done'){title='Contre '+(other||'?');sub=d.winner===s?'Victoire':'Défaite';btn='Revoir'}
+    else{const mt=d['p'+d.turn]?.id===me.id;dot='on';title='Contre '+(other||'?');sub=mt?'À toi de jouer':'Son tour';btn=mt?'Jouer':'Ouvrir'}
+    return `<div class="g"><span class="dot ${dot}"></span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button data-k="${kind}" data-id="${esc(g.id)}" class="${btn==='Jouer'||btn==='Rejoindre'?'go':''}">${btn}</button></div>`}).join('')}
+$('gbgames').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;b.dataset.k==='join'?join(b.dataset.id):openOnline(b.dataset.id)});
+
+/* ---------- chrono ---------- */
+let toSent='';
+setInterval(()=>{if(!G||!G.tc||$('gbgame').hidden)return;
+  for(const el of document.querySelectorAll('[data-gbk]')){const k=+el.dataset.gbk,r=remain(G,k);el.textContent=fmt(r);el.classList.toggle('low',r<20000);el.classList.toggle('run',G.status==='playing'&&G.turn===k)}
+  if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
+
+/* ---------- démarrage ---------- */
+window.GBT={lobby(){drawTc();drawLv();$('gbresume').hidden=!savedAI();renderList()}};
+GBT.lobby();
+(async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
+  db=await window.claude?.use?.('db')||null;if(!db){renderList();$('gbcreate').disabled=true;$('gbjoin').disabled=true;return}
+  db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('gblobby').hidden)renderList()},()=>{$('gbgames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
+}
+</script>
+
 </body>
 </html>
