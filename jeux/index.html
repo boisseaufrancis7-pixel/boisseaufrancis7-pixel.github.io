@@ -349,7 +349,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v44</div>
+  <div id="ver" aria-hidden="true">v45</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -833,7 +833,7 @@ details li{margin:6px 0;color:#f0e4d4}
   </div>
   <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button><button data-g="squadro">Squadro</button><button data-g="gobblet">Gobblet</button></nav>
   <main id="gbgame" class="gview" hidden>
-    <div class="stage"><div class="ystage"><svg id="gbbd" viewBox="-34 -34 468 468" role="group" aria-label="Plateau de Gobblet"></svg></div></div>
+    <div class="stage"><div class="ystage"><svg id="gbbd" viewBox="-36 -38 472 474" role="group" aria-label="Plateau de Gobblet"></svg></div></div>
     <div class="side">
       <div class="toprow"><button id="gbback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="gbtop"></div></div>
       <div class="dock"><div class="status" id="gbstatus"></div><div class="acts" id="gbacts"></div></div>
@@ -989,6 +989,12 @@ details li{margin:6px 0;color:#f0e4d4}
     <radialGradient id="gGbWk" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#c08452"/><stop offset=".5" stop-color="#7a4b2a"/><stop offset="1" stop-color="#2b170a"/></radialGradient>
     <linearGradient id="gGbFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3a1d"/><stop offset=".55" stop-color="#5b2912"/><stop offset="1" stop-color="#3e1b0b"/></linearGradient>
     <radialGradient id="gGbIvory" cx="38%" cy="28%" r="90%"><stop offset="0" stop-color="#fffaf1"/><stop offset=".6" stop-color="#f1e5d1"/><stop offset="1" stop-color="#e2d0b4"/></radialGradient>
+    <linearGradient id="gGbSr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a626a"/><stop offset=".33" stop-color="#d9dde1"/><stop offset=".6" stop-color="#9aa1a8"/><stop offset="1" stop-color="#4a5158"/></linearGradient>
+    <linearGradient id="gGbWr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a0d06"/><stop offset=".33" stop-color="#7a4c2a"/><stop offset=".6" stop-color="#4a2c16"/><stop offset="1" stop-color="#140904"/></linearGradient>
+    <radialGradient id="gGbSh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1e0d04" stop-opacity=".55"/><stop offset=".6" stop-color="#1e0d04" stop-opacity=".22"/><stop offset="1" stop-color="#1e0d04" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gGbCu" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".5" stop-color="#d08a5c"/><stop offset="1" stop-color="#8a4a28"/></radialGradient>
+    <radialGradient id="gGbWell2" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="#f3e7d3"/><stop offset=".65" stop-color="#e0cbab"/><stop offset="1" stop-color="#c9ad88"/></radialGradient>
+    <linearGradient id="gGbRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4023" stop-opacity=".6"/><stop offset=".5" stop-color="#6e4023" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>
     <radialGradient id="gGbWell" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#d8c2a2"/><stop offset=".75" stop-color="#e6d6bd"/><stop offset="1" stop-color="#f3e8d6"/></radialGradient>
     <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
@@ -3714,12 +3720,16 @@ function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing
 /* ---------- rendu ---------- */
 // gobelet vu de côté, posé sur (0,0) ; grosseur z de 1 à 4
 const KZ=[0,.46,.63,.81,1];
-function cup(p,z,lift=0){const k=KZ[z],L=p===1;const g=L?'gGbS':'gGbW',band=L?'#5f6870':'#c98a5b',edge=L?'#565e66':'#1f1209',knob=L?'gGbSk':'gGbWk';
-  return `<g transform="translate(0 ${-lift}) scale(${k})"><ellipse cx="0" cy="${4+lift/k}" rx="${36}" ry="10" fill="rgba(25,12,4,${lift?.22:.38})"/>
-<path d="M-34 0C-34 -9 -27 -13 -25 -28C-23 -50 -14 -64 0 -66C14 -64 23 -50 25 -28C27 -13 34 -9 34 0A34 8 0 0 1 -34 0Z" fill="url(#${g})" stroke="${edge}" stroke-width="1.4"/>
-<path d="M-26.5 -22Q0 -15 26.5 -22" fill="none" stroke="${band}" stroke-width="3.2" stroke-linecap="round"/>
-<path d="M-16 -50C-12 -58 -6 -62 2 -63" fill="none" stroke="#fff" stroke-opacity="${L?.75:.3}" stroke-width="3" stroke-linecap="round"/>
-<circle cx="0" cy="-71" r="8.5" fill="url(#${knob})" stroke="${edge}" stroke-width="1.2"/><circle cx="-2.6" cy="-73.5" r="2.4" fill="#fff" opacity="${L?.85:.35}"/></g>`}
+function cup(p,z,lift=0){const k=KZ[z],L=p===1;const body=L?'gGbS':'gGbW',rim=L?'gGbSr':'gGbWr',edge=L?'#4c545b':'#140904',knob=L?'gGbSk':'gGbWk';
+  const grain=L?'':`<path d="M-9 -57C-13 -42 -17 -24 -23 -7M-2 -59C-4 -42 -6 -24 -8 -6M7 -58C9 -42 13 -24 18 -7M14 -55C18 -40 22 -24 27 -8" fill="none" stroke="#1a0c04" stroke-opacity=".32" stroke-width=".8"/>`;
+  return `<g transform="translate(0 ${-lift})"><g transform="scale(${k})"><ellipse cx="3" cy="${5+lift/k}" rx="42" ry="12" fill="url(#gGbSh)" opacity="${lift?.6:1}"/>
+<path d="M-35 0V-5A35 9 0 0 1 35 -5V0A35 9 0 0 1 -35 0Z" fill="url(#${rim})" stroke="${edge}" stroke-width="1.1"/>
+<path d="M-31 -5C-31 -16 -24 -20 -22 -34C-20 -50 -13 -58 -8 -60H8C13 -58 20 -50 22 -34C24 -20 31 -16 31 -5A31 7 0 0 1 -31 -5Z" fill="url(#${body})" stroke="${edge}" stroke-width="1.2"/>${grain}
+<path d="M-23.5 -27Q0 -21 23.5 -27" fill="none" stroke="#000" stroke-opacity="${L?.28:.45}" stroke-width="1.3"/><path d="M-23.2 -25.4Q0 -19.4 23.2 -25.4" fill="none" stroke="#fff" stroke-opacity="${L?.6:.18}" stroke-width="1"/>
+<path d="M-24.5 -20Q0 -14 24.5 -20" fill="none" stroke="#000" stroke-opacity="${L?.22:.4}" stroke-width="1.1"/>
+<path d="M-13.5 -52C-16.5 -38 -19.5 -22 -21.5 -10" fill="none" stroke="#fff" stroke-opacity="${L?.8:.28}" stroke-width="4" stroke-linecap="round"/><path d="M12 -50C15 -38 18 -24 20 -12" fill="none" stroke="#fff" stroke-opacity="${L?.28:.1}" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="0" cy="-60.5" rx="10.5" ry="3.6" fill="url(#${rim})" stroke="${edge}" stroke-width="1"/><ellipse cx="0" cy="-64.5" rx="6.5" ry="2.4" fill="url(#${rim})" stroke="${edge}" stroke-width=".9"/>
+<circle cx="0" cy="-74" r="10.5" fill="url(#${knob})" stroke="${edge}" stroke-width="1.1"/><ellipse cx="-3.4" cy="-77.6" rx="3.6" ry="2.6" fill="#fff" opacity="${L?.9:.4}"/></g></g>`}
 let flip=false;const VI=vi=>flip?15-vi:vi;
 function bar(k,isMe){
   const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
@@ -3736,10 +3746,14 @@ function render(){
   const bottom=mode==='local'?1:s,tp=3-bottom;
   {const t1=bar(tp,false),t2=bar(bottom,true);if(t1!==B1){B1=t1;$('gbtop').innerHTML=t1}if(t2!==B2){B2=t2;$('gbbot').innerHTML=t2}}
   // plateau (dessiné une fois)
-  if(BKEY!=='x'||!$('gbpcs')){BKEY='x';let g=`<rect x="-26" y="-26" width="452" height="452" rx="34" fill="url(#gGbFrame)"/><rect x="-25" y="-25" width="450" height="450" rx="33" fill="none" stroke="rgba(255,240,225,.35)" stroke-width="1.5"/>
-<rect x="-12" y="-12" width="424" height="424" rx="24" fill="url(#gGbIvory)"/><rect x="-12" y="-12" width="424" height="424" rx="24" fill="none" stroke="#b5623a" stroke-opacity=".55" stroke-width="1.4"/><rect x="-5" y="-5" width="410" height="410" rx="19" fill="none" stroke="#b5623a" stroke-opacity=".3" stroke-width=".9"/>`;
-    for(let k=1;k<4;k++)g+=`<path d="M${k*100} 14V386M14 ${k*100}H386" stroke="#c9a98a" stroke-opacity=".45" stroke-width="1"/>`;
-    for(let i=0;i<16;i++){const x=(i&3)*100+50,y=(i>>2)*100+50;g+=`<circle cx="${x}" cy="${y}" r="38" fill="url(#gGbWell)"/><circle cx="${x}" cy="${y}" r="38" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="27" fill="none" stroke="rgba(150,100,70,.22)" stroke-width="1"/>`}
+  if(BKEY!=='x'||!$('gbpcs')){BKEY='x';let g=`<rect x="-28" y="-28" width="456" height="456" rx="34" fill="url(#gGbFrame)"/><rect x="-28" y="-28" width="456" height="456" rx="34" fill="url(#gQgrain)" opacity=".3"/>
+<rect x="-27" y="-27" width="454" height="454" rx="33" fill="none" stroke="rgba(255,235,215,.35)" stroke-width="1.5"/><rect x="-20" y="-20" width="440" height="440" rx="28" fill="none" stroke="#d39468" stroke-opacity=".75" stroke-width="1.3"/>
+<rect x="-12" y="-12" width="424" height="424" rx="22" fill="url(#gGbIvory)"/>
+<path d="M-12 390V10Q-12 -12 10 -12H390" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><path d="M412 10V390Q412 412 390 412H10" fill="none" stroke="#8a5434" stroke-opacity=".35" stroke-width="3"/>
+<rect x="-4" y="-4" width="408" height="408" rx="16" fill="none" stroke="#c4835a" stroke-opacity=".5" stroke-width="1"/>`;
+    for(let k=1;k<4;k++)g+=`<path d="M${k*100} 8V392M8 ${k*100}H392" stroke="#c4835a" stroke-opacity=".5" stroke-width="1.3"/><path d="M${k*100+1} 8V392M8 ${k*100+1}H392" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/>`;
+    for(let a=1;a<4;a++)for(let c=1;c<4;c++)g+=`<path d="M${c*100} ${a*100-6}L${c*100+6} ${a*100}L${c*100} ${a*100+6}L${c*100-6} ${a*100}Z" fill="url(#gGbCu)" stroke="#7a3f22" stroke-width=".7"/>`;
+    for(let i=0;i<16;i++){const x=(i&3)*100+50,y=(i>>2)*100+50;g+=`<circle cx="${x}" cy="${y}" r="39" fill="url(#gGbWell2)"/><circle cx="${x}" cy="${y}" r="38.2" fill="none" stroke="url(#gGbRim)" stroke-width="2.6"/><circle cx="${x}" cy="${y+.9}" r="26" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/><circle cx="${x}" cy="${y}" r="26" fill="none" stroke="#8a5a3a" stroke-opacity=".28" stroke-width="1"/>`}
     $('gbbd').innerHTML=`<g>${g}</g><g id="gbhl"></g><g id="gbpcs"></g><g id="gbhit"></g>`;
     let h='';for(let i=0;i<16;i++){const x=(i&3)*100,y=(i>>2)*100;h+=`<rect data-vc="${i}" x="${x}" y="${y-30}" width="100" height="130" fill="transparent"/>`}$('gbhit').innerHTML=h}
   // pièces, de l'arrière vers l'avant
