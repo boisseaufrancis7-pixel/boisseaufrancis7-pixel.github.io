@@ -353,7 +353,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v47</div>
+  <div id="ver" aria-hidden="true">v48</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -3725,29 +3725,33 @@ function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing
 /* ---------- rendu ---------- */
 // gobelet vu de côté, posé sur (0,0) ; grosseur z de 1 à 4
 const KZ=[0,.46,.63,.81,1];
-function cup(p,z,lift=0){// petit personnage folklorique nordique : robe en cloche, tête peinte, bonnet à pompon
-  const k=KZ[z],L=p===1;const body=L?'gGbS':'gGbW',rim=L?'gGbSr':'gGbWr',edge=L?'#4c545b':'#140904';
-  const paint=L?'#2d5b8e':'#a3302a',paint2=L?'#1d3f66':'#6e1d18',pom=L?'#e9eef2':'#f3e4cf';
+function cup(p,z,lift=0){// troll nordique sérieux, gravé dans l'argent ou le noyer ; la robe garde la forme de cloche
+  const k=KZ[z],L=p===1;const body=L?'gGbS':'gGbW',rim=L?'gGbSr':'gGbWr',edge=L?'#4c545b':'#140904',head=L?'gGbSk':'gGbWk';
+  const eng=L?'#2f363d':'#0c0502',eo=L?.6:.75,hi=L?.75:.25;
   const grain=L?'':`<path d="M-9 -57C-13 -42 -17 -24 -23 -7M7 -58C9 -42 13 -24 18 -7" fill="none" stroke="#1a0c04" stroke-opacity=".3" stroke-width=".8"/>`;
-  const flower=(x,y)=>`<circle cx="${x}" cy="${y-2.2}" r="1.5" fill="#fff"/><circle cx="${x+2.2}" cy="${y}" r="1.5" fill="#fff"/><circle cx="${x}" cy="${y+2.2}" r="1.5" fill="#fff"/><circle cx="${x-2.2}" cy="${y}" r="1.5" fill="#fff"/><circle cx="${x}" cy="${y}" r="1.1" fill="#f2c14e"/>`;
   return `<g transform="translate(0 ${-lift})"><g transform="scale(${k})"><ellipse cx="3" cy="${5+lift/k}" rx="42" ry="12" fill="url(#gGbSh)" opacity="${lift?.6:1}"/>
 <path d="M-35 0V-5A35 9 0 0 1 35 -5V0A35 9 0 0 1 -35 0Z" fill="url(#${rim})" stroke="${edge}" stroke-width="1.1"/>
 <path d="M-31 -5C-31 -16 -24 -20 -22 -34C-20 -50 -13 -58 -8 -60H8C13 -58 20 -50 22 -34C24 -20 31 -16 31 -5A31 7 0 0 1 -31 -5Z" fill="url(#${body})" stroke="${edge}" stroke-width="1.2"/>${grain}
-<path d="M-23.6 -31Q0 -25 23.6 -31L25.9 -17Q0 -10.5 -25.9 -17Z" fill="${paint}" stroke="${paint2}" stroke-width=".8"/>
-<path d="M-23.2 -29.2Q0 -23.2 23.2 -29.2M-25.3 -18.8Q0 -12.4 25.3 -18.8" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".9"/>
-${flower(-15,-22.5)}${flower(0,-20.2)}${flower(15,-22.5)}
-<path d="M0 -40.5C-1.2 -43.6 -6 -44.2 -6 -40.3C-6 -37.4 -2.6 -35.4 0 -33.2C2.6 -35.4 6 -37.4 6 -40.3C6 -44.2 1.2 -43.6 0 -40.5Z" fill="${paint}" stroke="#fff" stroke-width=".9"/>
-<path d="M-15 -45Q-11 -38 -4 -37M15 -45Q11 -38 4 -37" fill="none" stroke="${paint2}" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>
-<path d="M-13.5 -52C-16.5 -40 -19.5 -24 -21.5 -10" fill="none" stroke="#fff" stroke-opacity="${L?.75:.25}" stroke-width="3.5" stroke-linecap="round"/>
-<ellipse cx="0" cy="-60.5" rx="10.5" ry="3.6" fill="${paint}" stroke="${paint2}" stroke-width="1"/>
-<circle cx="0" cy="-73" r="12" fill="url(#gGbSkin)" stroke="#9a6a48" stroke-width="1"/>
-<circle cx="-4.2" cy="-73.5" r="1.35" fill="#2a1a10"/><circle cx="4.2" cy="-73.5" r="1.35" fill="#2a1a10"/>
-<circle cx="-7" cy="-69.6" r="2.5" fill="#e98274" opacity=".55"/><circle cx="7" cy="-69.6" r="2.5" fill="#e98274" opacity=".55"/>
-<path d="M-2.6 -69Q0 -67 2.6 -69" fill="none" stroke="#7a3a2a" stroke-width="1" stroke-linecap="round"/>
-<path d="M-12.8 -75.5C-13 -87 -6 -92 0 -92C6 -92 13 -87 12.8 -75.5Q0 -80.5 -12.8 -75.5Z" fill="url(#${body})" stroke="${edge}" stroke-width="1"/>
-<path d="M-12.6 -76.4Q0 -81.6 12.6 -76.4" fill="none" stroke="${paint}" stroke-width="2.4"/>
-<path d="M-7 -87.5C-5 -90 -2 -91 1 -91" fill="none" stroke="#fff" stroke-opacity="${L?.8:.3}" stroke-width="1.8" stroke-linecap="round"/>
-<circle cx="0" cy="-94" r="3.6" fill="${pom}" stroke="${edge}" stroke-width=".8"/></g></g>`}
+<g fill="none" stroke="${eng}" stroke-opacity="${eo}" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-23.4 -30Q0 -24 23.4 -30M-25.6 -17.5Q0 -11 25.6 -17.5" stroke-width="1"/>
+<path d="M-22 -28.6L-18 -19.4L-14 -27.4L-10 -18.2L-6 -26.6L-2 -17.5L2 -26.4L6 -17.6L10 -26.8L14 -18.4L18 -27.6L22 -19.6" stroke-width=".9"/>
+<path d="M-6 -36C-8 -26 -10 -14 -13 -5M6 -36C8 -26 10 -14 13 -5" stroke-width="1.1"/>
+</g>
+<path d="M-13.5 -52C-16.5 -40 -19.5 -24 -21.5 -10" fill="none" stroke="#fff" stroke-opacity="${hi}" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M-8.5 -63C-10.5 -54 -6.5 -44 0 -38C6.5 -44 10.5 -54 8.5 -63Z" fill="url(#${head})" stroke="${edge}" stroke-width=".9"/>
+<path d="M-5.5 -60C-6 -53 -4 -47 -1.5 -43M0 -60V-41M5.5 -60C6 -53 4 -47 1.5 -43M-3 -60C-3.4 -55 -2.6 -50 -1 -46M3 -60C3.4 -55 2.6 -50 1 -46" fill="none" stroke="${eng}" stroke-opacity="${eo}" stroke-width=".8"/>
+<path d="M-12 -75L-21 -80L-17.5 -74L-12.2 -70Z" fill="url(#${head})" stroke="${edge}" stroke-width=".9"/><path d="M12 -75L21 -80L17.5 -74L12.2 -70Z" fill="url(#${head})" stroke="${edge}" stroke-width=".9"/>
+<path d="M-11.5 -64C-14.5 -70 -13.5 -84 0 -86C13.5 -84 14.5 -70 11.5 -64C7.5 -60.5 -7.5 -60.5 -11.5 -64Z" fill="url(#${head})" stroke="${edge}" stroke-width="1"/>
+<path d="M-12.6 -78C-16.5 -86 -10 -93.5 -3 -91C-.5 -95 6 -95 8 -90.5C13.5 -91.5 16.5 -85 12.8 -78C11 -82.5 7 -84 3.5 -82.2C.5 -85 -3.5 -85 -6 -82.2C-8.5 -84 -11 -82.5 -12.6 -78Z" fill="url(#${body})" stroke="${edge}" stroke-width=".9"/>
+<path d="M-12.6 -78.5C-15.8 -73 -15.6 -67 -13.2 -63L-11.2 -65.5C-12.6 -70 -12.2 -74.5 -10.8 -77.5Z" fill="url(#${body})" stroke="${edge}" stroke-width=".8"/><path d="M12.6 -78.5C15.8 -73 15.6 -67 13.2 -63L11.2 -65.5C12.6 -70 12.2 -74.5 10.8 -77.5Z" fill="url(#${body})" stroke="${edge}" stroke-width=".8"/>
+<path d="M-9.5 -84.5C-8 -88 -5 -90 -2 -89.5M-1 -87C1.5 -90.5 5 -91.5 8 -89M4 -84.5C7 -86.5 10 -86 12 -83M-13.5 -73C-14.2 -70 -13.8 -67 -12.8 -65M13.5 -73C14.2 -70 13.8 -67 12.8 -65" fill="none" stroke="${eng}" stroke-opacity="${eo}" stroke-width=".8" stroke-linecap="round"/>
+<path d="M-8.5 -76.5Q-5 -80 -1.2 -77.6M1.2 -77.6Q5 -80 8.5 -76.5" fill="none" stroke="${eng}" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="-4.4" cy="-74.6" rx="1.4" ry="1.1" fill="${eng}"/><ellipse cx="4.4" cy="-74.6" rx="1.4" ry="1.1" fill="${eng}"/>
+<path d="M-2 -76.5C-5.4 -73 -6.4 -68 -2.4 -66.6C-.8 -66 .8 -66 2.4 -66.6C6.4 -68 5.4 -73 2 -76.5Z" fill="url(#${head})" stroke="${eng}" stroke-opacity=".85" stroke-width=".9"/>
+<ellipse cx="-1.6" cy="-70.6" rx="1.6" ry="1.2" fill="#fff" opacity="${L?.7:.25}"/>
+<path d="M-4.2 -63.4H4.2" fill="none" stroke="${eng}" stroke-opacity=".9" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M-9.5 -71Q-8.5 -67 -6.5 -65.5M9.5 -71Q8.5 -67 6.5 -65.5" fill="none" stroke="${eng}" stroke-opacity="${eo*.7}" stroke-width=".8"/>
+<ellipse cx="-4" cy="-82" rx="4" ry="2" fill="#fff" opacity="${hi*.6}"/></g></g>`}
 let flip=false;const VI=vi=>flip?15-vi:vi;
 function bar(k,isMe){
   const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
