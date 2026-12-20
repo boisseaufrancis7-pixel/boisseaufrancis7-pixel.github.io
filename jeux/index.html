@@ -337,7 +337,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v41</div>
+  <div id="ver" aria-hidden="true">v42</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -3457,17 +3457,23 @@ function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class=
 $('stcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('sLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('squadro.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
-// logo : plateau de biais avec ses couloirs et quelques pièces
-{const T=.56,P=(X,Z)=>{const k=1-(420-Z)/480*.2;return[(X-210)*k,Z*T*k,k]};
- const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
- const Q=(x0,z0,x1,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
- let g=`<ellipse cx="0" cy="${P(210,440)[1]+28}" rx="250" ry="22" fill="rgba(0,0,0,.3)"/>`;
- const F=Q(-14,-14,434,434);g+=`<polygon points="${pt([F[3],F[2],[F[2][0],F[2][1]+20],[F[3][0],F[3][1]+20]])}" fill="#2a180c"/><polygon points="${pt(F)}" fill="url(#gSqFrame2)" stroke="#2a180c" stroke-width="3" stroke-linejoin="round"/><polygon points="${pt(Q(-4,-4,424,424))}" fill="url(#gSqWalnut)"/><polygon points="${pt(Q(4,4,416,416))}" fill="none" stroke="#c9a15e" stroke-opacity=".7" stroke-width="1.5"/>`;
- for(let i=1;i<=5;i++){const a=P(30,i*60+30),b=P(390,i*60+30);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#d4af68" stroke-width="${2.2*a[2]}" stroke-linecap="round"/>`;const c=P(i*60+30,30),d=P(i*60+30,390);g+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#d4af68" stroke-width="${2.2*d[2]}" stroke-linecap="round"/>`}
- const pcs=[[1,2,90,'r'],[1,4,270,'r'],[1,1,330,'l'],[2,1,150,'u'],[2,3,90,'d'],[2,5,270,'u'],[1,5,30,'r'],[2,2,390,'u']];
- const all=pcs.map(([pl,lane,pos,d])=>{const X=pl===1?pos:lane*60+30,Z=pl===1?lane*60+30:pos;return[Z,X,pl,d]}).sort((a,b)=>a[0]-b[0]);
- for(const[Z,X,pl,d]of all){const[a,b,k]=P(X,Z);g+=`<g transform="translate(${a} ${b}) scale(${k*1.25} ${k*1.25*.75})">${pieceSvg(pl,d,pl===1)}</g>`}
- $('sLogo').innerHTML=`<svg viewBox="-250 -40 500 330">${g}</svg>`}
+// logo : le vrai plateau en miniature, vu de biais
+{const W=7*S,M=34,O=-M-12,T=W+2*M+24,P=(r,c)=>[c*S+S/2,r*S+S/2];
+ let f=`<rect x="${O}" y="${O}" width="${T}" height="${T}" rx="26" fill="url(#gSqFrame2)"/><rect x="${O+1}" y="${O+1}" width="${T-2}" height="${T-2}" rx="25" fill="none" stroke="rgba(255,230,190,.3)" stroke-width="2"/>
+<rect x="${-M}" y="${-M}" width="${W+2*M}" height="${W+2*M}" rx="14" fill="url(#gSqWalnut)"/><rect x="${-M}" y="${-M}" width="${W+2*M}" height="${W+2*M}" rx="14" fill="url(#gQgrain)" opacity=".3"/><rect x="${-M+7}" y="${-M+7}" width="${W+2*M-14}" height="${W+2*M-14}" rx="9" fill="none" stroke="#c9a15e" stroke-opacity=".7" stroke-width="2"/>`;
+ const ln=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#d9b56c" stroke-width="3.4" stroke-linecap="round"/>`;
+ for(let i=1;i<=5;i++)f+=ln(P(i,.42),P(i,5.58))+ln(P(.42,i),P(5.58,i));
+ const slot=(r,c,h)=>{const[x,y]=P(r,c),w=h?50:22,hh=h?22:50;return `<rect x="${x-w/2}" y="${y-hh/2}" width="${w}" height="${hh}" rx="11" fill="rgba(0,0,0,.35)"/>`};
+ for(let i=1;i<=5;i++)f+=slot(i,0,1)+slot(i,6,1)+slot(0,i,0)+slot(6,i,0);
+ for(let r=1;r<=5;r++)for(let c=1;c<=5;c++){const[x,y]=P(r,c);f+=`<circle cx="${x}" cy="${y}" r="6" fill="url(#gSqBrass)"/>`}
+ for(const[r,c]of[[-.35,-.35],[-.35,6.35],[6.35,-.35],[6.35,6.35]]){const[x,y]=P(r,c);f+=`<g transform="translate(${x} ${y}) scale(1.4)"><circle r="9" fill="none" stroke="#c9a15e" stroke-width="1.3"/><path d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="url(#gSqBrass)"/></g>`}
+ const st={1:[2,0,4,8,0],2:[1,3,0,7,5]};
+ for(const pl of[1,2])for(let k=0;k<5;k++){const s=st[pl][k];const[r,c]=cellOf(pl,k,s);const[x,y]=P(r,c);const d=pl===1?(s>=6?'l':'r'):(s>=6?'d':'u');f+=`<g transform="translate(${x} ${y}) scale(1.15)">${pieceSvg(pl,d,pl===1,s<6?OUT[pl][k]:BACK[pl][k])}</g>`}
+ const k=.68,cx=W/2,H=T*k;
+ let g=`<ellipse cx="0" cy="${H/2+30}" rx="${T*.5}" ry="20" fill="rgba(20,12,0,.4)"/>`;
+ g+=`<path d="M${-T/2} ${H/2-26*k}V${H/2+6}Q${-T/2} ${H/2+22} ${-T/2+26} ${H/2+22}H${T/2-26}Q${T/2} ${H/2+22} ${T/2} ${H/2+6}V${H/2-26*k}Z" fill="#24150a"/>`;
+ g+=`<g transform="translate(${-cx} ${-cx*k}) scale(1 ${k})">${f}</g>`;
+ $('sLogo').innerHTML=`<svg viewBox="${-T/2-14} ${-H/2-40} ${T+28} ${H+100}">${g}</svg>`}
 
 function show(v){B1=B2=null;BASE_KEY='';APP.go(v==='lobby'?'slobby':'sgame')}
 function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=-1;RS_ASK=false;store.set('squadro.lvl',String(lvl));
