@@ -17,11 +17,15 @@ body.gobblet input,body.gobblet .code{background:#2e1509}
 .gblogo{width:132px;filter:drop-shadow(0 3px 4px rgba(30,8,0,.45))}
 #gbbd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
 .gbtray{order:5;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:12px;padding:8px 10px}
-.gbrow{display:flex;align-items:center;gap:8px}.gbrow>span{width:72px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
-.gbst{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.gbpc{height:clamp(58px,15vw,76px);padding:2px;background:#5e2d16;border-radius:12px;display:flex;align-items:flex-end;justify-content:center}
+.gbrow{display:flex;flex-direction:column;gap:6px;padding:7px 8px 8px;border-radius:10px;border-left:4px solid var(--gbc);background:rgba(255,255,255,.03);opacity:.72;transition:opacity .2s,background .2s}
+.gbrow.on{opacity:1;background:rgba(255,255,255,.08)}.gbS{--gbc:#d9dee3}.gbW{--gbc:#c98a5b}
+.gbhead{display:flex;align-items:center;gap:8px;min-height:24px}.gbhead svg{width:18px;height:24px;flex:none}.gbhead b{font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gbhead small{font-size:12px;color:var(--mute);white-space:nowrap}
+.gbst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gbpc{position:relative;height:clamp(58px,15vw,76px);padding:2px;background:#5e2d16;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;border:1px solid transparent}
+.gbS .gbpc{border-color:rgba(217,222,227,.22)}.gbW .gbpc{border-color:rgba(201,138,91,.3)}
 .gbpc svg{height:100%;width:auto}.gbpc i{width:34px;height:10px;border-radius:50%;border:1.5px solid rgba(240,216,200,.25);margin-bottom:10px}
-.gbpc.pend{background:#7a3d1f;box-shadow:0 0 0 2px #f3e3d0}.gbpc:disabled{opacity:.6}
+.gbpc em{position:absolute;top:4px;right:6px;font-style:normal;font-size:12px;font-weight:700;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:rgba(0,0,0,.35);color:#fff}
+.gbpc.pend{background:#7a3d1f;box-shadow:0 0 0 2px #f3e3d0}.gbpc:disabled{opacity:1}
 #gbgame .dock{border-radius:12px;min-height:76px}#gbgame .toprow{gap:8px}#gbgame .pbar{gap:8px}#gbback{padding:0 10px;font-size:13px}#gbgame .av{width:36px;height:36px}#gbgame .clk{min-width:58px;padding:6px 8px}
 body.squadro{--bg:#6e5418;--panel:#3e2f0c;--panel2:#5a4514;--line:#7d6328;--mute:#eadcb4;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#87692a 0%,#6e5418 55%,#4a380e 100%);background-color:var(--bg)}
 body.squadro input,body.squadro .code{background:#2a1f07}
@@ -349,7 +353,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v45</div>
+  <div id="ver" aria-hidden="true">v46</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -3765,8 +3769,10 @@ function render(){
     const t=top(G.b[i]);if(t){const lifted=sel&&sel.f==='b'&&sel.from===i;pc+=`<g transform="translate(${x} ${y+22})">${cup(own(t),sz(t),lifted?16:0)}</g>`}}
   $('gbhl').innerHTML=hl;$('gbpcs').innerHTML=pc;
   // réserves
-  const row=k=>{const act=mt&&p===k;return `<div class="gbrow"><span>${esc(mode==='local'?nm(k):(k===s?'Toi':nm(k)))}</span><div class="gbst">${[0,1,2].map(j=>{const z=G.res[k][j];const on=sel&&sel.f==='r'&&sel.s===j&&p===k;
-      return `<button class="gbpc${on?' pend':''}" data-s="${j}" data-k="${k}" ${act&&z?'':'disabled'} aria-label="Pile ${j+1}">${z?`<svg viewBox="-40 -88 80 100" aria-hidden="true">${cup(k,z,on?10:0)}</svg>`:'<i></i>'}</button>`}).join('')}</div></div>`};
+  const row=k=>{const act=mt&&p===k,turnRow=G.status==='playing'&&p===k,n=left(G,k);
+    const title=mode==='local'?nm(k):(k===s?'Tes gobelets':'Gobelets de l\'adversaire');
+    return `<div class="gbrow ${k===1?'gbS':'gbW'}${turnRow?' on':''}"><div class="gbhead"><svg viewBox="-40 -88 80 100" aria-hidden="true">${cup(k,3)}</svg><b>${esc(title)}</b><small>${n} restant${n>1?'s':''}</small></div><div class="gbst">${[0,1,2].map(j=>{const z=G.res[k][j];const on=sel&&sel.f==='r'&&sel.s===j&&p===k;
+      return `<button class="gbpc${on?' pend':''}" data-s="${j}" data-k="${k}" ${act&&z?'':'disabled'} aria-label="Pile ${j+1}, ${z} gobelet${z>1?'s':''}">${z?`<svg viewBox="-40 -88 80 100" aria-hidden="true">${cup(k,z,on?10:0)}</svg><em>${z}</em>`:'<i></i>'}</button>`}).join('')}</div></div>`};
   const tr=row(tp)+row(bottom);if(tr!==TR){TR=tr;$('gbtray').innerHTML=tr}
   // statut
   let bb='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
