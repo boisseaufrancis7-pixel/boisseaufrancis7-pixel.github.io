@@ -200,10 +200,10 @@ header .logo{width:30px;height:30px}
 .tag{color:var(--mute);margin:6px 0 0}
 .playbox{background:var(--panel);border-radius:18px;padding:16px;margin-top:16px;display:grid;gap:10px}
 .lbl{font-size:13px;color:var(--mute);margin:0;font-weight:600}
-.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.lv button{min-height:46px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv button{min-height:48px;font-size:12px;letter-spacing:-.2px;padding:4px 2px;line-height:1.15;white-space:normal;hyphens:manual}
 .lv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.lv .gm{grid-column:1/-1}
+.lv .gm{grid-column:auto}
 .tcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tcs button{min-height:44px;padding:0 6px;font-size:14px}
 .tcs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -353,7 +353,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v53</div>
+  <div id="ver" aria-hidden="true">v54</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1007,6 +1007,7 @@ details li{margin:6px 0;color:#f0e4d4}
 
 <script>
 addEventListener('offline',()=>APP.sync&&APP.sync(null));
+try{if(!localStorage.getItem('lvl8')){const M=[1,2,4,5,6];for(const g of['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro','gobblet']){const v=localStorage.getItem(g+'.lvl');if(v!==null)localStorage.setItem(g+'.lvl',String(M[Math.min(4,Math.max(0,parseInt(v)||0))]));const a=localStorage.getItem(g+'.ai');if(a){try{const o=JSON.parse(a);if(o){o.lvl=M[Math.min(4,Math.max(0,o.lvl|0))];localStorage.setItem(g+'.ai',JSON.stringify(o))}}catch(e){}}}localStorage.setItem('lvl8','1')}}catch(e){}
 window.mkAI=(src,sync)=>{let w=null,ok=!!window.Worker,seq=0;const pend=new Map();
   const stub="const __D=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>''):k==='then'?undefined:__D,apply:()=>__D,set:()=>true,construct:()=>__D,has:()=>true});self.document=__D;self.APP=__D;self.localStorage={getItem:()=>null,setItem(){},removeItem(){},clear(){}};self.addEventListener=()=>{};self.matchMedia=()=>({matches:false,addEventListener(){}});self.requestAnimationFrame=()=>0;self.setInterval=()=>0;self.window=self;self.claude=undefined;self.innerWidth=400;self.innerHeight=800;\n";
   const start=()=>{try{const i=src.lastIndexOf('}');const code=stub+src.slice(0,i)+';self.__AI=aiPlan;'+src.slice(i)+'\nself.onmessage=e=>{let r;try{r={ok:1,v:self.__AI(e.data.G)}}catch(err){r={ok:0,e:String(err)}}postMessage({id:e.data.id,...r})};';
@@ -1131,7 +1132,7 @@ function doPlace(G,i){
   return{...n,phase:'pick'};
 }
 /* ---------- intelligence artificielle ---------- */
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const LOF=Array.from({length:16},(_,c)=>LINES.filter(L=>L.includes(c)));
 function winAt(bd,c){for(const L of LOF[c]){const a=bd[L[0]],b=bd[L[1]],d=bd[L[2]],e=bd[L[3]];if(a<0||b<0||d<0||e<0)continue;if((a&b&d&e)|((~a&~b&~d&~e)&15))return true}return false}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1175,7 +1176,12 @@ function searchPick(bd,avail,maxD,ms){
   }
   return bestP;
 }
-function aiPlan(G){
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){
   const lvl=G.lvl|0,bd=G.board.slice();
   let avail=0;for(let p=0;p<16;p++)if(!bd.includes(p)&&p!==G.sel)avail|=1<<p;
   const em=[...Array(16).keys()].filter(c=>bd[c]<0);
@@ -1320,8 +1326,8 @@ setInterval(()=>{
     commit({...G,status:'done',winner:3-G.turn,reason:'time',line:[]});
   }
 },250);
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('quarto.lvl')??'1')||0));
-function drawLv(){$('aiLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quarto.lvl')??'2')||0));
+function drawLv(){$('aiLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 drawLv();
 $('aiLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quarto.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('quarto.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.board.some(x=>x>=0)?g:null}catch(e){return null}}
@@ -1423,7 +1429,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -1500,7 +1506,12 @@ function nega(pos,res,p,depth,al,be){
   }
   return best;
 }
-function aiPlan(G){
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){
   const lvl=G.lvl|0,p=G.turn,pos=G.pos.slice(),res=[0,G.res[1],G.res[2]];
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
   if(G.phase==='remove'){const o=remOpts(pos,p);return{rem:lvl===0?[rnd(o)[0]].filter(x=>x!==undefined):o[0]}}
@@ -1675,9 +1686,9 @@ $('yacts').addEventListener('click',e=>{const id=e.target.id;
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('pylos.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('pylos.lvl')??'2')||0));
 function drawTc(){$('ytcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ytcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('yLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('yLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ytcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('yLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('pylos.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('pylos.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.pos.some(x=>x)?g:null}catch(e){return null}}
@@ -1786,7 +1797,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const GOAL={1:0,2:8},NW=10;
@@ -1868,7 +1879,12 @@ function nega(G,depth,al,be){
   let best=-1e9;
   for(const t of order(G,genTurns(G,depth>=2))){const v=-nega(apply(G,t),depth-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
-function aiPlan(G){
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){
   const lvl=G.lvl|0,p=G.turn;
   const all=genTurns(G,lvl>=2);
   for(const t of all){if(apply(G,t).status==='done')return t}
@@ -2024,9 +2040,9 @@ $('racts').addEventListener('click',e=>{const id=e.target.id;
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('quoridor.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quoridor.lvl')??'2')||0));
 function drawTc(){$('rtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('rtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('rLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('rLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('rtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('rLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quoridor.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('quoridor.ai')||'null');return g&&valid(g)&&g.status==='playing'&&(g.wl.length||g.pa[1][0]!==8||g.pa[2][0]!==0)?g:null}catch(e){return null}}
@@ -2110,7 +2126,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const MAXPLY=200;
@@ -2151,7 +2167,12 @@ function nega(b,p,depth,al,be){
     if(lineOf(n,o))v=-10000-depth;else if(lineOf(n,p))v=10000+depth;else v=-nega(n,o,depth-1,-be,-al);
     if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
-function aiPlan(G){const p=G.turn,o=3-p,b=G.b,lvl=G.lvl|0;
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){const p=G.turn,o=3-p,b=G.b,lvl=G.lvl|0;
   const ms=moves(b,p).sort(()=>Math.random()-.5);
   const safe=ms.filter(([i,t])=>!lineOf(push(b,i,t,p),o));
   const win=safe.find(([i,t])=>lineOf(push(b,i,t,p),p));
@@ -2263,9 +2284,9 @@ $('xrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('quixo.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quixo.lvl')??'2')||0));
 function drawTc(){$('xtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('xtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('xLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('xLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('xtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('xLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quixo.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('quixo.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
@@ -2347,7 +2368,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const MAXPLY=200,NS=7;
@@ -2398,7 +2419,12 @@ function nega(G,depth,al,be){
     if(n.status==='done')v=n.winner===G.turn?10000+depth:n.winner===0?0:-10000-depth;else v=-nega(n,depth-1,-be,-al);
     if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
-function aiPlan(G){const p=G.turn,lvl=G.lvl|0;
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){const p=G.turn,lvl=G.lvl|0;
   const ms=legalMoves(G).sort(()=>Math.random()-.5);
   const res=ms.map(m=>[m,apply(G,m)]);
   const win=res.find(([,n])=>n.status==='done'&&n.winner===p);
@@ -2527,9 +2553,9 @@ $('krs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('qomet.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qomet.lvl')??'2')||0));
 function drawTc(){$('ktcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ktcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('kLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('kLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ktcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('kLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qomet.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('qomet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
@@ -2613,7 +2639,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const SHN=['sphère','cylindre','cube','cône'];
@@ -2652,7 +2678,12 @@ function nega(G,depth,al,be){
   let best=-1e9;
   for(const m of ms){const n=apply(G,m);const v=n.status==='done'?(n.winner===p?1000+depth:-1000-depth):-nega(n,depth-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
-function aiPlan(G){const p=G.turn,lvl=G.lvl|0,ms=allMoves(G,p).sort(()=>Math.random()-.5);
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){const p=G.turn,lvl=G.lvl|0,ms=allMoves(G,p).sort(()=>Math.random()-.5);
   const win=ms.find(m=>{const b=G.b.slice();b[m.i]=enc(p,m.s);return winAt(b,m.i)});
   const gives=m=>{const n=apply(G,m);if(n.status==='done')return false;return allMoves(n,n.turn).some(q=>{const b=n.b.slice();b[q.i]=enc(n.turn,q.s);return winAt(b,q.i)})};
   if(lvl===0){if(win&&Math.random()<.5)return win;return ms[0]}
@@ -2752,9 +2783,9 @@ $('nrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('quantik.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quantik.lvl')??'2')||0));
 function drawTc(){$('ntcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ntcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('nLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('nLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ntcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('nLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quantik.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('quantik.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.b.some(x=>x)?g:null}catch(e){return null}}
@@ -2833,7 +2864,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -2881,7 +2912,12 @@ function nega(b,hand,p,d,al,be){
   let best=-1e9;for(const m of ord){const v=(!h2[1]&&!h2[2])?0:-nega(m.b,h2,o,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
 let BEAM=14;
-function aiPlan(G){const p=G.turn,lvl=G.lvl|0;deadline=performance.now()+[400,700,1200,2000,3000][lvl];
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){const p=G.turn,lvl=G.lvl|0;deadline=performance.now()+[400,700,1200,2000,3000][lvl];
   let ms;try{ms=gen(G.b,p,2400)}catch(e){deadline=Infinity;ms=gen(G.b,p,300)}
   ms.sort(()=>Math.random()-.5);
   const win=ms.find(m=>resOf(m.b,p)===1);
@@ -3011,9 +3047,9 @@ $('wrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('qawale.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qawale.lvl')??'2')||0));
 function drawTc(){$('wtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('wtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('wLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('wLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('wtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('wLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qawale.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('qawale.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
@@ -3100,7 +3136,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -3151,7 +3187,12 @@ function ev(n,p){const o=3-p;if(n.status==='done')return n.winner===p?1000:n.win
   let te=0;for(let x=0;x<100;x++)if(!n.c[x]){if(n.t[x]===p)te++;else if(n.t[x]===o)te--}
   return (score(n,o)-score(n,p))+.55*te+(n.pass===o?6:0)}
 let deadline=Infinity;
-function aiPlan(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G,p).sort(()=>Math.random()-.5);if(!ms.length)return null;
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G,p).sort(()=>Math.random()-.5);if(!ms.length)return null;
   if(G.phase==='cath'){const mid=ms.filter(m=>m.r>=3&&m.r<=6&&m.c>=3&&m.c<=6);return(mid.length?mid:ms)[0]}
   if(lvl===0){const big=ms.filter(m=>SIZE[m.i]>=4);return(big.length&&Math.random()<.5?big:ms)[0]}
   const t0=performance.now(),tm=[0,500,900,1600,2800][lvl];
@@ -3294,9 +3335,9 @@ $('ctrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('cathedral.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('cathedral.lvl')??'2')||0));
 function drawTc(){$('cttcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('cttcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('ctLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('ctLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('cttcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('ctLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('cathedral.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>1?g:null}catch(e){return null}}
@@ -3384,7 +3425,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -3422,9 +3463,10 @@ class Stop{}let deadline=Infinity,nodes=0;
 function turnsLeft(p,k,s){if(s===12)return 0;const o=OUT[p][k],b=BACK[p][k];if(s<6)return Math.ceil((6-s)/o)+Math.ceil(6/b);return Math.ceil(phys(s)/b)}
 function need(G,p){const t=arr(G,p).map((s,k)=>turnsLeft(p,k,s)).sort((x,y)=>x-y);return t[0]+t[1]+t[2]+t[3]}
 function ev(G,p){const o=3-p;let v=(need(G,o)-need(G,p))*10;
-  // pièces menacées d'être sautées : petite pénalité
-  const A=arr(G,p);for(let k=0;k<5;k++){const s=A[k];if(s===0||s===6||s===12)continue;v-=(s<6?s:12-s+6)*.6*threat(G,p,k)}
-  return v+(G.turn===p?4:-4)}
+  // pièces qu'on peut sauter au prochain coup : un atout pour celui qui a le trait, un danger pour l'autre
+  const loss=(q,k)=>{const s=arr(G,q)[k];return s===0||s===6||s===12?0:(s<6?s/OUT[q][k]:1+(12-s)/BACK[q][k])*10*threat(G,q,k)};
+  let mine=0,theirs=0;for(let k=0;k<5;k++){mine=Math.max(mine,loss(p,k));theirs=Math.max(theirs,loss(o,k))}
+  return G.turn===p?v+theirs*.8-mine*.15:v-mine*.8+theirs*.15}
 function threat(G,p,k){const o=3-p,[r,c]=cellOf(p,k,arr(G,p)[k]);const B=arr(G,o);// une pièce adverse peut-elle atterrir/passer sur cette case au prochain coup ?
   const lane=o===1?r-1:c-1;if(lane<0||lane>4)return 0;const s=B[lane];if(s===12)return 0;const back=s>=6,sp=back?BACK[o][lane]:OUT[o][lane],x=phys(s),tx=o===1?c:6-r;const d=back?x-tx:tx-x;return d>0&&d<=sp?1:0}
 function nega(G,d,al,be){if((++nodes&511)===0&&performance.now()>deadline)throw new Stop();
@@ -3432,12 +3474,24 @@ function nega(G,d,al,be){if((++nodes&511)===0&&performance.now()>deadline)throw 
   let best=-1e9;const ks=[0,1,2,3,4].filter(k=>canMove(G,k));
   for(const k of ks){const n=move(G,k);const v=n.status==='done'?(n.winner===G.turn?1e5+d:-1e5-d):-nega(n,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
-function aiPlan(G){const p=G.turn,lvl=G.lvl|0;const ks=[0,1,2,3,4].filter(k=>canMove(G,k)).sort(()=>Math.random()-.5);
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){const p=G.turn,lvl=G.lvl|0;const ks=[0,1,2,3,4].filter(k=>canMove(G,k)).sort(()=>Math.random()-.5);
   if(lvl===0)return Math.random()<.35?bestAt(G,ks,1):ks[0];
-  const [maxD,tm]=[[0,0],[2,300],[5,900],[9,1700],[20,2800]][lvl];
-  return bestAt(G,ks,maxD,tm)}
+  if(lvl===1)return bestAt(G,ks,2,300);
+  return mcPlan(G,ks,[0,0,400,1200,2400][lvl])}
+// niveaux forts : on joue beaucoup de fins de partie rapides pour chaque coup possible, et on garde celui qui gagne le plus souvent
+function mcPlan(G,ks,tm){const me=G.turn,t0=performance.now();const st=ks.map(k=>({k,n:move(G,k),w:0,c:0}));
+  for(const x of st)if(x.n.status==='done'&&x.n.winner===me)return x.k;
+  const roll=g=>{let n=0;while(g.status==='playing'&&n<200){const q=[0,1,2,3,4].filter(k=>canMove(g,k));let k;
+      if(Math.random()<.5){let bv=-1e9;for(const c of q){const m=move(g,c);const v=m.status==='done'?1e9:ev(m,g.turn);if(v>bv){bv=v;k=c}}}else k=q[Math.floor(Math.random()*q.length)];g=move(g,k);n++}return g.winner===me?1:0};
+  let i=0;while(performance.now()-t0<tm||i<st.length*8){const x=st[i%st.length];x.w+=roll(x.n);x.c++;i++;if(i>st.length*4000)break}
+  let best=st[0];for(const x of st)if(x.w/x.c>best.w/best.c)best=x;return best.k}
 function bestAt(G,ks,maxD,tm=500){const p=G.turn;let best=ks[0];deadline=performance.now()+tm;
-  for(let d=1;d<=maxD;d++){try{let bv=-1e9,bk=best;const order=[best,...ks.filter(k=>k!==best)];
+  for(let d=Math.min(2,maxD);d<=maxD;d+=2){try{let bv=-1e9,bk=best;const order=[best,...ks.filter(k=>k!==best)];
       for(const k of order){const n=move(G,k);const v=n.status==='done'?(n.winner===p?1e5:-1e5):-nega(n,d-1,-1e9,-bv)+Math.random()*.01;if(v>bv){bv=v;bk=k}}
       best=bk;if(bv>=1e5-50)break}catch(e){if(e instanceof Stop)break;throw e}}
   deadline=Infinity;return best}
@@ -3560,9 +3614,9 @@ $('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('squadro.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('squadro.lvl')??'2')||0));
 function drawTc(){$('stcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('stcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('stcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('sLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('squadro.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
@@ -3658,7 +3712,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Facile','Moyen','Difficile','Très difficile','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -3705,7 +3759,12 @@ function nega(G,d,al,be){if((++nodes&255)===0&&performance.now()>deadline)throw 
   if(ms[0][0]>=1e6)return 1e5+d;
   let best=-1e9;for(const[s0,m,n]of ms.slice(0,d>=3?14:24)){const v=n.status==='done'?(n.winner===p?1e5+d:-1e5-d):-nega(n,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
-function aiPlan(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G).sort(()=>Math.random()-.5);if(!ms.length)return null;
+function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
+  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
+    try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
+  return aiCore({...G,lvl:t})}
+function aiCore(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G).sort(()=>Math.random()-.5);if(!ms.length)return null;
   const sc=order(G,ms);if(sc[0][0]>=1e6&&lvl>0)return sc[0][1];
   if(lvl===0){if(sc[0][0]>=1e6&&Math.random()<.5)return sc[0][1];const ok=sc.filter(x=>x[0]>-1e6);return(ok.length?ok:sc)[Math.floor(Math.random()*Math.min(ok.length||sc.length,8))][1]}
   const [maxD,tm,beam]=[[0,0,0],[2,350,10],[3,900,16],[4,1700,20],[7,2800,24]][lvl];
@@ -3848,9 +3907,9 @@ $('gbrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-let pickLv=Math.min(4,Math.max(0,parseInt(store.get('gobblet.lvl')??'1')||0));
+let pickLv=Math.min(7,Math.max(0,parseInt(store.get('gobblet.lvl')??'2')||0));
 function drawTc(){$('gbtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('gbtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
-function drawLv(){$('gbLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===4?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
+function drawLv(){$('gbLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('gbtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
 $('gbLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('gobblet.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('gobblet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
