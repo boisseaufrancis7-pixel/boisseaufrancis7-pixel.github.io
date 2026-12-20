@@ -429,7 +429,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v59</div>
+  <div id="ver" aria-hidden="true">v60</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1385,13 +1385,13 @@ $('acts').addEventListener('click',e=>{const id=e.target.id;
 function show(v){$('hdr').hidden=true;APP.go(v==='lobby'?'lobby':'game')}
 function openAI(lvl,saved){mode='ai';gid=null;pendP=pendC=-1;
   store.set('quarto.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};G.p2={name:'Adversaire'};show('game');render();maybeAI()}
-window.QRT={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}}};
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};G.p2={name:'Adversaire'};show('game');render();maybeAI()}
+window.QRT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}}};
 document.addEventListener('change',e=>{if(e.target.id==='lvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quarto.lvl',e.target.value);render()}});
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
-function drawTc(){$('tcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');const o=$('tcInfo');if(o)o.textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('tcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');const o=$('tcInfo');if(o)o.textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 drawTc();
-$('tcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('tcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 // tic-tac des chronos
 let toSent='';
 setInterval(()=>{
@@ -1413,7 +1413,7 @@ function drawResume(){$('resume').hidden=!savedAI()}
 $('play').onclick=()=>openAI(pickLv);
 $('resume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('back').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby');renderList();drawResume()};
-function openLocal(saved){mode='local';gid=null;G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};pendP=pendC=-1;show('game');render()}
+function openLocal(saved){mode='local';gid=null;G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};pendP=pendC=-1;show('game');render()}
 $('local').onclick=()=>openLocal();
 function openOnline(id){
   if(!db)return;unsubG?.();mode='online';gid=id;G=null;prevKey='';pendP=pendC=-1;show('game');
@@ -1433,7 +1433,7 @@ async function create(){
   try{
     for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
     const now=Date.now();
-    await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('create').disabled=false;openOnline(code);
   }catch(e){busy=false;$('create').disabled=false;netNote(e)}
 }
@@ -1763,11 +1763,11 @@ $('yacts').addEventListener('click',e=>{const id=e.target.id;
 });
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('pylos.lvl')??'2')||0));
-function drawTc(){$('ytcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ytcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ytcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ytcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('yLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('ytcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('ytcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('yLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('pylos.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('pylos.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.pos.some(x=>x)?g:null}catch(e){return null}}
 {const d=50,P=(X,Z,Y)=>[(X-Z)*.87,(X+Z)*.42-Y];
@@ -1782,12 +1782,12 @@ function savedAI(){try{const g=JSON.parse(store.get('pylos.ai')||'null');return 
 
 function show(v){APP.go(v==='lobby'?'ylobby':'ygame')}
 function openAI(lvl,saved){mode='ai';gid=null;selA=pend=-1;rem=[];store.set('pylos.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='ylvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('pylos.lvl',e.target.value);render()}});
 $('yplay').onclick=()=>openAI(pickLv);
 $('yresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('yback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
-$('ylocal').onclick=()=>{mode='local';gid=null;selA=pend=-1;rem=[];G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('ylocal').onclick=()=>{mode='local';gid=null;selA=pend=-1;rem=[];G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -1808,7 +1808,7 @@ async function create(){
   try{
     for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('pylos/'+code).get();if(!s.exists)break}
     const now=Date.now();
-    await db.doc('pylos/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    await db.doc('pylos/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('ycreate').disabled=false;openOnline(code);
   }catch(e){busy=false;$('ycreate').disabled=false;netNote(e)}
 }
@@ -1856,7 +1856,7 @@ setInterval(()=>{
 
 
 /* ---------- démarrage ---------- */
-window.PYL={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('yresume').hidden=!savedAI();renderList()}};
+window.PYL={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('yresume').hidden=!savedAI();renderList()}};
 PYL.lobby();
 (async()=>{
   const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
@@ -2117,11 +2117,11 @@ $('racts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='rrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quoridor.lvl')??'2')||0));
-function drawTc(){$('rtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('rtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('rtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('rtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('rLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('rtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('rtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('rLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quoridor.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('quoridor.ai')||'null');return g&&valid(g)&&g.status==='playing'&&(g.wl.length||g.pa[1][0]!==8||g.pa[2][0]!==0)?g:null}catch(e){return null}}
 // logo : tout le plateau vu de biais, partie en cours
@@ -2143,12 +2143,12 @@ function savedAI(){try{const g=JSON.parse(store.get('quoridor.ai')||'null');retu
 
 function show(v){APP.go(v==='lobby'?'rlobby':'rgame')}
 function openAI(lvl,saved){mode='ai';gid=null;tool='p';pend=null;selW=-1;store.set('quoridor.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='rlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quoridor.lvl',e.target.value);render()}});
 $('rplay').onclick=()=>openAI(pickLv);
 $('rresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('rback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
-$('rlocal').onclick=()=>{mode='local';gid=null;tool='p';pend=null;selW=-1;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('rlocal').onclick=()=>{mode='local';gid=null;tool='p';pend=null;selW=-1;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -2162,7 +2162,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('rstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('rcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('quoridor/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('quoridor/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('quoridor/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('rcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('rcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('quoridor/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -2191,7 +2191,7 @@ setInterval(()=>{if(!G||!G.tc||$('rgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QRD={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('rresume').hidden=!savedAI();renderList()}};
+window.QRD={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('rresume').hidden=!savedAI();renderList()}};
 QRD.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('rcreate').disabled=true;$('rjoin').disabled=true;return}
@@ -2361,11 +2361,11 @@ $('xrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quixo.lvl')??'2')||0));
-function drawTc(){$('xtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('xtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('xtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('xtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('xLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('xtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('xtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('xLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quixo.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('quixo.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
 // logo : plateau rond vu de biais
@@ -2384,12 +2384,12 @@ function savedAI(){try{const g=JSON.parse(store.get('quixo.ai')||'null');return 
 
 function show(v){APP.go(v==='lobby'?'xlobby':'xgame')}
 function openAI(lvl,saved){mode='ai';gid=null;sel=-1;RS_ASK=false;store.set('quixo.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='xlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quixo.lvl',e.target.value);render()}});
 $('xplay').onclick=()=>openAI(pickLv);
 $('xresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('xback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
-$('xlocal').onclick=()=>{mode='local';gid=null;sel=-1;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('xlocal').onclick=()=>{mode='local';gid=null;sel=-1;RS_ASK=false;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -2403,7 +2403,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('xstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('xcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('xcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('xcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -2433,7 +2433,7 @@ setInterval(()=>{if(!G||!G.tc||$('xgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QXO={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('xresume').hidden=!savedAI();renderList()}};
+window.QXO={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('xresume').hidden=!savedAI();renderList()}};
 QXO.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('xcreate').disabled=true;$('xjoin').disabled=true;return}
@@ -2630,11 +2630,11 @@ $('krs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qomet.lvl')??'2')||0));
-function drawTc(){$('ktcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ktcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ktcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ktcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('kLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('ktcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('ktcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('kLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qomet.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('qomet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
 // logo : plateau vu de biais avec quelques étoiles
@@ -2655,12 +2655,12 @@ function savedAI(){try{const g=JSON.parse(store.get('qomet.ai')||'null');return 
 
 function show(v){APP.go(v==='lobby'?'klobby':'kgame')}
 function openAI(lvl,saved){mode='ai';gid=null;sel=-1;pend=-1;RS_ASK=false;store.set('qomet.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='klvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('qomet.lvl',e.target.value);render()}});
 $('kplay').onclick=()=>openAI(pickLv);
 $('kresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('kback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
-$('klocal').onclick=()=>{mode='local';gid=null;sel=-1;pend=-1;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('klocal').onclick=()=>{mode='local';gid=null;sel=-1;pend=-1;RS_ASK=false;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -2674,7 +2674,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('kstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('kcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('kcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('kcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -2704,7 +2704,7 @@ setInterval(()=>{if(!G||!G.tc||$('kgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QMT={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('kresume').hidden=!savedAI();renderList()}};
+window.QMT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('kresume').hidden=!savedAI();renderList()}};
 QMT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('kcreate').disabled=true;$('kjoin').disabled=true;return}
@@ -2861,11 +2861,11 @@ $('nrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quantik.lvl')??'2')||0));
-function drawTc(){$('ntcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ntcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ntcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ntcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('nLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('ntcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('ntcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('nLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quantik.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('quantik.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.b.some(x=>x)?g:null}catch(e){return null}}
 // logo : plateau 4 zones vu de biais, avec les 4 formes
@@ -2881,12 +2881,12 @@ function savedAI(){try{const g=JSON.parse(store.get('quantik.ai')||'null');retur
 
 function show(v){APP.go(v==='lobby'?'nlobby':'ngame')}
 function openAI(lvl,saved){mode='ai';gid=null;pick=-1;RS_ASK=false;store.set('quantik.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='nlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quantik.lvl',e.target.value);render()}});
 $('nplay').onclick=()=>openAI(pickLv);
 $('nresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('nback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
-$('nlocal').onclick=()=>{mode='local';gid=null;pick=-1;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('nlocal').onclick=()=>{mode='local';gid=null;pick=-1;RS_ASK=false;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -2900,7 +2900,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('nstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('ncreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('ncreate').disabled=false;openOnline(code)}catch(e){busy=false;$('ncreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -2930,7 +2930,7 @@ setInterval(()=>{if(!G||!G.tc||$('ngame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QNT={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('nresume').hidden=!savedAI();renderList()}};
+window.QNT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('nresume').hidden=!savedAI();renderList()}};
 QNT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ncreate').disabled=true;$('njoin').disabled=true;return}
@@ -3125,11 +3125,11 @@ $('wrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);clearTimeout(animT);anim=null;const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qawale.lvl')??'2')||0));
-function drawTc(){$('wtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('wtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('wtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('wtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('wLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('wtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('wtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('wLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qawale.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('qawale.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
 // logo : plateau de biais avec des piles de galets
@@ -3151,12 +3151,12 @@ function savedAI(){try{const g=JSON.parse(store.get('qawale.ai')||'null');return
 function show(v){APP.go(v==='lobby'?'wlobby':'wgame')}
 function stopAll(){clearTimeout(aiTimer);clearTimeout(animT);anim=null;pend=null}
 function openAI(lvl,saved){stopAll();mode='ai';gid=null;RS_ASK=false;store.set('qawale.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='wlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('qawale.lvl',e.target.value);render()}});
 $('wplay').onclick=()=>openAI(pickLv);
 $('wresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('wback').onclick=()=>{stopAll();unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
-$('wlocal').onclick=()=>{stopAll();mode='local';gid=null;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('wlocal').onclick=()=>{stopAll();mode='local';gid=null;RS_ASK=false;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -3172,7 +3172,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('wstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('wcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('wcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('wcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -3202,7 +3202,7 @@ setInterval(()=>{if(!G||!G.tc||$('wgame').hidden)return;
   if(G.status==='playing'&&!anim&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;stopAll();commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QWL={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('wresume').hidden=!savedAI();renderList()}};
+window.QWL={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('wresume').hidden=!savedAI();renderList()}};
 QWL.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('wcreate').disabled=true;$('wjoin').disabled=true;return}
@@ -3413,11 +3413,11 @@ $('ctrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('cathedral.lvl')??'2')||0));
-function drawTc(){$('cttcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('cttcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('cttcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('cttcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('ctLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('cttcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('cttcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('ctLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('cathedral.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>1?g:null}catch(e){return null}}
 // logo : la ville vue de biais
@@ -3442,12 +3442,12 @@ function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');ret
 
 function show(v){CT_TR=CT_A=CT_B1=CT_B2=null;CT_BKEY='';APP.go(v==='lobby'?'ctlobby':'ctgame')}
 function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=null;RS_ASK=false;store.set('cathedral.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='ctlvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('cathedral.lvl',e.target.value);render()}});
 $('ctplay').onclick=()=>openAI(pickLv);
 $('ctresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('ctback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;sel=null;show('lobby')};
-$('ctlocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=null;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('ctlocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=null;RS_ASK=false;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -3461,7 +3461,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('ctstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('ctcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('ctcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('ctcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -3491,7 +3491,7 @@ setInterval(()=>{if(!G||!G.tc||$('ctgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.CTH={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('ctresume').hidden=!savedAI();renderList()}};
+window.CTH={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('ctresume').hidden=!savedAI();renderList()}};
 CTH.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ctcreate').disabled=true;$('ctjoin').disabled=true;return}
@@ -3692,11 +3692,11 @@ $('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('squadro.lvl')??'2')||0));
-function drawTc(){$('stcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('stcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('stcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('stcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('stcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('stcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('sLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('squadro.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
 // logo : le vrai plateau en miniature, vu de biais
@@ -3719,12 +3719,12 @@ function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');retur
 
 function show(v){B1=B2=null;BASE_KEY='';APP.go(v==='lobby'?'slobby':'sgame')}
 function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=-1;RS_ASK=false;store.set('squadro.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='slvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('squadro.lvl',e.target.value);render()}});
 $('splay').onclick=()=>openAI(pickLv);
 $('sresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('sback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;sel=-1;show('lobby')};
-$('slocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=-1;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('slocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=-1;RS_ASK=false;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -3738,7 +3738,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('sstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('screate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('screate').disabled=false;openOnline(code)}catch(e){busy=false;$('screate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -3768,7 +3768,7 @@ setInterval(()=>{if(!G||!G.tc||$('sgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.SQD={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('sresume').hidden=!savedAI();renderList()}};
+window.SQD={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('sresume').hidden=!savedAI();renderList()}};
 SQD.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('screate').disabled=true;$('sjoin').disabled=true;return}
@@ -3985,11 +3985,11 @@ $('gbrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('gobblet.lvl')??'2')||0));
-function drawTc(){$('gbtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('gbtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('gbtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('gbtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('gbLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
-$('gbtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));drawTc()}});
+$('gbtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('gbLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('gobblet.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('gobblet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
 // logo : plateau ivoire vu de biais, avec des gobelets argent et noyer
@@ -4003,12 +4003,12 @@ function savedAI(){try{const g=JSON.parse(store.get('gobblet.ai')||'null');retur
 
 function show(v){B1=B2=TR=null;BKEY='';APP.go(v==='lobby'?'gblobby':'gbgame')}
 function openAI(lvl,saved){clearTimeout(aiTimer);mode='ai';gid=null;sel=null;RS_ASK=false;store.set('gobblet.lvl',String(lvl));
-  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,TC[pickTc]),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
+  G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='gblvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('gobblet.lvl',e.target.value);render()}});
 $('gbplay').onclick=()=>openAI(pickLv);
 $('gbresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
 $('gbback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;sel=null;show('lobby')};
-$('gblocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=null;RS_ASK=false;G={...fresh(1,TC[pickTc]),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
+$('gblocal').onclick=()=>{clearTimeout(aiTimer);mode='local';gid=null;sel=null;RS_ASK=false;G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
 function openOnline(id){
@@ -4022,7 +4022,7 @@ function openOnline(id){
   },()=>{clearTimeout(t);$('gbstatus').innerHTML='<div class="msg"><b>La connexion a été perdue</b><span>Reviens au menu et rouvre la partie.</span></div>'})}
 async function create(){if(!db||busy)return;busy=true;$('gbcreate').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,TC[pickTc]),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('gbcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('gbcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
@@ -4052,7 +4052,7 @@ setInterval(()=>{if(!G||!G.tc||$('gbgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.GBT={open(l,s,t,nm){const k=pickTc;pickTc=0;try{openAI(l,s)}finally{pickTc=k}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('gbresume').hidden=!savedAI();renderList()}};
+window.GBT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('gbresume').hidden=!savedAI();renderList()}};
 GBT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('gbcreate').disabled=true;$('gbjoin').disabled=true;return}
@@ -4212,6 +4212,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('.statbtn')){D=load();for(const k of['ai','online','opp','local'])D[k]=D[k]||{};D.tour=D.tour||[];D.seen=D.seen||[];show();return}
   const b=e.target.closest('#trn [data-s]');if(!b)return;const a=b.dataset.s;
   if(a==='close'){$('trn').hidden=true}else if(a[0]==='t'){tab=+a.slice(1);show()}});
+{const lab=()=>{let i=0;try{i=Math.min(3,Math.max(0,parseInt(localStorage.getItem('quarto.tc')??'0')||0))}catch(e){}const t=['sans limite','3 min','5 min','10 min'][i];document.querySelectorAll('#pager button[id$="create"]').forEach(b=>{b.textContent='Créer une partie · '+t})};(window.__tcDraw=window.__tcDraw||[]).push(lab);lab()}
 const IC='<svg viewBox="0 0 24 24"><path d="M4 20.5h16M6.5 20.5v-6M11.5 20.5v-11M16.5 20.5v-8"/></svg>';
 for(const id of Object.values(APP.menus)){const t=document.querySelector('#'+id+' .menu .trnbtn');if(!t)continue;
   const b=document.createElement('button');b.className='mrow mbtn statbtn';b.innerHTML=`<span class="ic">${IC}</span><span class="mt"><b>Statistiques</b><small>Tes résultats</small></span><span class="chev">›</span>`;t.after(b)}
