@@ -353,7 +353,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v52</div>
+  <div id="ver" aria-hidden="true">v53</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -3466,11 +3466,24 @@ function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing
 const S=60;let flip=false;
 // coordonnées d'affichage : le joueur du bas voit ses pièces partir de sa gauche/bas comme sur la vraie boîte ; en ligne, le joueur 2 voit le plateau tourné
 const D=(r,c)=>flip?[6-c,r]:[r,c];// flip : le joueur 1 est en bas, ses pièces partent du bas
-function pieceSvg(p,dirV,light,sp=0){// navette vernie, pointe vers dirV ('r','l','u','d'), sp = vitesse actuelle (points sur le dos)
+function pieceSvg(p,dirV,light,sp=0){// cuirassé en bois vu du dessus (style Battleship), proue vers dirV ('r','l','u','d'), sp = vitesse : chevilles de laiton
   const rot={r:0,d:90,l:180,u:270}[dirV];
-  const body='M-24 0C-24 -7.5 -17 -10 -7 -10H7C15 -10 21 -5.5 26 0C21 5.5 15 10 7 10H-7C-17 10 -24 7.5 -24 0Z';
-  const rim=light?'#9c7a4c':'#c9a15e',rw=light?.9:1.3;
-  return `<g transform="translate(2 5)"><g transform="rotate(${rot})"><ellipse rx="27" ry="11" fill="url(#gSqSh)"/></g></g><g transform="rotate(${rot})"><path d="${body}" fill="url(#${light?'gSqPL':'gSqPD'})" stroke="${rim}" stroke-width="${rw}"/><path d="M-19 -5.2C-11 -8 5 -8.2 16 -4.2" fill="none" stroke="#fff" stroke-opacity="${light?.7:.28}" stroke-width="1.8" stroke-linecap="round"/><path d="M-20 5.5C-10 8.2 6 8.2 17 4.6" fill="none" stroke="#000" stroke-opacity="${light?.12:.35}" stroke-width="1.4" stroke-linecap="round"/>${sp?Array.from({length:sp},(_,i)=>{const x=-4+(i-(sp-1)/2)*8.5;return `<circle cx="${x}" cy=".6" r="2.9" fill="${light?'#7a5228':'#e2bf74'}"/><circle cx="${x-.7}" cy="-.3" r=".9" fill="${light?'#c79c62':'#fff3cf'}"/>`}).join(''):'<circle cx="-12" cy="0" r="2.7" fill="url(#gSqBrass)"/><circle cx="-12.7" cy="-.8" r=".9" fill="#fff8e0" opacity=".8"/>'}</g>`}
+  const hull='M-26 -4.6C-26 -6.4 -24.8 -7.2 -22 -7.2H8C17 -7.2 24 -4.2 29 0C24 4.2 17 7.2 8 7.2H-22C-24.8 7.2 -26 6.4 -26 4.6Z';
+  const deck='M-23.4 -3.2C-23.4 -4.4 -22.6 -4.9 -20.8 -4.9H7.6C14.6 -4.9 20.4 -2.8 24.4 0C20.4 2.8 14.6 4.9 7.6 4.9H-20.8C-22.6 4.9 -23.4 4.4 -23.4 3.2Z';
+  const rim=light?'#7f5f36':'#c9a15e',eng=light?'#5a3a1a':'#d9b56c',wood=light?'gSqPL':'gSqPD',top=light?'#f3e2c0':'#3a2a1e';
+  const tur=(x,r,dir,len)=>`<path d="M${x} -1.15H${x+dir*len}M${x} 1.15H${x+dir*len}" stroke="${rim}" stroke-width="1.25" stroke-linecap="round"/><circle cx="${x}" cy="0" r="${r}" fill="${top}" stroke="${rim}" stroke-width=".9"/><circle cx="${x}" cy="0" r="${r*.45}" fill="none" stroke="${eng}" stroke-opacity=".5" stroke-width=".5"/>`;
+  let holes='';[-14.6,-11.8,-9].forEach((x,i)=>{holes+=i<sp?`<circle cx="${x}" cy="0" r="1.35" fill="url(#gSqBrass)" stroke="${light?'#6e4520':'#8a6322'}" stroke-width=".4"/><circle cx="${x-.4}" cy="-.45" r=".45" fill="#fff8e0"/>`:`<circle cx="${x}" cy="0" r="1.05" fill="${light?'#6e4a26':'#000'}" opacity=".75"/>`});
+  return `<g transform="translate(2 5)"><g transform="rotate(${rot}) scale(1.15)"><ellipse rx="29" ry="9.5" fill="url(#gSqSh)"/></g></g><g transform="rotate(${rot}) scale(1.15)">
+<path d="${hull}" fill="url(#${wood})" stroke="${rim}" stroke-width="${light?1:1.3}"/>
+<path d="${deck}" fill="${light?'#d8b888':'#1c130e'}" fill-opacity="${light?.45:.65}" stroke="${eng}" stroke-opacity=".6" stroke-width=".6"/>
+<path d="M-22.6 -2.4H20M-22.6 0H23.6M-22.6 2.4H20" fill="none" stroke="${eng}" stroke-opacity=".22" stroke-width=".45"/>
+${tur(-19.6,3.1,-1,6)}${tur(8.4,2.9,1,6.4)}${tur(15.4,3.1,1,7)}
+<rect x="-6.6" y="-3.9" width="10.6" height="7.8" rx="1.6" fill="${top}" stroke="${rim}" stroke-width=".9"/>
+<rect x="-1.4" y="-2.6" width="4.6" height="5.2" rx="1" fill="${light?'#e6cfa4':'#2b1f16'}" stroke="${eng}" stroke-opacity=".55" stroke-width=".5"/>
+<ellipse cx="-4.2" cy="0" rx="1.9" ry="1.5" fill="${light?'#5a3a1a':'#0a0604'}" stroke="${rim}" stroke-width=".6"/>
+${holes}
+<path d="M-22 -6H8C16 -6 22.5 -3.4 27 -.6" fill="none" stroke="#fff" stroke-opacity="${light?.55:.18}" stroke-width="1" stroke-linecap="round"/>
+<path d="M-22 6.1H8C16 6.1 22.5 3.5 27 .7" fill="none" stroke="#000" stroke-opacity="${light?.14:.35}" stroke-width="1" stroke-linecap="round"/></g>`}
 function dirOf(p,s){const back=s>=6;const d=p===1?(back?'l':'r'):(back?'d':'u');return flip?{r:'u',l:'d',u:'l',d:'r'}[d]:d}
 let BASE_KEY='';
 function drawBase(){const key=String(flip);if(key===BASE_KEY&&$('sqpieces'))return;BASE_KEY=key;const W=7*S,M=34;
