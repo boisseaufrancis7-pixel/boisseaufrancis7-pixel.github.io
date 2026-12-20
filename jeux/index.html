@@ -201,7 +201,7 @@ header .logo{width:30px;height:30px}
 .playbox{background:var(--panel);border-radius:18px;padding:16px;margin-top:16px;display:grid;gap:10px}
 .lbl{font-size:13px;color:var(--mute);margin:0;font-weight:600}
 .lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.lv button{min-height:48px;font-size:12px;letter-spacing:-.2px;padding:4px 2px;line-height:1.15;white-space:normal;hyphens:manual}
+.lv button{min-height:48px;font-size:clamp(9.5px,2.65vw,11.5px);letter-spacing:-.2px;padding:4px 3px;line-height:1.15;white-space:normal;hyphens:manual;overflow:hidden}
 .lv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .lv .gm{grid-column:auto}
 .tcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -353,7 +353,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v54</div>
+  <div id="ver" aria-hidden="true">v55</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1132,7 +1132,7 @@ function doPlace(G,i){
   return{...n,phase:'pick'};
 }
 /* ---------- intelligence artificielle ---------- */
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const LOF=Array.from({length:16},(_,c)=>LINES.filter(L=>L.includes(c)));
 function winAt(bd,c){for(const L of LOF[c]){const a=bd[L[0]],b=bd[L[1]],d=bd[L[2]],e=bd[L[3]];if(a<0||b<0||d<0||e<0)continue;if((a&b&d&e)|((~a&~b&~d&~e)&15))return true}return false}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1429,7 +1429,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -1797,7 +1797,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const GOAL={1:0,2:8},NW=10;
@@ -2126,7 +2126,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const MAXPLY=200;
@@ -2368,7 +2368,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const MAXPLY=200,NS=7;
@@ -2639,7 +2639,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const SHN=['sphère','cylindre','cube','cône'];
@@ -2864,7 +2864,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -3136,7 +3136,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -3425,7 +3425,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -3712,7 +3712,7 @@ const AI=window.mkAI?window.mkAI(document.currentScript.textContent,g=>aiPlan(g)
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LV=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const LV=['Débutant','Facile','Moyen','Intermé\u00addiaire','Difficile','Très difficile','Expert','Grand maître'];
 const TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'];
 const fmt=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
