@@ -55,6 +55,20 @@
 .trask{background:rgba(0,0,0,.25);border-radius:12px;padding:10px;margin-top:10px;font-size:14px}
 .trask div{display:flex;gap:8px;margin-top:8px}.trask button{flex:1;margin:0!important}
 body.trn .lvsel,body.trn [id$="rematch"]{display:none!important}
+.statbtn .ic svg{fill:none}
+.sttabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.sttabs button{background:#3f72ad;color:#fff;border:0;border-radius:10px;min-height:42px;font:600 13px Lexend,system-ui,sans-serif;padding:4px;box-shadow:none}
+.sttabs button[aria-pressed=true]{background:#5a92d4;box-shadow:inset 0 0 0 2px #fff}
+.stbody{text-align:left}
+.stlbl{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#cdb592;margin:14px 0 6px;font-weight:600;text-align:center}
+.stbars{display:grid;gap:8px}
+.stbars div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12.5px;color:#d6c2aa}.stbars b{color:#f7f0e6}
+.stbars i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,#d9b46a var(--p),rgba(255,255,255,.1) var(--p))}
+.trlist li.st3{grid-template-columns:auto 1fr auto}
+.stg{background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px;margin-top:8px}
+.sth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.sth b{font-size:15px}.sth small{color:#cdb592;font-size:12px;width:100%}
+.sth .dot,.str .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--f);box-shadow:0 0 0 1px rgba(255,255,255,.35);margin-right:7px;vertical-align:-1px}
+.str{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}.str span:last-child{color:#e9cf9e;white-space:nowrap}
 #trnpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:55;background:#a8262d;color:#fff;border:0;border-radius:999px;padding:12px 22px;font:700 15px Lexend,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .trnbtn .ic svg{fill:none}
 
@@ -399,7 +413,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v56</div>
+  <div id="ver" aria-hidden="true">v57</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1332,7 +1346,7 @@ function render(){
   else if(G.phase==='place'&&mt)a=`<button class="go" id="put" ${pendC<0?'disabled':''}>Placer</button>`;
   $('acts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('qrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('quarto.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('quarto.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('quarto',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   // vibration quand c'est mon tour
   const key=G.status+G.turn+G.phase+G.board.join();
   if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}
@@ -1700,7 +1714,7 @@ function render(){
   else if(mt)a=`<button class="go" id="yput" ${pend<0?'disabled':''}>${selA>=0?'Monter':'Poser'}</button>`;
   $('yacts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('yrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('pylos.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('pylos.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('pylos',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.phase+G.pos.join('');
   if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}
   prevKey=key;
@@ -2055,7 +2069,7 @@ function render(){
   else if(mt&&tool==='p'&&AP===1&&!(G.wm&&!G.st))a=`<button class="go" id="rend">Terminer</button>`;
   $('racts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('rrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('quoridor.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('quoridor.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('quoridor',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+JSON.stringify(G.pa)+G.wl.length;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 function noteNotMine(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu peux déplacer seulement tes barricades.'}
@@ -2316,7 +2330,7 @@ function render(){
   else if(G.status==='done')a=`<button class="go" id="xrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
   $('xacts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('xrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('quixo.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('quixo.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('quixo',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.b.join('');if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 $('xbd').addEventListener('click',e=>{if(!myTurn()||busy)return;
@@ -2580,7 +2594,7 @@ function render(){
   else if(mt&&pend>=0)a=`<button class="go" id="kput">Poser</button>`;
   $('kacts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('krs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('qomet.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('qomet.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('qomet',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.b.join('');if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 $('kbd').addEventListener('click',e=>{if(!myTurn()||busy)return;const p=G.turn;
@@ -2815,7 +2829,7 @@ function render(){
   else if(G.status==='done')a=`<button class="go" id="nrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
   $('nacts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('nrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('quantik.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('quantik.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('quantik',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.b.join('');if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 $('ntray').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled||!myTurn())return;const sh=+b.dataset.s;pick=pick===sh?-1:sh;render()});
@@ -3070,7 +3084,7 @@ function render(){
   else if(G.status==='done'&&!anim)a=`<button class="go" id="wrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
   $('wacts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('wrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai'&&!anim)store.set('qawale.ai',JSON.stringify(G));if(mode==='ai'&&!anim)window.TRN?.seen(G);
+  if(mode==='ai'&&!anim)store.set('qawale.ai',JSON.stringify(G));if(mode==='ai'&&!anim)window.TRN?.seen(G);if(!anim)window.STAT?.('qawale',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 function hitCell(e){const svg=$('wbd'),m=svg.getScreenCTM();if(!m)return -1;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
@@ -3359,7 +3373,7 @@ function render(){
   else if(sel&&mt)a=`<button id="ctrot" aria-label="Tourner">↻</button><button class="go" id="ctput" ${legal(G,p,sel)?'':'disabled'}>Poser</button>`;
   if(a!==CT_A){CT_A=a;$('ctacts').innerHTML=a}
   {const canR=G.status==='playing'&&(mode!=='online'||side());$('ctrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
-  if(mode==='ai'&&G.ply!==CT_SAVED){CT_SAVED=G.ply;store.set('cathedral.ai',JSON.stringify(G))}if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai'&&G.ply!==CT_SAVED){CT_SAVED=G.ply;store.set('cathedral.ai',JSON.stringify(G))}if(mode==='ai')window.TRN?.seen(G);window.STAT?.('cathedral',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 $('cttray').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled||!myTurn())return;const i=+b.dataset.i;
@@ -3644,7 +3658,7 @@ function render(){
   else if(G.status==='done')a=`<button class="go" id="srematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
   if($('sacts').innerHTML!==a)$('sacts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());const h=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if($('srs').innerHTML!==h)$('srs').innerHTML=h;if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('squadro.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('squadro.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('squadro',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 let sqDown=null;
@@ -3929,7 +3943,7 @@ function render(){
   else if(G.status==='done')a=`<button class="go" id="gbrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
   if($('gbacts').innerHTML!==a)$('gbacts').innerHTML=a;
   {const canR=G.status==='playing'&&(mode!=='online'||side());const h=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if($('gbrs').innerHTML!==h)$('gbrs').innerHTML=h;if(!canR)RS_ASK=false}
-  if(mode==='ai')store.set('gobblet.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);
+  if(mode==='ai')store.set('gobblet.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('gobblet',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 function say(t){const st=$('gbstatus').querySelector('span');if(st)st.textContent=t}
@@ -4097,7 +4111,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a;
   if(a==='new'){const nm=($('trname').value||'').trim()||'Joueur';ls.set('trn.name',nm);S=make(nm);save();label();view('draw')}
   else if(a==='play')play();
-  else if(a==='next'){if(S.i>=N-1){S.phase='end';save();label();view('end')}else{S.i++;S.phase='draw';save();label();view('draw')}}
+  else if(a==='next'){if(S.i>=N-1){S.phase='end';save();window.STATT?.(S);save();label();view('end')}else{S.i++;S.phase='draw';save();label();view('draw')}}
   else if(a==='board'){hide();$('trnpill').hidden=false}
   else if(a==='close'){hide();if($('pager').hidden)APP.home()}
   else if(a==='ask'){ask=true;view($('trbox').dataset.v)}
@@ -4117,6 +4131,73 @@ window.TRN={seen(G){
 for(const id of Object.values(APP.menus)){const menu=document.querySelector('#'+id+' .menu');if(!menu)continue;
   const b=document.createElement('button');b.className='mrow mbtn trnbtn';b.innerHTML=`<span class="ic">${TROPHY}</span><span class="mt"><b>Tournoi</b><small></small></span><span class="chev">›</span>`;menu.prepend(b)}
 label();APP.clones();
+}
+
+</script>
+<script>
+{// Statistiques : tournois, affrontement libre (contre l'ordi), adversaire réel
+const GN={quarto:'Quarto',pylos:'Pylos',quoridor:'Quoridor',quixo:'Quixo',qomet:'Qomet',quantik:'Quantik',qawale:'Qawale',cathedral:'Cathédrale',squadro:'Squadro',gobblet:'Gobblet'};
+const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e'};
+const LVN=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
+const BLKN=['Débutant à Moyen','Moyen à Difficile','Difficile à Expert','Très difficile à Grand maître'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const K='stats';
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s&&typeof s==='object')return s}catch(e){}return{}};
+let D=load();for(const k of['ai','online','opp','local'])D[k]=D[k]||{};D.tour=D.tour||[];D.seen=D.seen||[];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const add=(o,k)=>{o[k]=(o[k]||0)+1};
+const T=()=>({w:0,l:0,d:0});
+window.STAT=function(kind,G,mode,side,gid){try{
+  if(!G||G.status!=='done'||G.st||!GN[kind])return;
+  if(mode==='ai'){if(G.trn){G.st=1;return}G.st=1;const lv=Math.min(7,Math.max(0,G.lvl|0));const r=G.winner===1?'w':G.winner===2?'l':'d';
+    const a=(D.ai[kind]=D.ai[kind]||{});add(a[lv]=a[lv]||T(),r);save();return}
+  if(mode==='local'){G.st=1;const r=G.winner===1?'p1':G.winner===2?'p2':'d';add(D.local[kind]=D.local[kind]||{p1:0,p2:0,d:0},r);save();return}
+  if(mode==='online'){if(!side||!gid)return;const key=kind+':'+gid;if(D.seen.includes(key)){G.st=1;return}G.st=1;
+    D.seen.push(key);if(D.seen.length>400)D.seen=D.seen.slice(-400);
+    const r=G.winner===side?'w':G.winner?'l':'d';add(D.online[kind]=D.online[kind]||T(),r);
+    const on=String(G['p'+(3-side)]?.name||'?').trim().slice(0,20)||'?';add(D.opp[on]=D.opp[on]||T(),r);save()}
+}catch(e){}};
+window.STATT=function(S){try{if(!S||S.counted)return;S.counted=1;const r=T(),blk=[T(),T(),T(),T()];
+  S.list.forEach((m,i)=>{if(m.r){r[m.r]++;blk[i/5|0][m.r]++}});D.tour.push({at:Date.now(),name:S.name,...r,blk});if(D.tour.length>200)D.tour=D.tour.slice(-200);save()}catch(e){}};
+const sum=o=>{const t=T();for(const v of Object.values(o||{})){t.w+=v.w||0;t.l+=v.l||0;t.d+=v.d||0}return t};
+const pct=t=>{const n=t.w+t.l+t.d;return n?Math.round(100*t.w/n)+' %':'—'};
+const bil=t=>`${t.w} V · ${t.l} D · ${t.d} N`;
+const tal=(t,extra)=>`<div class="trtal"><span><b>${t.w}</b>Victoires</span><span><b>${t.l}</b>Défaites</span><span><b>${t.d}</b>Nulles</span>${extra||''}</div>`;
+const empty=s=>`<p class="trtxt">${s}</p>`;
+let tab=0;
+function body(){
+  if(tab===0){const L=D.tour;if(!L.length)return empty('Aucun tournoi terminé pour l\'instant. Tes tournois apparaîtront ici dès qu\'ils seront finis.');
+    const best=Math.max(...L.map(t=>t.w)),avg=(L.reduce((a,t)=>a+t.w,0)/L.length).toFixed(1).replace('.',',');
+    const bk=[0,1,2,3].map(i=>{const t=T();for(const x of L){const b=x.blk?.[i];if(b){t.w+=b.w;t.l+=b.l;t.d+=b.d}}return t});
+    return`<div class="trtal"><span><b>${L.length}</b>Tournois</span><span><b>${best}/20</b>Meilleur</span><span><b>${avg}</b>Moyenne</span></div>
+    <p class="stlbl">Victoires par bloc</p><div class="stbars">${bk.map((t,i)=>{const n=t.w+t.l+t.d,p=n?Math.round(100*t.w/n):0;return`<div><span>${i*5+1} à ${i*5+5} · ${BLKN[i]}</span><b>${n?p+' %':'—'}</b><i style="--p:${p}%"></i></div>`}).join('')}</div>
+    <p class="stlbl">Derniers tournois</p><ul class="trlist">${L.slice(-15).reverse().map(t=>`<li class="st3"><span class="lv2">${new Date(t.at).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})}</span><span>${esc(t.name)}</span><span class="r ${t.w>=t.l?'w':'l'}">${bil(t)}</span></li>`).join('')}</ul>`}
+  if(tab===1){const gs=Object.keys(GN).filter(g=>D.ai[g]);if(!gs.length)return empty('Aucune partie libre contre l\'ordi pour l\'instant. Joue une partie avec « Jouer une partie » et elle sera comptée ici.');
+    const tot=T();gs.forEach(g=>{const t=sum(D.ai[g]);tot.w+=t.w;tot.l+=t.l;tot.d+=t.d});
+    return tal(tot,`<span><b>${pct(tot)}</b>Gagnées</span>`)+gs.map(g=>{const a=D.ai[g],lvs=Object.keys(a).map(Number).sort((x,y)=>x-y),beat=lvs.filter(l=>a[l].w).pop();
+      return`<div class="stg" style="--f:${FELT[g]}"><div class="sth"><span class="dot"></span><b>${GN[g]}</b><small>${beat!=null?'Plus haut niveau battu : '+LVN[beat]:'Pas encore de victoire'}</small></div>
+      ${lvs.map(l=>`<div class="str"><span>${LVN[l]}</span><span>${bil(a[l])}</span></div>`).join('')}</div>`}).join('')}
+  const gs=Object.keys(GN).filter(g=>D.online[g]),lg=Object.keys(GN).filter(g=>D.local[g]),opp=Object.entries(D.opp).sort((a,b)=>(b[1].w+b[1].l+b[1].d)-(a[1].w+a[1].l+a[1].d));
+  if(!gs.length&&!lg.length)return empty('Aucune partie contre une vraie personne pour l\'instant. Les parties en ligne et à deux sur un téléphone seront comptées ici.');
+  let h='';
+  if(gs.length){const tot=T();gs.forEach(g=>{const t=D.online[g];tot.w+=t.w;tot.l+=t.l;tot.d+=t.d});
+    h+=`<p class="stlbl">En ligne</p>`+tal(tot,`<span><b>${pct(tot)}</b>Gagnées</span>`)+
+    `<div class="stg"><div class="sth"><b>Contre chaque personne</b></div>${opp.map(([n,t])=>`<div class="str"><span>Contre ${esc(n)}</span><span>${bil(t)}</span></div>`).join('')}</div>`+
+    `<div class="stg"><div class="sth"><b>Par jeu</b></div>${gs.map(g=>`<div class="str" style="--f:${FELT[g]}"><span><i class="dot"></i>${GN[g]}</span><span>${bil(D.online[g])}</span></div>`).join('')}</div>`}
+  if(lg.length)h+=`<p class="stlbl">À deux sur un téléphone</p><div class="stg">${lg.map(g=>{const t=D.local[g];return`<div class="str" style="--f:${FELT[g]}"><span><i class="dot"></i>${GN[g]}</span><span>J1 ${t.p1} · J2 ${t.p2} · Nul ${t.d}</span></div>`}).join('')}</div>`;
+  return h}
+function show(){const box=$('trbox');box.dataset.v='stats';
+  box.innerHTML=`<p class="trkick">Statistiques</p><div class="sttabs">${['Tournois','Libre','Adversaire réel'].map((n,i)=>`<button data-s="t${i}" aria-pressed="${i===tab}">${n}</button>`).join('')}</div><div class="stbody">${body()}</div><button class="ghost" data-s="close">Retour au menu</button>`;
+  $('trn').hidden=false;box.scrollTop=0}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.statbtn')){D=load();for(const k of['ai','online','opp','local'])D[k]=D[k]||{};D.tour=D.tour||[];D.seen=D.seen||[];show();return}
+  const b=e.target.closest('#trn [data-s]');if(!b)return;const a=b.dataset.s;
+  if(a==='close'){$('trn').hidden=true}else if(a[0]==='t'){tab=+a.slice(1);show()}});
+const IC='<svg viewBox="0 0 24 24"><path d="M4 20.5h16M6.5 20.5v-6M11.5 20.5v-11M16.5 20.5v-8"/></svg>';
+for(const id of Object.values(APP.menus)){const t=document.querySelector('#'+id+' .menu .trnbtn');if(!t)continue;
+  const b=document.createElement('button');b.className='mrow mbtn statbtn';b.innerHTML=`<span class="ic">${IC}</span><span class="mt"><b>Statistiques</b><small>Tournois, ordi, adversaires réels</small></span><span class="chev">›</span>`;t.after(b)}
+APP.clones();
 }
 
 </script>
