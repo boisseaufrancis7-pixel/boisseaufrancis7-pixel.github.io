@@ -429,7 +429,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v58</div>
+  <div id="ver" aria-hidden="true">v59</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1327,10 +1327,11 @@ function render(){
   const bottom=mode==='local'?G.turn:s, top=3-bottom;
   $('topBar').innerHTML=bar(top,false);$('botBar').innerHTML=bar(bottom,true);
   // plateau
+  const dk=G.board.join(','),dAnim=dk!==window.__qDrop;window.__qDrop=dk;// la pièce tombe une seule fois, pas à chaque rafraîchissement
   $('board').innerHTML=G.board.map((p,i)=>{
     const can=mt&&G.phase==='place'&&p<0;
     let c='cell'+(can?' can':'')+(i===pendC?' pend':'')+(G.line?.includes(i)?' win':'')+(i===G.last&&G.status==='playing'?' last':'');
-    let inner=p>=0?piece(p,i===G.last?'drop':''):(i===pendC&&G.sel>=0?piece(G.sel,'gh'):'');
+    let inner=p>=0?piece(p,i===G.last&&dAnim?'drop':''):(i===pendC&&G.sel>=0?piece(G.sel,'gh'):'');
     const lab=p>=0?'Case '+(i+1)+', pièce '+pname(p):'Case '+(i+1)+' libre';
     return `<button class="${c}" data-c="${i}" ${can?'':'tabindex="-1"'} aria-label="${lab}">${inner}</button>`;
   }).join('');
@@ -2821,9 +2822,10 @@ function render(){
   $('ntop').innerHTML=bar(top,false);$('nbot').innerHTML=bar(bottom,true);
   const line=G.status==='done'?new Set(G.line||[]):new Set();
   const can=new Set();if(mt&&pick>=0)for(let i=0;i<16;i++)if(legal(G.b,G.hand,p,pick,i))can.add(i);
+  const dk=JSON.stringify(G.b),dAnim=dk!==window.__nDrop;window.__nDrop=dk;
   let zh='';for(let z=0;z<4;z++){const zr=z>>1,zc=z&1;let ch='';for(const[dr,dc]of[[0,0],[0,1],[1,0],[1,1]]){const vi=(zr*2+dr)*4+zc*2+dc,i=VI(vi),v=G.b[i];
     const cls='cell'+(can.has(i)?' can':'')+(line.has(i)?' win':'');
-    ch+=`<button class="${cls}" data-c="${i}" aria-label="Case ${i+1}">${v?qpiece(own(v),shp(v),i===G.last&&G.status==='playing'?'drop':''):''}</button>`}
+    ch+=`<button class="${cls}" data-c="${i}" aria-label="Case ${i+1}">${v?qpiece(own(v),shp(v),i===G.last&&G.status==='playing'&&dAnim?'drop':''):''}</button>`}
     zh+=`<div class="nz">${ch}</div>`}
   $('nboard').innerHTML=zh;
   // réserves
