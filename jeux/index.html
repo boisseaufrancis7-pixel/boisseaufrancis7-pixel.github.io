@@ -353,7 +353,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v46</div>
+  <div id="ver" aria-hidden="true">v47</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -837,7 +837,7 @@ details li{margin:6px 0;color:#f0e4d4}
   </div>
   <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button><button data-g="squadro">Squadro</button><button data-g="gobblet">Gobblet</button></nav>
   <main id="gbgame" class="gview" hidden>
-    <div class="stage"><div class="ystage"><svg id="gbbd" viewBox="-36 -38 472 474" role="group" aria-label="Plateau de Gobblet"></svg></div></div>
+    <div class="stage"><div class="ystage"><svg id="gbbd" viewBox="-36 -48 472 484" role="group" aria-label="Plateau de Gobblet"></svg></div></div>
     <div class="side">
       <div class="toprow"><button id="gbback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="gbtop"></div></div>
       <div class="dock"><div class="status" id="gbstatus"></div><div class="acts" id="gbacts"></div></div>
@@ -997,6 +997,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <linearGradient id="gGbWr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a0d06"/><stop offset=".33" stop-color="#7a4c2a"/><stop offset=".6" stop-color="#4a2c16"/><stop offset="1" stop-color="#140904"/></linearGradient>
     <radialGradient id="gGbSh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1e0d04" stop-opacity=".55"/><stop offset=".6" stop-color="#1e0d04" stop-opacity=".22"/><stop offset="1" stop-color="#1e0d04" stop-opacity="0"/></radialGradient>
     <radialGradient id="gGbCu" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".5" stop-color="#d08a5c"/><stop offset="1" stop-color="#8a4a28"/></radialGradient>
+    <radialGradient id="gGbSkin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff0de"/><stop offset=".6" stop-color="#f0cfae"/><stop offset="1" stop-color="#d9a982"/></radialGradient>
     <radialGradient id="gGbWell2" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="#f3e7d3"/><stop offset=".65" stop-color="#e0cbab"/><stop offset="1" stop-color="#c9ad88"/></radialGradient>
     <linearGradient id="gGbRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4023" stop-opacity=".6"/><stop offset=".5" stop-color="#6e4023" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>
     <radialGradient id="gGbWell" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#d8c2a2"/><stop offset=".75" stop-color="#e6d6bd"/><stop offset="1" stop-color="#f3e8d6"/></radialGradient>
@@ -3724,22 +3725,35 @@ function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing
 /* ---------- rendu ---------- */
 // gobelet vu de côté, posé sur (0,0) ; grosseur z de 1 à 4
 const KZ=[0,.46,.63,.81,1];
-function cup(p,z,lift=0){const k=KZ[z],L=p===1;const body=L?'gGbS':'gGbW',rim=L?'gGbSr':'gGbWr',edge=L?'#4c545b':'#140904',knob=L?'gGbSk':'gGbWk';
-  const grain=L?'':`<path d="M-9 -57C-13 -42 -17 -24 -23 -7M-2 -59C-4 -42 -6 -24 -8 -6M7 -58C9 -42 13 -24 18 -7M14 -55C18 -40 22 -24 27 -8" fill="none" stroke="#1a0c04" stroke-opacity=".32" stroke-width=".8"/>`;
+function cup(p,z,lift=0){// petit personnage folklorique nordique : robe en cloche, tête peinte, bonnet à pompon
+  const k=KZ[z],L=p===1;const body=L?'gGbS':'gGbW',rim=L?'gGbSr':'gGbWr',edge=L?'#4c545b':'#140904';
+  const paint=L?'#2d5b8e':'#a3302a',paint2=L?'#1d3f66':'#6e1d18',pom=L?'#e9eef2':'#f3e4cf';
+  const grain=L?'':`<path d="M-9 -57C-13 -42 -17 -24 -23 -7M7 -58C9 -42 13 -24 18 -7" fill="none" stroke="#1a0c04" stroke-opacity=".3" stroke-width=".8"/>`;
+  const flower=(x,y)=>`<circle cx="${x}" cy="${y-2.2}" r="1.5" fill="#fff"/><circle cx="${x+2.2}" cy="${y}" r="1.5" fill="#fff"/><circle cx="${x}" cy="${y+2.2}" r="1.5" fill="#fff"/><circle cx="${x-2.2}" cy="${y}" r="1.5" fill="#fff"/><circle cx="${x}" cy="${y}" r="1.1" fill="#f2c14e"/>`;
   return `<g transform="translate(0 ${-lift})"><g transform="scale(${k})"><ellipse cx="3" cy="${5+lift/k}" rx="42" ry="12" fill="url(#gGbSh)" opacity="${lift?.6:1}"/>
 <path d="M-35 0V-5A35 9 0 0 1 35 -5V0A35 9 0 0 1 -35 0Z" fill="url(#${rim})" stroke="${edge}" stroke-width="1.1"/>
 <path d="M-31 -5C-31 -16 -24 -20 -22 -34C-20 -50 -13 -58 -8 -60H8C13 -58 20 -50 22 -34C24 -20 31 -16 31 -5A31 7 0 0 1 -31 -5Z" fill="url(#${body})" stroke="${edge}" stroke-width="1.2"/>${grain}
-<path d="M-23.5 -27Q0 -21 23.5 -27" fill="none" stroke="#000" stroke-opacity="${L?.28:.45}" stroke-width="1.3"/><path d="M-23.2 -25.4Q0 -19.4 23.2 -25.4" fill="none" stroke="#fff" stroke-opacity="${L?.6:.18}" stroke-width="1"/>
-<path d="M-24.5 -20Q0 -14 24.5 -20" fill="none" stroke="#000" stroke-opacity="${L?.22:.4}" stroke-width="1.1"/>
-<path d="M-13.5 -52C-16.5 -38 -19.5 -22 -21.5 -10" fill="none" stroke="#fff" stroke-opacity="${L?.8:.28}" stroke-width="4" stroke-linecap="round"/><path d="M12 -50C15 -38 18 -24 20 -12" fill="none" stroke="#fff" stroke-opacity="${L?.28:.1}" stroke-width="2" stroke-linecap="round"/>
-<ellipse cx="0" cy="-60.5" rx="10.5" ry="3.6" fill="url(#${rim})" stroke="${edge}" stroke-width="1"/><ellipse cx="0" cy="-64.5" rx="6.5" ry="2.4" fill="url(#${rim})" stroke="${edge}" stroke-width=".9"/>
-<circle cx="0" cy="-74" r="10.5" fill="url(#${knob})" stroke="${edge}" stroke-width="1.1"/><ellipse cx="-3.4" cy="-77.6" rx="3.6" ry="2.6" fill="#fff" opacity="${L?.9:.4}"/></g></g>`}
+<path d="M-23.6 -31Q0 -25 23.6 -31L25.9 -17Q0 -10.5 -25.9 -17Z" fill="${paint}" stroke="${paint2}" stroke-width=".8"/>
+<path d="M-23.2 -29.2Q0 -23.2 23.2 -29.2M-25.3 -18.8Q0 -12.4 25.3 -18.8" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".9"/>
+${flower(-15,-22.5)}${flower(0,-20.2)}${flower(15,-22.5)}
+<path d="M0 -40.5C-1.2 -43.6 -6 -44.2 -6 -40.3C-6 -37.4 -2.6 -35.4 0 -33.2C2.6 -35.4 6 -37.4 6 -40.3C6 -44.2 1.2 -43.6 0 -40.5Z" fill="${paint}" stroke="#fff" stroke-width=".9"/>
+<path d="M-15 -45Q-11 -38 -4 -37M15 -45Q11 -38 4 -37" fill="none" stroke="${paint2}" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M-13.5 -52C-16.5 -40 -19.5 -24 -21.5 -10" fill="none" stroke="#fff" stroke-opacity="${L?.75:.25}" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="0" cy="-60.5" rx="10.5" ry="3.6" fill="${paint}" stroke="${paint2}" stroke-width="1"/>
+<circle cx="0" cy="-73" r="12" fill="url(#gGbSkin)" stroke="#9a6a48" stroke-width="1"/>
+<circle cx="-4.2" cy="-73.5" r="1.35" fill="#2a1a10"/><circle cx="4.2" cy="-73.5" r="1.35" fill="#2a1a10"/>
+<circle cx="-7" cy="-69.6" r="2.5" fill="#e98274" opacity=".55"/><circle cx="7" cy="-69.6" r="2.5" fill="#e98274" opacity=".55"/>
+<path d="M-2.6 -69Q0 -67 2.6 -69" fill="none" stroke="#7a3a2a" stroke-width="1" stroke-linecap="round"/>
+<path d="M-12.8 -75.5C-13 -87 -6 -92 0 -92C6 -92 13 -87 12.8 -75.5Q0 -80.5 -12.8 -75.5Z" fill="url(#${body})" stroke="${edge}" stroke-width="1"/>
+<path d="M-12.6 -76.4Q0 -81.6 12.6 -76.4" fill="none" stroke="${paint}" stroke-width="2.4"/>
+<path d="M-7 -87.5C-5 -90 -2 -91 1 -91" fill="none" stroke="#fff" stroke-opacity="${L?.8:.3}" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="0" cy="-94" r="3.6" fill="${pom}" stroke="${edge}" stroke-width=".8"/></g></g>`}
 let flip=false;const VI=vi=>flip?15-vi:vi;
 function bar(k,isMe){
   const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
   const label=mode==='local'?'':(isMe?'Toi':'Adversaire');
   const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="gblvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
-  return `<div class="av yav"><svg viewBox="-40 -86 80 100" aria-hidden="true">${cup(k,4)}</svg></div>
+  return `<div class="av yav"><svg viewBox="-42 -102 84 114" aria-hidden="true">${cup(k,4)}</svg></div>
 <div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Gobelets en réserve">${left(G,k)}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-gbk="${k}">${fmt(remain(G,k))}</span>`:''}`}
 let BKEY='',B1=null,B2=null,TR=null;
@@ -3771,8 +3785,8 @@ function render(){
   // réserves
   const row=k=>{const act=mt&&p===k,turnRow=G.status==='playing'&&p===k,n=left(G,k);
     const title=mode==='local'?nm(k):(k===s?'Tes gobelets':'Gobelets de l\'adversaire');
-    return `<div class="gbrow ${k===1?'gbS':'gbW'}${turnRow?' on':''}"><div class="gbhead"><svg viewBox="-40 -88 80 100" aria-hidden="true">${cup(k,3)}</svg><b>${esc(title)}</b><small>${n} restant${n>1?'s':''}</small></div><div class="gbst">${[0,1,2].map(j=>{const z=G.res[k][j];const on=sel&&sel.f==='r'&&sel.s===j&&p===k;
-      return `<button class="gbpc${on?' pend':''}" data-s="${j}" data-k="${k}" ${act&&z?'':'disabled'} aria-label="Pile ${j+1}, ${z} gobelet${z>1?'s':''}">${z?`<svg viewBox="-40 -88 80 100" aria-hidden="true">${cup(k,z,on?10:0)}</svg><em>${z}</em>`:'<i></i>'}</button>`}).join('')}</div></div>`};
+    return `<div class="gbrow ${k===1?'gbS':'gbW'}${turnRow?' on':''}"><div class="gbhead"><svg viewBox="-42 -102 84 114" aria-hidden="true">${cup(k,3)}</svg><b>${esc(title)}</b><small>${n} restant${n>1?'s':''}</small></div><div class="gbst">${[0,1,2].map(j=>{const z=G.res[k][j];const on=sel&&sel.f==='r'&&sel.s===j&&p===k;
+      return `<button class="gbpc${on?' pend':''}" data-s="${j}" data-k="${k}" ${act&&z?'':'disabled'} aria-label="Pile ${j+1}, ${z} gobelet${z>1?'s':''}">${z?`<svg viewBox="-42 -104 84 116" aria-hidden="true">${cup(k,z,on?10:0)}</svg><em>${z}</em>`:'<i></i>'}</button>`}).join('')}</div></div>`};
   const tr=row(tp)+row(bottom);if(tr!==TR){TR=tr;$('gbtray').innerHTML=tr}
   // statut
   let bb='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
