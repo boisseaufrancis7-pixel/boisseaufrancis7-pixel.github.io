@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v69</div>
+  <div id="ver" aria-hidden="true">v70</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -974,8 +974,9 @@ details li{margin:6px 0;color:#f0e4d4}
             <li>Chaque pièce avance en ligne droite, d'autant de cases qu'elle veut, sans sauter par-dessus les autres (comme une tour aux échecs).</li>
             <li>Seul le roi peut s'arrêter sur le trône (au centre) et sur les quatre coins. Les autres pièces peuvent traverser le trône quand il est vide.</li>
             <li>On capture une pièce en la prenant en sandwich entre deux des siennes, sur une ligne. Les coins, et le trône quand il est vide, comptent comme une pièce ennemie. Le roi peut aider à capturer.</li>
-            <li>Les défenseurs gagnent si le roi atteint un coin. Les attaquants gagnent s'ils entourent le roi des 4 côtés (ou de 3 côtés contre le trône), ou s'ils encerclent tous les défenseurs.</li>
-            <li>Celui qui ne peut plus bouger perd. Après 150 coups chacun, la partie est nulle.</li>
+            <li>Mur de boucliers : une rangée de 2 pièces ou plus collée au bord est prise d'un coup si on la bloque aux deux bouts (un coin peut servir de bout) et que chaque pièce a un ennemi juste devant elle. Le roi n'est jamais pris ainsi.</li>
+            <li>Les défenseurs gagnent si le roi atteint un coin, ou s'il tient un fort imprenable sur le bord (il peut encore bouger et aucune de ses pièces ne peut être prise). Les attaquants gagnent s'ils entourent le roi des 4 côtés (ou de 3 côtés contre le trône ; jamais sur le bord), ou s'ils encerclent tous les défenseurs.</li>
+            <li>Celui qui ne peut plus bouger perd. Une même position répétée 3 fois fait perdre les défenseurs. Après 150 coups chacun, la partie est nulle.</li>
           </ul>
         </details>
       </div>
@@ -3994,10 +3995,35 @@ const hostile=(b,n)=>isCorner(n)||(n===CEN&&b[CEN]===0);
 function play(b,i,j){const n=b.slice(),v=n[i],role=roleOf(v);n[j]=v;n[i]=0;const cap=[];
   for(let d=0;d<4;d++){const a=NB[j][d];if(a<0)continue;const t=n[a];if(!t||roleOf(t)===role||t===3)continue;const c=NB[a][d];if(c<0)continue;
     if((n[c]&&roleOf(n[c])===role)||hostile(n,c)){n[a]=0;cap.push(a)}}
+  shieldwall(n,j,role,cap);
   let king=null;
   if(v===3&&isCorner(j))king='escaped';
   else if(role===1){const k=n.indexOf(3);if(k>=0&&NB[k].includes(j)&&NB[k].every(a=>a>=0&&(n[a]===1||a===CEN)))king='captured'}
   return{b:n,cap,king}}
+// mur de boucliers : une rangée de 2 pièces ou plus le long du bord, prise des deux bouts (un coin peut servir de bout),
+// chaque pièce ayant une pièce ennemie juste devant elle. Le roi n'est jamais pris de cette façon.
+function shieldwall(n,j,role,cap){const[r,c]=RC(j);
+  const E=[];if(r===0)E.push({along:[[0,-1],[0,1]],inn:[1,0]});if(r===10)E.push({along:[[0,-1],[0,1]],inn:[-1,0]});if(c===0)E.push({along:[[-1,0],[1,0]],inn:[0,1]});if(c===10)E.push({along:[[-1,0],[1,0]],inn:[0,-1]});
+  const enemy=v=>v&&roleOf(v)!==role,friend=v=>v&&roleOf(v)===role;
+  for(const{along,inn}of E)for(const[dr,dc]of along){const row=[];let R2=r+dr,C2=c+dc;
+    while(R2>=0&&R2<=10&&C2>=0&&C2<=10&&enemy(n[IX(R2,C2)])){row.push(IX(R2,C2));R2+=dr;C2+=dc}
+    if(row.length<2||R2<0||R2>10||C2<0||C2>10)continue;const end=IX(R2,C2);
+    if(!(friend(n[end])||isCorner(end)))continue;
+    if(!row.every(i=>{const[a,b]=RC(i);return friend(n[IX(a+inn[0],b+inn[1])])}))continue;
+    for(const i of row)if(n[i]!==3){n[i]=0;cap.push(i)}}}
+// fort sur le bord : le roi touche le bord, peut bouger, et les défenseurs qui l'entourent ne peuvent pas être pris
+function exitFort(b){const k=b.indexOf(3);if(k<0)return false;const[kr,kc]=RC(k);if(!(kr===0||kr===10||kc===0||kc===10))return false;
+  if(!pieceMoves(b,k).length)return false;
+  const inR=new Uint8Array(121),q=[k];inR[k]=1;const wall=new Set();
+  let size=1;while(q.length){const i=q.pop();for(const a of NB[i]){if(a<0||inR[a])continue;const v=b[a];if(v===1)return false;if(v===2){wall.add(a);continue}if(isCorner(a))return false;inR[a]=1;q.push(a);if(++size>24)return false}}
+  if(!wall.size)return false;
+  // une pièce est imprenable si, sur chaque axe, au moins un côté est le bord, l'intérieur du fort ou une autre pièce imprenable
+  const S=new Set();for(let i=0;i<121;i++)if(b[i]===2)S.add(i);
+  const safeSide=a=>a<0||inR[a]||S.has(a);let changed=true;
+  while(changed){changed=false;for(const w of[...S]){const[up,down,left,right]=NB[w];if(!(safeSide(up)||safeSide(down))||!(safeSide(left)||safeSide(right))){S.delete(w);changed=true}}}
+  for(const w of wall)if(!S.has(w))return false;
+  return true}
+const hashB=b=>{let h=2166136261;for(let i=0;i<121;i++){h^=b[i];h=Math.imul(h,16777619)}return h>>>0};
 function encircled(b){// les attaquants ont-ils enfermé tous les défenseurs loin des bords ?
   const seen=new Uint8Array(121),q=[];for(let i=0;i<121;i++)if(b[i]>=2){q.push(i);seen[i]=1}
   while(q.length){const i=q.pop();const[r,c]=RC(i);if(r===0||r===10||c===0||c===10)return false;for(const a of NB[i])if(a>=0&&!seen[a]&&b[a]!==1){seen[a]=1;q.push(a)}}
@@ -4010,6 +4036,10 @@ function apply(G,i,j){const p=G.turn,o=3-p,role=roleP(G,p);const r=play(G.b,i,j)
   if(r.king==='escaped')return{...n,status:'done',winner:p,reason:'corner'};
   if(r.king==='captured')return{...n,status:'done',winner:p,reason:'king'};
   if(role===1&&encircled(r.b))return{...n,status:'done',winner:p,reason:'ring'};
+  if(role===2&&exitFort(r.b))return{...n,status:'done',winner:p,reason:'fort'};
+  // répétitions : une même position pour la 3e fois fait perdre les défenseurs (règle de Copenhague)
+  const hk=hashB(r.b)*2+(role===1?0:1),rep=(G.rep||[]).concat(hk).slice(-60);n.rep=rep;
+  if(rep.filter(x=>x===hk).length>=3){const def=role===2?p:o;return{...n,status:'done',winner:3-def,reason:'repeat'}}
   if(!moves(r.b,3-role).length)return{...n,status:'done',winner:p,reason:'stuck'};
   if(n.ply>=MAXPLY)return{...n,status:'done',winner:0,reason:'draw'};
   return{...n,turn:o}}
@@ -4062,7 +4092,8 @@ function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé a
 function aiCore(G){const role=roleP(G,G.turn),b=G.b,lvl=G.lvl|0;
   const ms=moves(b,role).sort(()=>Math.random()-.5);if(!ms.length)return null;
   const res=ms.map(m=>{const r=play(b,m[0],m[1]);return{m,r}});
-  const win=res.find(x=>(role===2&&x.r.king==='escaped')||(role===1&&x.r.king==='captured')||(role===1&&encircled(x.r.b)));if(win)return win.m;
+  const win=res.find(x=>(role===2&&(x.r.king==='escaped'||exitFort(x.r.b)))||(role===1&&x.r.king==='captured')||(role===1&&encircled(x.r.b)));if(win)return win.m;
+  if(role===2&&G.rep&&G.rep.length){const bad=x=>{const hk=hashB(x.r.b)*2+1;return G.rep.filter(y=>y===hk).length>=2};const ok=res.filter(x=>!bad(x));if(ok.length&&ok.length<res.length){res.length=0;res.push(...ok)}}
   // coups qui laissent l'adversaire gagner tout de suite
   const loses=x=>moves(x.r.b,3-role).some(([i,j])=>{const r=play(x.r.b,i,j);return role===1?r.king==='escaped':r.king==='captured'});
   if(lvl===0){if(Math.random()<.8){const sf=res.filter(x=>!loses(x));if(sf.length)return sf[0].m}return res[0].m}
@@ -4227,7 +4258,7 @@ function render(){
   else if(G.status==='done'&&G.reason==='resign'){const L=3-G.winner;b=mode==='local'?nm(L)+' abandonne':(L===s?'Tu as abandonné':nm(L)+' a abandonné');sub=mode==='local'?nm(G.winner)+' gagne la partie.':(G.winner===s?'Tu gagnes la partie.':nm(G.winner)+' gagne la partie.')}
   else if(G.status==='done'&&G.reason==='time'){const L=3-G.winner;b='Temps écoulé ! '+win(G.winner);sub=(mode!=='local'&&L===s?'Tu n\'as':nm(L)+' n\'a')+' plus de temps.'}
   else if(G.status==='done'&&G.reason==='draw'){b='Partie nulle';sub='150 coups chacun sans vainqueur.'}
-  else if(G.status==='done'){b=win(G.winner);sub={corner:'Le roi s\'est échappé par un coin.',king:'Le roi est encerclé et capturé.',ring:'Les défenseurs sont encerclés.',stuck:'L\'adversaire ne peut plus bouger.'}[G.reason]||''}
+  else if(G.status==='done'){b=win(G.winner);sub={corner:'Le roi s\'est échappé par un coin.',king:'Le roi est encerclé et capturé.',ring:'Les défenseurs sont encerclés.',stuck:'L\'adversaire ne peut plus bouger.',fort:'Le roi tient un fort imprenable sur le bord.',repeat:'Même position 3 fois : les défenseurs perdent.'}[G.reason]||''}
   else if(!mt){b=`${nm(p)} joue…`;sub=mode==='ai'?'L\'ordi réfléchit.':'Patience, c\'est son tour.'}
   else if(sel<0){b=(mode==='local'?nm(p)+' : ':'')+'À toi de jouer';sub=roleP(G,p)===2?'Mène le roi jusqu\'à un coin.':'Encercle le roi des 4 côtés.'}
   else{b='Où va cette pièce ?';sub='Touche une case libre en ligne droite, ou une autre pièce.'}
