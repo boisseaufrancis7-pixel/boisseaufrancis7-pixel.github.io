@@ -21,7 +21,7 @@
 .trblk{display:grid;gap:6px;margin:4px 0 14px;text-align:left}
 .trblk div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 11px;font-size:13px}
 .trblk div{align-items:center}.trblk span{white-space:nowrap}.trblk b{color:#e9cf9e;font-weight:600;text-align:right}
-.trbox input{width:100%;box-sizing:border-box;margin:2px 0 12px}
+.trbox input{width:100%;box-sizing:border-box;margin:2px 0 12px}.trtc{margin:0 0 6px;grid-template-columns:repeat(4,minmax(0,1fr))}.trtc button{font-size:12.5px}
 .trbox .go,.trbox .ghost{width:100%;margin-top:8px}
 .trbox .go{background:#a8262d;box-shadow:0 3px 0 #6e171c}
 .trlink{background:none;border:0;color:#cdb592;font:inherit;font-size:13px;margin-top:12px;padding:6px;text-decoration:underline;text-underline-offset:3px;min-height:0;box-shadow:none}
@@ -429,7 +429,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v60</div>
+  <div id="ver" aria-hidden="true">v61</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1386,9 +1386,9 @@ function show(v){$('hdr').hidden=true;APP.go(v==='lobby'?'lobby':'game')}
 function openAI(lvl,saved){mode='ai';gid=null;pendP=pendC=-1;
   store.set('quarto.lvl',String(lvl));
   G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};G.p2={name:'Adversaire'};show('game');render();maybeAI()}
-window.QRT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}}};
+window.QRT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}}};
 document.addEventListener('change',e=>{if(e.target.id==='lvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quarto.lvl',e.target.value);render()}});
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('tcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');const o=$('tcInfo');if(o)o.textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 drawTc();
 $('tcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
@@ -1763,7 +1763,7 @@ $('yacts').addEventListener('click',e=>{const id=e.target.id;
 });
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('pylos.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ytcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ytcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('yLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -1856,7 +1856,7 @@ setInterval(()=>{
 
 
 /* ---------- démarrage ---------- */
-window.PYL={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('yresume').hidden=!savedAI();renderList()}};
+window.PYL={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('yresume').hidden=!savedAI();renderList()}};
 PYL.lobby();
 (async()=>{
   const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
@@ -2117,7 +2117,7 @@ $('racts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='rrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quoridor.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('rtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('rtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('rLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -2191,7 +2191,7 @@ setInterval(()=>{if(!G||!G.tc||$('rgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QRD={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('rresume').hidden=!savedAI();renderList()}};
+window.QRD={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('rresume').hidden=!savedAI();renderList()}};
 QRD.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('rcreate').disabled=true;$('rjoin').disabled=true;return}
@@ -2361,7 +2361,7 @@ $('xrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quixo.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('xtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('xtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('xLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -2433,7 +2433,7 @@ setInterval(()=>{if(!G||!G.tc||$('xgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QXO={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('xresume').hidden=!savedAI();renderList()}};
+window.QXO={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('xresume').hidden=!savedAI();renderList()}};
 QXO.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('xcreate').disabled=true;$('xjoin').disabled=true;return}
@@ -2630,7 +2630,7 @@ $('krs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qomet.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ktcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ktcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('kLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -2704,7 +2704,7 @@ setInterval(()=>{if(!G||!G.tc||$('kgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QMT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('kresume').hidden=!savedAI();renderList()}};
+window.QMT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('kresume').hidden=!savedAI();renderList()}};
 QMT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('kcreate').disabled=true;$('kjoin').disabled=true;return}
@@ -2861,7 +2861,7 @@ $('nrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quantik.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ntcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ntcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('nLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -2930,7 +2930,7 @@ setInterval(()=>{if(!G||!G.tc||$('ngame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QNT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('nresume').hidden=!savedAI();renderList()}};
+window.QNT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('nresume').hidden=!savedAI();renderList()}};
 QNT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ncreate').disabled=true;$('njoin').disabled=true;return}
@@ -3125,7 +3125,7 @@ $('wrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);clearTimeout(animT);anim=null;const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qawale.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('wtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('wtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('wLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -3202,7 +3202,7 @@ setInterval(()=>{if(!G||!G.tc||$('wgame').hidden)return;
   if(G.status==='playing'&&!anim&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;stopAll();commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QWL={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('wresume').hidden=!savedAI();renderList()}};
+window.QWL={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('wresume').hidden=!savedAI();renderList()}};
 QWL.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('wcreate').disabled=true;$('wjoin').disabled=true;return}
@@ -3413,7 +3413,7 @@ $('ctrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('cathedral.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('cttcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('cttcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('ctLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -3491,7 +3491,7 @@ setInterval(()=>{if(!G||!G.tc||$('ctgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.CTH={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('ctresume').hidden=!savedAI();renderList()}};
+window.CTH={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('ctresume').hidden=!savedAI();renderList()}};
 CTH.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ctcreate').disabled=true;$('ctjoin').disabled=true;return}
@@ -3692,7 +3692,7 @@ $('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('squadro.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('stcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('stcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -3768,7 +3768,7 @@ setInterval(()=>{if(!G||!G.tc||$('sgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.SQD={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('sresume').hidden=!savedAI();renderList()}};
+window.SQD={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('sresume').hidden=!savedAI();renderList()}};
 SQD.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('screate').disabled=true;$('sjoin').disabled=true;return}
@@ -3985,7 +3985,7 @@ $('gbrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
 
 /* ---------- menu ---------- */
-let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tc0?0:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
+let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('gobblet.lvl')??'2')||0));
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('gbtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('gbtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
 function drawLv(){$('gbLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
@@ -4052,7 +4052,7 @@ setInterval(()=>{if(!G||!G.tc||$('gbgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.GBT={open(l,s,t,nm){window.__tc0=1;try{openAI(l,s)}finally{window.__tc0=0}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('gbresume').hidden=!savedAI();renderList()}};
+window.GBT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('gbresume').hidden=!savedAI();renderList()}};
 GBT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('gbcreate').disabled=true;$('gbjoin').disabled=true;return}
@@ -4069,7 +4069,7 @@ const MOD={quarto:'QRT',pylos:'PYL',quoridor:'QRD',quixo:'QXO',qomet:'QMT',quant
 const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e'};
 const LVN=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const BLK=[[0,1,2],[2,3,4],[4,5,6],[5,6,7]],N=20,K='trn';
-const RN={w:'Victoire',l:'Défaite',d:'Match nul'};
+const RN={w:'Victoire',l:'Défaite',d:'Match nul'};const TCN=['Sans limite','3 min','5 min','10 min'];let pickT=0;
 const TROPHY='<svg viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.6 2.6 0 0 0 3 3.8M17 6h2.5a2.6 2.6 0 0 1-3 3.8M12 13.5v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z"/></svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -4080,7 +4080,7 @@ const save=()=>ls.set(K,S?JSON.stringify(S):null);
 const tag=()=>S.tag+'-'+S.i;
 function make(name){const gs=Object.keys(GN),list=[];let prev='';
   for(let i=0;i<N;i++){let g;do{g=gs[Math.random()*gs.length|0]}while(g===prev);prev=g;const b=BLK[i/5|0];list.push({g,l:b[Math.random()*b.length|0],r:null})}
-  return{tag:'t'+Date.now().toString(36),name,i:0,phase:'draw',list}}
+  return{tag:'t'+Date.now().toString(36),name,tc:pickT,i:0,phase:'draw',list}}
 const tally=()=>{const t={w:0,l:0,d:0};for(const m of S.list)if(m.r)t[m.r]++;return t};
 const talHtml=()=>{const t=tally();return`<div class="trtal"><span><b>${t.w}</b>Victoires</span><span><b>${t.l}</b>Défaites</span><span><b>${t.d}</b>Nulles</span></div>`};
 const listHtml=(all)=>{const rows=S.list.map((m,i)=>(!all&&!m.r)?'':`<li class="${i===S.i&&!all?'cur':''}" style="--f:${FELT[m.g]}"><span class="k">${i+1}</span><span class="dot"></span><span>${GN[m.g]}</span><span class="lv2">${LVN[m.l]}</span><span class="r ${m.r||''}">${m.r?RN[m.r]:'—'}</span></li>`).join('');return rows?`<ul class="trlist">${rows}</ul>`:''};
@@ -4088,19 +4088,20 @@ const askHtml=()=>ask?`<div class="trask">Abandonner tout le tournoi ?<div><butt
 function logo(g){const src=document.querySelector('#'+APP.menus[g]+' .brand > div');if(!src)return'';const c=src.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return c.innerHTML}
 function card(m,i,open){return`<div class="trcard${open?' on':''}" id="trcard" style="--f:${FELT[m.g]}"><div class="trflip">
   <div class="trface trback"><div class="em">${TROPHY}</div></div>
-  <div class="trface trfront"><span class="n">Affrontement ${i+1} sur ${N}</span><div class="lg">${logo(m.g)}</div><span class="gn">${GN[m.g]}</span><span class="lvn">${LVN[m.l]}</span><span class="trpips">${LVN.map((_,k)=>`<i class="${k<=m.l?'f':''}"></i>`).join('')}</span></div></div></div>`}
+  <div class="trface trfront"><span class="n">Affrontement ${i+1} sur ${N}</span><div class="lg">${logo(m.g)}</div><span class="gn">${GN[m.g]}</span><span class="lvn">${LVN[m.l]}</span><span class="n">${TCN[S.tc|0]}</span><span class="trpips">${LVN.map((_,k)=>`<i class="${k<=m.l?'f':''}"></i>`).join('')}</span></div></div></div>`}
 function view(v){
   const box=$('trbox');clearTimeout(tm);
   if(!S&&v!=='start')v='start';
   let h='';
-  if(v==='start'){const nm=ls.get('trn.name')||ls.get('quarto.name')||'';
+  if(v==='start'){const nm=ls.get('trn.name')||ls.get('quarto.name')||'';pickT=Math.min(3,Math.max(0,parseInt(ls.get('trn.tc')??'0')||0));
     h=`<p class="trkick">Tournoi</p><h2>20 affrontements</h2>
     <p class="trtxt">Le jeu est tiré au hasard. L'ordi devient plus fort tous les 5 affrontements.</p>
     <div class="trblk"><div><span>Affrontements 1 à 5</span><b>Débutant à Moyen</b></div><div><span>Affrontements 6 à 10</span><b>Moyen à Difficile</b></div><div><span>Affrontements 11 à 15</span><b>Difficile à Expert</b></div><div><span>Affrontements 16 à 20</span><b>Très difficile à Grand maître</b></div></div>
     <label class="lbl" for="trname" style="display:block;text-align:left">Ton nom</label><input id="trname" maxlength="20" placeholder="Ex. Francis" autocomplete="nickname" value="${esc(nm)}">
+    <p class="lbl" style="text-align:left;margin:0 0 6px">Temps de partie</p><div class="sttabs trtc">${TCN.map((n,i)=>`<button data-tt="${i}" aria-pressed="${i===pickT}">${n}</button>`).join('')}</div>
     <button class="go big" data-a="new">Commencer le tournoi</button><button class="ghost" data-a="close">Retour au menu</button>`}
   else if(v==='draw'||v==='resume'){const m=S.list[S.i];
-    h=`<p class="trkick">Tournoi de ${esc(S.name)}</p><h2>${v==='draw'?'Tirage':'Partie en cours'}</h2>${card(m,S.i,v==='resume')}
+    h=`<p class="trkick">Tournoi de ${esc(S.name)} · ${TCN[S.tc|0].toLowerCase()}</p><h2>${v==='draw'?'Tirage':'Partie en cours'}</h2>${card(m,S.i,v==='resume')}
     <button class="go big" data-a="play">${v==='draw'?'Jouer':'Reprendre la partie'}</button>${S.i?talHtml():''}<button class="ghost" data-a="close">Retour au menu</button>${askHtml()}`}
   else if(v==='result'){const m=S.list[S.i],last=S.i>=N-1;
     h=`<p class="trkick">Tournoi de ${esc(S.name)} · ${S.i+1} sur ${N}</p><p class="trres ${m.r}">${RN[m.r]}</p><p class="trsub">${GN[m.g]} · ${LVN[m.l]}</p>${talHtml()}${listHtml(false)}
@@ -4117,12 +4118,13 @@ function play(){const m=S.list[S.i],mod=window[MOD[m.g]];if(!mod||!mod.open)retu
   let saved=null;if(S.phase==='play'){try{const x=JSON.parse(ls.get(m.g+'.ai')||'null');if(x&&x.trn===tag()&&x.status==='playing')saved=x}catch(e){}}
   S.phase='play';save();hide();
   const lk=m.g+'.lvl',old=ls.get(lk);document.body.classList.add('trn');
-  try{mod.open(m.l,saved,tag(),S.name)}finally{ls.set(lk,old)}
+  try{mod.open(m.l,saved,tag(),S.name,S.tc|0)}finally{ls.set(lk,old)}
   label()}
 function label(){const t=!S?'20 parties contre l\'ordi':S.phase==='end'?'Terminé : le bilan':`En cours : ${S.i+1} sur ${N}`;
   document.querySelectorAll('.trnbtn small').forEach(e=>e.textContent=t)}
 document.addEventListener('click',e=>{
   if(e.target.closest('.trnbtn')){open();return}
+  const tt=e.target.closest('#trn [data-tt]');if(tt){pickT=+tt.dataset.tt;ls.set('trn.tc',String(pickT));document.querySelectorAll('#trn [data-tt]').forEach(b=>b.setAttribute('aria-pressed',b===tt));return}
   if(e.target.closest('#trnpill')){view(S&&S.phase==='end'?'end':'result');return}
   if(e.target.closest('#trcard')){$('trcard').classList.add('on');return}
   const b=e.target.closest('#trn [data-a]');if(!b){if(e.target.id==='trn'&&$('trbox').dataset.v!=='draw'){} return}
@@ -4177,7 +4179,7 @@ window.STAT=function(kind,G,mode,side,gid){try{
     const on=String(G['p'+(3-side)]?.name||'?').trim().slice(0,20)||'?';add(D.opp[on]=D.opp[on]||T(),r);save()}
 }catch(e){}};
 window.STATT=function(S){try{if(!S||S.counted)return;S.counted=1;const r=T(),blk=[T(),T(),T(),T()];
-  S.list.forEach((m,i)=>{if(m.r){r[m.r]++;blk[i/5|0][m.r]++}});D.tour.push({at:Date.now(),name:S.name,...r,blk});if(D.tour.length>200)D.tour=D.tour.slice(-200);save()}catch(e){}};
+  S.list.forEach((m,i)=>{if(m.r){r[m.r]++;blk[i/5|0][m.r]++}});D.tour.push({at:Date.now(),name:S.name,tc:S.tc|0,...r,blk});if(D.tour.length>200)D.tour=D.tour.slice(-200);save()}catch(e){}};
 const sum=o=>{const t=T();for(const v of Object.values(o||{})){t.w+=v.w||0;t.l+=v.l||0;t.d+=v.d||0}return t};
 const pct=t=>{const n=t.w+t.l+t.d;return n?Math.round(100*t.w/n)+' %':'—'};
 const bil=t=>`${t.w} V · ${t.l} D · ${t.d} N`;
@@ -4190,7 +4192,7 @@ function body(){
     const bk=[0,1,2,3].map(i=>{const t=T();for(const x of L){const b=x.blk?.[i];if(b){t.w+=b.w;t.l+=b.l;t.d+=b.d}}return t});
     return`<div class="trtal"><span><b>${L.length}</b>Tournois</span><span><b>${best}/20</b>Meilleur</span><span><b>${avg}</b>Moyenne</span></div>
     <p class="stlbl">Victoires par bloc</p><div class="stbars">${bk.map((t,i)=>{const n=t.w+t.l+t.d,p=n?Math.round(100*t.w/n):0;return`<div><span>${i*5+1} à ${i*5+5} · ${BLKN[i]}</span><b>${n?p+' %':'—'}</b><i style="--p:${p}%"></i></div>`}).join('')}</div>
-    <p class="stlbl">Derniers tournois</p><ul class="trlist">${L.slice(-15).reverse().map(t=>`<li class="st3"><span class="lv2">${new Date(t.at).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})}</span><span>${esc(t.name)}</span><span class="r ${t.w>=t.l?'w':'l'}">${bil(t)}</span></li>`).join('')}</ul>`}
+    <p class="stlbl">Derniers tournois</p><ul class="trlist">${L.slice(-15).reverse().map(t=>`<li class="st3"><span class="lv2">${new Date(t.at).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})}</span><span>${esc(t.name)}${t.tc?' · '+['','3 min','5 min','10 min'][t.tc]:''}</span><span class="r ${t.w>=t.l?'w':'l'}">${bil(t)}</span></li>`).join('')}</ul>`}
   if(tab===1){const gs=Object.keys(GN).filter(g=>D.ai[g]);if(!gs.length)return empty('Aucune partie libre contre l\'ordi pour l\'instant. Joue une partie avec « Jouer une partie » et elle sera comptée ici.');
     const tot=T();gs.forEach(g=>{const t=sum(D.ai[g]);tot.w+=t.w;tot.l+=t.l;tot.d+=t.d});
     return tal(tot,`<span><b>${pct(tot)}</b>Gagnées</span>`)+gs.map(g=>{const a=D.ai[g],lvs=Object.keys(a).map(Number).sort((x,y)=>x-y),beat=lvs.filter(l=>a[l].w).pop();
