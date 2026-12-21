@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v66</div>
+  <div id="ver" aria-hidden="true">v67</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -4126,7 +4126,15 @@ function knotSq(cx,cy,s){const r=s*.16,d=s*.14;return`<g transform="translate(${
  <g fill="none" stroke="rgba(255,220,170,.2)" stroke-width=".8" transform="translate(.5 .6)">${[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<circle r="${s*.36}"/></g></g>`}
 const K=40,FR=26;
 
+
+// transforme un dessin de plateau en image toute faite (PNG) : le téléphone n'a plus à redessiner les gravures pendant les animations
+function bgImage(svg,W,H,id){const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg>`);
+  try{const im=new Image();im.onload=()=>{try{const k=2.5,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.drawImage(im,0,0,W*k,H*k);const png=c.toDataURL('image/png');const e=document.getElementById(id);if(e)e.setAttribute('href',png);window['__'+id]=png}catch(e){}};im.src=url}catch(e){}
+  return`<image id="${id}" href="${window['__'+id]||url}" x="0" y="0" width="${W}" height="${H}"/>`}
+const HFBGDEFS=`<linearGradient id="hfOak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6a40"/><stop offset=".5" stop-color="#8a5c35"/><stop offset="1" stop-color="#7a4f2c"/></linearGradient><linearGradient id="hfOakD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3820"/><stop offset="1" stop-color="#3b2312"/></linearGradient><pattern id="hfGr" width="70" height="11" patternUnits="userSpaceOnUse"><path d="M0 5.5 Q17 3 35 5.5 T70 5.5" stroke="rgba(40,20,5,.16)" stroke-width="1.3" fill="none"/><path d="M0 9.6 Q24 8 48 9.6 T70 9.2" stroke="rgba(255,230,190,.07)" stroke-width="1" fill="none"/></pattern>`;
 const PX=i=>{const[r,c]=RC(i);return[FR+c*K+K/2,FR+r*K+K*.88]};
+// on prépare l'image du plateau d'avance, quand le téléphone ne fait rien
+try{(self.requestIdleCallback||((f)=>setTimeout(f,1500)))(()=>{if(!window.__hfbgimg){const S=K*11+FR*2;bgImage(`<defs>${HFBGDEFS}</defs>`+bg(),S,S,'hfbgimg')}},{timeout:5000})}catch(e){}
 let BG=null;function bg(){if(BG)return BG;const S=K*11+FR*2;let h=`<rect width="${S}" height="${S}" rx="14" fill="url(#hfOakD)"/><rect width="${S}" height="${S}" rx="14" fill="url(#hfGr)"/>
  <rect x="1.5" y="1.5" width="${S-3}" height="${S-3}" rx="12" fill="none" stroke="rgba(255,220,170,.18)" stroke-width="1"/>`;
  h+=runes(FR,4,K*11,true)+runes(FR,S-14,K*11,true)+runes(4,FR,K*11,false)+runes(S-14,FR,K*11,false);
@@ -4152,6 +4160,7 @@ const USE={1:'hfPA',2:'hfPD',3:'hfPK'};
 // chaque figurine devient une image toute faite : bien plus léger à afficher que 37 dessins détaillés
 const GRAD=`<defs><linearGradient id="hfGo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a28"/><stop offset=".35" stop-color="#f6d98e"/><stop offset=".65" stop-color="#ddb262"/><stop offset="1" stop-color="#8e5f22"/></linearGradient><linearGradient id="hfIv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb894"/><stop offset=".35" stop-color="#f7efde"/><stop offset=".7" stop-color="#ebdfc6"/><stop offset="1" stop-color="#b9a27a"/></linearGradient><linearGradient id="hfBr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a14"/><stop offset=".35" stop-color="#a8703f"/><stop offset=".65" stop-color="#8a5630"/><stop offset="1" stop-color="#3e2210"/></linearGradient><radialGradient id="hfSh" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="rgba(0,0,0,.5)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>`;
 const IMG={};for(const[v,k,L,f]of[[1,'a',false,-1],[2,'d',true,1],[3,'k',true,1]])IMG[v]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -104 68 114" width="136" height="228">${GRAD}${viking(k,L,f)}</svg>`);
+
 const fig=(v,x,y,extra='')=>{const s=v===3?.64:.57;return(v===3?`<ellipse cx="${x}" cy="${(y-1).toFixed(1)}" rx="17" ry="5.5" fill="#1a0b04" opacity=".6"/><ellipse cx="${x}" cy="${(y-1).toFixed(1)}" rx="17" ry="5.5" fill="none" stroke="#c9a45c" stroke-opacity=".55" stroke-width="1.2"/>`:'')+`<image href="${IMG[v]}" x="${(x-34*s).toFixed(1)}" y="${(y-104*s).toFixed(1)}" width="${(68*s).toFixed(1)}" height="${(114*s).toFixed(1)}" ${extra}/>`};
 const miniFig=v=>`<svg viewBox="-30 -112 60 120" aria-hidden="true"><use href="#${USE[v]}"/></svg>`;
 
@@ -4186,13 +4195,13 @@ function bar(k,isMe){
   return `<div class="av hfav">${miniFig(roleP(G,k)===1?1:3)}</div>
 <div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span>${t?`<span class="rc">${t} pris</span>`:''}</span>${lvl?`<small>${RN(k)} · ${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-hfk="${k}">${fmt(remain(G,k))}</span>`:''}`}
-let animKey='';
+let animKey='',hfAnim=null;
 function render(){
   if(!G)return;
   const s=side()||1,mt=myTurn()&&!busy,p=G.turn;
   const bottom=mode==='local'?(G.att===1?2:1):s,top=3-bottom;
   $('hftop').innerHTML=bar(top,false);$('hfbot').innerHTML=bar(bottom,true);
-  if(!$('hfdyn')){$('hfbd').innerHTML=`<g>${bg()}</g><g id="hfdyn"></g>`}
+  if(!$('hfdyn')){const S=K*11+FR*2;$('hfbd').innerHTML=bgImage(`<defs>${HFBGDEFS}</defs>`+bg(),S,S,'hfbgimg')+`<g id="hfdyn"></g>`}
   let h='';
   if(G.last){const[x,y]=PX(G.last.i);h+=`<circle cx="${x}" cy="${y-K*.38}" r="4" fill="rgba(240,213,138,.55)"/>`}
   for(const c of G.cap||[]){const[x,y]=PX(c);h+=`<g class="hfgone">${fig(G.last&&roleOf(G.b[G.last.j])===1?2:1,x,y)}</g>`}
@@ -4205,11 +4214,14 @@ function render(){
   $('hfdyn').innerHTML=h;
   // glissement de la pièce jouée
   const ak=(gid||mode)+':'+(G.ply|0);
-  if(G.last&&animKey&&ak!==animKey&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const[x0,y0]=PX(G.last.i),[x1,y1]=PX(G.last.j);const g=$('hfdyn').querySelector(`[data-i="${G.last.j}"]`);
-    if(g)g.animate([{transform:`translate(${x0-x1}px,${y0-y1}px)`},{transform:'translate(0,0)'}],{duration:Math.min(520,180+Math.hypot(x1-x0,y1-y0)*.9),easing:'cubic-bezier(.3,.7,.3,1)'});
-    for(const e of $('hfdyn').querySelectorAll('.hfgone'))e.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:700,fill:'forwards'})}
-  else for(const e of $('hfdyn').querySelectorAll('.hfgone'))e.style.opacity=0;
+  if(G.last&&animKey&&ak!==animKey)hfAnim={ak,t0:performance.now()};
   animKey=ak;
+  const el=hfAnim&&hfAnim.ak===ak?performance.now()-hfAnim.t0:1e9;
+  if(G.last&&el<700&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const[x0,y0]=PX(G.last.i),[x1,y1]=PX(G.last.j);const g=$('hfdyn').querySelector(`[data-i="${G.last.j}"]`);
+    const D=Math.min(520,180+Math.hypot(x1-x0,y1-y0)*.9);
+    if(g&&el<D){const a=g.animate([{transform:`translate(${x0-x1}px,${y0-y1}px)`},{transform:'translate(0,0)'}],{duration:D,easing:'cubic-bezier(.3,.7,.3,1)'});a.currentTime=el}
+    for(const e of $('hfdyn').querySelectorAll('.hfgone')){const a=e.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:700,fill:'forwards'});a.currentTime=el}}
+  else for(const e of $('hfdyn').querySelectorAll('.hfgone'))e.style.opacity=0;
   // statut
   let b='',sub='';const win=k=>mode==='local'?RN(k)+' : '+nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
@@ -4456,9 +4468,17 @@ let BG=null;function bg(){if(BG)return BG;const W=CW*3+FS*2,H=CH*10+FS*2+FT,GX=F
 <linearGradient id="seSy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#5f3a1c"/></linearGradient>
 <pattern id="seGr" width="70" height="11" patternUnits="userSpaceOnUse"><path d="M0 5.5 Q17 3 35 5.5 T70 5.5" stroke="rgba(40,20,5,.16)" stroke-width="1.3" fill="none"/><path d="M0 9.6 Q24 8 48 9.6 T70 9.2" stroke="rgba(255,230,190,.07)" stroke-width="1" fill="none"/></pattern>
 <g id="seP1">${pharaoh(false,-1)}</g><g id="seP2">${pharaoh(true,1)}</g></defs></svg>`;document.body.appendChild(d)}
+
+// transforme un dessin de plateau en image toute faite (PNG) : le téléphone n'a plus à redessiner les gravures pendant les animations
+function bgImage(svg,W,H,id){const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg>`);
+  try{const im=new Image();im.onload=()=>{try{const k=2.5,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.drawImage(im,0,0,W*k,H*k);const png=c.toDataURL('image/png');const e=document.getElementById(id);if(e)e.setAttribute('href',png);window['__'+id]=png}catch(e){}};im.src=url}catch(e){}
+  return`<image id="${id}" href="${window['__'+id]||url}" x="0" y="0" width="${W}" height="${H}"/>`}
+const SEBGDEFS=`<linearGradient id="seAc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c890"/><stop offset="1" stop-color="#d2ab6c"/></linearGradient><linearGradient id="seSy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#5f3a1c"/></linearGradient><pattern id="seGr" width="70" height="11" patternUnits="userSpaceOnUse"><path d="M0 5.5 Q17 3 35 5.5 T70 5.5" stroke="rgba(40,20,5,.16)" stroke-width="1.3" fill="none"/><path d="M0 9.6 Q24 8 48 9.6 T70 9.2" stroke="rgba(255,230,190,.07)" stroke-width="1" fill="none"/></pattern>`;
 const PX=n=>{const[x,y]=cellXY(n);return[x+CW/2,y+CH*.94]};
+try{(self.requestIdleCallback||((f)=>setTimeout(f,1500)))(()=>{if(!window.__sebgimg){const W=CW*3+FS*2,H=CH*10+FS*2+FT;bgImage(`<defs>${SEBGDEFS}</defs>`+bg(),W,H,'sebgimg')}},{timeout:5000})}catch(e){}
 const GRAD=`<defs><linearGradient id="seEb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e0805"/><stop offset=".35" stop-color="#3d2b20"/><stop offset=".6" stop-color="#2a1c13"/><stop offset="1" stop-color="#0b0604"/></linearGradient><linearGradient id="seCd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f5a2c"/><stop offset=".35" stop-color="#e2b27a"/><stop offset=".65" stop-color="#cf9a5e"/><stop offset="1" stop-color="#83501f"/></linearGradient><radialGradient id="seSh" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="rgba(0,0,0,.5)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>`;
 const IMG={1:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -100 72 110" width="144" height="220">${GRAD}${pharaoh(false,-1)}</svg>`),2:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -100 72 110" width="144" height="220">${GRAD}${pharaoh(true,1)}</svg>`)};
+
 const fig=(p,x,y)=>{const s=.6;return`<image href="${IMG[p]}" x="${(x-36*s).toFixed(1)}" y="${(y-100*s).toFixed(1)}" width="${(72*s).toFixed(1)}" height="${(110*s).toFixed(1)}"/>`};
 const miniFig=p=>`<svg viewBox="-30 -100 60 108" aria-hidden="true"><use href="#seP${p}"/></svg>`;
 function sticksSvg(G,live){const s=G.sticks||[false,false,false,false];let h=`<svg viewBox="0 0 230 82" class="sesticks${live?' roll':''}" aria-hidden="true">`;
@@ -4501,13 +4521,13 @@ function bar(k,isMe){
   return `<div class="av seav">${miniFig(k)}</div>
 <div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc">${o}/5 sortis</span></span>${lvl?`<small>${WOOD(k)} · ${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-sek="${k}">${fmt(remain(G,k))}</span>`:''}`}
-let animKey='',throwSeen='';
+let animKey='',throwSeen='',seAnim=null;
 function render(){
   if(!G)return;
   const s=side()||1,mt=myTurn()&&!busy,p=G.turn;
   const bottom=mode==='local'?1:s,top=3-bottom;
   $('setop').innerHTML=bar(top,false);$('sebot').innerHTML=bar(bottom,true);
-  if(!$('sedyn')){$('sebd').innerHTML=`<g>${bg()}</g><g id="sedyn"></g>`}
+  if(!$('sedyn')){const W=CW*3+FS*2,H=CH*10+FS*2+FT;$('sebd').innerHTML=bgImage(`<defs>${SEBGDEFS}</defs>`+bg(),W,H,'sebgimg')+`<g id="sedyn"></g>`}
   let h='';const L=G.last&&!G.last.pass?G.last:null;
   if(L&&L.t<=30){const[x,y]=PX(L.water||L.t);h+=`<ellipse cx="${x}" cy="${y}" rx="18" ry="6" fill="none" stroke="#f0d58a" stroke-width="2.2"/>`}
   for(let n=1;n<=30;n++)if(G.b[n]){const[x,y]=PX(n);const own=mt&&G.b[n]===p&&G.roll;
@@ -4515,10 +4535,11 @@ function render(){
     h+=`<g data-n="${n}" class="sep" ${own?'':'data-no="1"'}><rect x="${x-CW/2}" y="${y-CH*.94}" width="${CW}" height="${CH}" fill="transparent"/>${fig(G.b[n],x,y-(n===lift?6:0))}</g>`}
   $('sedyn').innerHTML=h;
   const ak=(gid||mode)+':'+(G.ply|0);
-  if(L&&animKey&&ak!==animKey&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const to=L.t===31?null:(L.water||L.t);
-    if(to){const[x0,y0]=PX(L.s),[x1,y1]=PX(to);const g=$('sedyn').querySelector(`[data-n="${to}"]`);if(g)g.animate([{transform:`translate(${x0-x1}px,${y0-y1}px)`},{transform:'translate(0,0)'}],{duration:480,easing:'cubic-bezier(.3,.7,.3,1)'})}
-    if(L.swap){const[x0,y0]=PX(L.t),[x1,y1]=PX(L.swap);const g=$('sedyn').querySelector(`[data-n="${L.swap}"]`);if(g)g.animate([{transform:`translate(${x0-x1}px,${y0-y1}px)`},{transform:'translate(0,0)'}],{duration:480,easing:'cubic-bezier(.3,.7,.3,1)'})}}
-  animKey=ak;
+  if(L&&animKey&&ak!==animKey)seAnim={ak,t0:performance.now()};
+  animKey=ak;const el=seAnim&&seAnim.ak===ak?performance.now()-seAnim.t0:1e9;
+  if(L&&el<480&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const to=L.t===31?null:(L.water||L.t);
+    if(to){const[x0,y0]=PX(L.s),[x1,y1]=PX(to);const g=$('sedyn').querySelector(`[data-n="${to}"]`);if(g){const a=g.animate([{transform:`translate(${x0-x1}px,${y0-y1}px)`},{transform:'translate(0,0)'}],{duration:480,easing:'cubic-bezier(.3,.7,.3,1)'});a.currentTime=el}}
+    if(L.swap){const[x0,y0]=PX(L.t),[x1,y1]=PX(L.swap);const g=$('sedyn').querySelector(`[data-n="${L.swap}"]`);if(g){const a=g.animate([{transform:`translate(${x0-x1}px,${y0-y1}px)`},{transform:'translate(0,0)'}],{duration:480,easing:'cubic-bezier(.3,.7,.3,1)'});a.currentTime=el}}}
   // bâtonnets
   const tk=(gid||mode)+':'+(G.throwN|0);const live=G.roll&&throwSeen&&tk!==throwSeen;throwSeen=tk;
   const canThrow=mt&&G.status==='playing'&&!G.roll;
