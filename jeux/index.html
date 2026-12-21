@@ -316,7 +316,7 @@ details[open] .chev{transform:rotate(90deg)}
 body.hnefatafl{--bg:#5a2a24;--panel:#371915;--panel2:#46211c;--line:#74403a;--mute:#f0d9d3;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#6e3730 0%,#5a2a24 55%,#3d1b17 100%);background-color:var(--bg)}
 body.hnefatafl input,body.hnefatafl .code{background:#2a120f}
 .hflogo{width:132px;filter:drop-shadow(0 3px 4px rgba(25,8,5,.55))}
-#hfbd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}#hfbd [data-i]{cursor:pointer}
+#hfbd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}#hfgame .stage{margin:0 -12px;width:calc(100% + 24px)}#hfbd [data-i]{cursor:pointer}
 #hfgame .dock{border-radius:12px;min-height:76px}#hfgame .toprow{gap:8px}#hfgame .pbar{gap:8px}#hfback{padding:0 10px;font-size:13px}#hfgame .av{width:36px;height:36px}#hfgame .clk{min-width:58px;padding:6px 8px}
 .hfav svg,.seav svg,#hfstatus .slot svg,#sestatus .slot svg{width:100%;height:100%}
 .tcs.hfside{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:4px}
@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v67</div>
+  <div id="ver" aria-hidden="true">v68</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1032,7 +1032,7 @@ details li{margin:6px 0;color:#f0e4d4}
   </div>
   <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button><button data-g="squadro">Squadro</button><button data-g="gobblet">Gobblet</button><button data-g="hnefatafl">Hnefatafl</button><button data-g="senet">Senet</button></nav>
   <main id="hfgame" class="gview" hidden>
-    <div class="stage"><div class="ystage"><svg id="hfbd" viewBox="0 0 492 492" role="group" aria-label="Plateau de Hnefatafl"></svg></div></div>
+    <div class="stage"><div class="ystage"><svg id="hfbd" viewBox="0 0 470 470" role="group" aria-label="Plateau de Hnefatafl"></svg></div></div>
     <div class="side">
       <div class="toprow"><button id="hfback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="hftop"></div></div>
       <div class="dock"><div class="status" id="hfstatus"></div><div class="acts" id="hfacts"></div></div>
@@ -4124,7 +4124,7 @@ function braid(x0,y0,len,horiz){let a='',b='';const n=Math.round(len/16);for(let
 function knotSq(cx,cy,s){const r=s*.16,d=s*.14;return`<g transform="translate(${cx} ${cy})"><rect x="${-s/2+2}" y="${-s/2+2}" width="${s-4}" height="${s-4}" fill="url(#hfOakD)"/><rect x="${-s/2+2}" y="${-s/2+2}" width="${s-4}" height="${s-4}" fill="url(#hfGr)"/>
  <g fill="none" stroke="#1e0f05" stroke-width="2.2">${[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<circle r="${s*.36}"/></g>
  <g fill="none" stroke="rgba(255,220,170,.2)" stroke-width=".8" transform="translate(.5 .6)">${[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<circle r="${s*.36}"/></g></g>`}
-const K=40,FR=26;
+const K=40,FR=15;
 
 
 // transforme un dessin de plateau en image toute faite (PNG) : le téléphone n'a plus à redessiner les gravures pendant les animations
@@ -4137,8 +4137,7 @@ const PX=i=>{const[r,c]=RC(i);return[FR+c*K+K/2,FR+r*K+K*.88]};
 try{(self.requestIdleCallback||((f)=>setTimeout(f,1500)))(()=>{if(!window.__hfbgimg){const S=K*11+FR*2;bgImage(`<defs>${HFBGDEFS}</defs>`+bg(),S,S,'hfbgimg')}},{timeout:5000})}catch(e){}
 let BG=null;function bg(){if(BG)return BG;const S=K*11+FR*2;let h=`<rect width="${S}" height="${S}" rx="14" fill="url(#hfOakD)"/><rect width="${S}" height="${S}" rx="14" fill="url(#hfGr)"/>
  <rect x="1.5" y="1.5" width="${S-3}" height="${S-3}" rx="12" fill="none" stroke="rgba(255,220,170,.18)" stroke-width="1"/>`;
- h+=runes(FR,4,K*11,true)+runes(FR,S-14,K*11,true)+runes(4,FR,K*11,false)+runes(S-14,FR,K*11,false);
- for(const[x,y]of[[10,10],[S-10,10],[10,S-10],[S-10,S-10]])h+=`<g transform="translate(${x} ${y})"><circle r="6" fill="url(#hfOak)" stroke="#1e0f05" stroke-width="1.2"/><path d="M-3.4 0H3.4M0 -3.4V3.4" stroke="#1e0f05" stroke-width="1.3"/></g>`;
+ for(const[x,y]of[[3,3],[S-3,3],[3,S-3],[S-3,S-3]])h+=`<circle cx="${x}" cy="${y}" r="1.6" fill="#1e0f05"/>`;
  h+=`<rect x="${FR-9}" y="${FR-9}" width="${K*11+18}" height="${K*11+18}" fill="#2a1608"/>`+braid(FR,FR-4.5,K*11,true)+braid(FR,FR+K*11+4.5,K*11,true)+braid(FR-4.5,FR,K*11,false)+braid(FR+K*11+4.5,FR,K*11,false);
  h+=`<rect x="${FR}" y="${FR}" width="${K*11}" height="${K*11}" fill="url(#hfOak)"/><rect x="${FR}" y="${FR}" width="${K*11}" height="${K*11}" fill="url(#hfGr)"/>`;
  for(let y=0;y<11;y++)for(let x=0;x<11;x++)if((x+y)%2)h+=`<rect x="${FR+x*K}" y="${FR+y*K}" width="${K}" height="${K}" fill="rgba(60,30,10,.07)"/>`;
@@ -4242,13 +4241,22 @@ function render(){
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 const say=t=>{const st=$('hfstatus').querySelector('span');if(st)st.textContent=t};
+// toucher tolérant : on prend la pièce ou la case permise la plus proche du doigt
 $('hfbd').addEventListener('click',e=>{if(!myTurn()||busy)return;
-  const pc=e.target.closest('[data-i]');
-  if(pc){const i=+pc.dataset.i;if(pc.dataset.no){if(sel>=0)say('Cette case est occupée.');else say('C\'est une pièce de l\'adversaire.');return}sel=sel===i?-1:i;render();return}
-  if(sel<0)return;const sv=$('hfbd'),m=sv.getScreenCTM();if(!m)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
-  const cc=Math.floor((pt.x-FR)/K),rr=Math.floor((pt.y-FR)/K);if(cc<0||cc>10||rr<0||rr>10)return;const j=IX(rr,cc);if(G.b[j])return;
-  if(!pieceMoves(G.b,sel).includes(j)){say(isCorner(j)||j===CEN?'Seul le roi peut s\'arrêter sur cette case.':'Une pièce avance en ligne droite, sans sauter par-dessus les autres.');return}
-  commit(apply(G,sel,j))});
+  const sv=$('hfbd'),m=sv.getScreenCTM();if(!m)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  const role=roleP(G,G.turn),cen=i=>{const[r,c]=RC(i);return[FR+c*K+K/2,FR+r*K+K/2]},d2=(i,dy=0)=>{const[x,y]=cen(i);return Math.hypot(pt.x-x,pt.y-(y+dy))};
+  const cc=Math.floor((pt.x-FR)/K),rr=Math.floor((pt.y-FR)/K),inside=cc>=0&&cc<=10&&rr>=0&&rr<=10,here=inside?IX(rr,cc):-1;
+  // pièce la plus proche (on vise souvent le corps de la figurine, un peu au-dessus de sa case)
+  const near=(own)=>{let best=-1,bd=1e9;for(let i=0;i<121;i++){const v=G.b[i];if(!v||(roleOf(v)===role)!==own)continue;const dd=Math.min(d2(i),d2(i,-K*.35));if(dd<bd){bd=dd;best=i}}return[best,bd]};
+  if(sel>=0){const dests=pieceMoves(G.b,sel);
+    if(here>=0&&dests.includes(here)){commit(apply(G,sel,here));return}
+    if(here>=0&&G.b[here]&&roleOf(G.b[here])===role){sel=here===sel?-1:here;render();return}
+    let bj=-1,bd=1e9;for(const j of dests){const dd=d2(j);if(dd<bd){bd=dd;bj=j}}
+    if(bj>=0&&bd<K*.95){commit(apply(G,sel,bj));return}
+    const[op,od]=near(true);if(op>=0&&od<K*.6){sel=op===sel?-1:op;render();return}
+    say(here>=0&&(isCorner(here)||here===CEN)?'Seul le roi peut s\'arrêter sur cette case.':'Une pièce avance en ligne droite, sans sauter par-dessus les autres.');return}
+  const[op,od]=near(true);if(op>=0&&od<K*.75){sel=op;render();return}
+  const[xp,xd]=near(false);if(xp>=0&&xd<K*.6)say('C\'est une pièce de l\'adversaire.');});
 $('hfacts').addEventListener('click',e=>{if(e.target.id==='hfrematch'){const att=3-G.att;commit({...G,...fresh(att,G.tc||0,att)})}});
 $('hfrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
