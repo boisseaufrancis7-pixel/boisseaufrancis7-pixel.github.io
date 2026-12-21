@@ -313,16 +313,16 @@ details[open] .chev{transform:rotate(90deg)}
 @media (min-width:600px){.msg b{font-size:17px}.tray{gap:6px;padding:6px 10px 10px}}
 [hidden]{display:none!important}
 
-body.hnefatafl{--bg:#3b4650;--panel:#232b32;--panel2:#2f3942;--line:#4f5c68;--mute:#d6dee6;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#4c5965 0%,#3b4650 55%,#28313a 100%);background-color:var(--bg)}
-body.hnefatafl input,body.hnefatafl .code{background:#1c2329}
-.hflogo{width:132px;filter:drop-shadow(0 3px 4px rgba(10,15,20,.5))}
+body.hnefatafl{--bg:#5a2a24;--panel:#371915;--panel2:#46211c;--line:#74403a;--mute:#f0d9d3;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#6e3730 0%,#5a2a24 55%,#3d1b17 100%);background-color:var(--bg)}
+body.hnefatafl input,body.hnefatafl .code{background:#2a120f}
+.hflogo{width:132px;filter:drop-shadow(0 3px 4px rgba(25,8,5,.55))}
 #hfbd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}#hfbd [data-i]{cursor:pointer}
 #hfgame .dock{border-radius:12px;min-height:76px}#hfgame .toprow{gap:8px}#hfgame .pbar{gap:8px}#hfback{padding:0 10px;font-size:13px}#hfgame .av{width:36px;height:36px}#hfgame .clk{min-width:58px;padding:6px 8px}
 .hfav svg,.seav svg,#hfstatus .slot svg,#sestatus .slot svg{width:100%;height:100%}
 .tcs.hfside{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:4px}
-body.senet{--bg:#23407a;--panel:#162a52;--panel2:#1d3566;--line:#34528c;--mute:#d4e0f6;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#2d4f92 0%,#23407a 55%,#172c57 100%);background-color:var(--bg)}
-body.senet input,body.senet .code{background:#0f1f40}
-.selogo{width:132px;filter:drop-shadow(0 3px 4px rgba(5,10,30,.5))}
+body.senet{--bg:#9a7a3e;--panel:#5c4520;--panel2:#6e5428;--line:#b0905a;--mute:#f6ead2;background:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#ad8d4e 0%,#9a7a3e 55%,#74592a 100%);background-color:var(--bg)}
+body.senet input,body.senet .code{background:#4a3618}
+.selogo{width:132px;filter:drop-shadow(0 3px 4px rgba(50,30,5,.5))}
 #sebd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}#sebd [data-n]{cursor:pointer}
 #segame .dock{border-radius:12px;min-height:76px}#segame .toprow{gap:8px}#segame .pbar{gap:8px}#seback{padding:0 10px;font-size:13px}#segame .av{width:36px;height:36px}#segame .clk{min-width:58px;padding:6px 8px}
 .setray{order:2}
@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v64</div>
+  <div id="ver" aria-hidden="true">v65</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1248,7 +1248,7 @@ window.APP={
   sync(inGame){
     const look=inGame||(!document.getElementById('pager').hidden?this.cur:'quarto');
     document.body.classList.toggle('pylos',look==='pylos');document.body.classList.toggle('quoridor',look==='quoridor');document.body.classList.toggle('quixo',look==='quixo');document.body.classList.toggle('qomet',look==='qomet');document.body.classList.toggle('quantik',look==='quantik');document.body.classList.toggle('qawale',look==='qawale');document.body.classList.toggle('cathedral',look==='cathedral');document.body.classList.toggle('squadro',look==='squadro');document.body.classList.toggle('gobblet',look==='gobblet');document.body.classList.toggle('hnefatafl',look==='hnefatafl');document.body.classList.toggle('senet',look==='senet');
-    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#3b4650',senet:'#23407a'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
+    {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#5a2a24',senet:'#9a7a3e'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');{const d=document.getElementById('dots'),c=d.querySelector('[aria-current=true]');if(c&&!d.hidden){const l=c.offsetLeft-d.clientWidth/2+c.offsetWidth/2;d.scrollTo({left:l,behavior:'smooth'})}}
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
     clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby();if(this.cur==='squadro')window.SQD?.lobby();if(this.cur==='gobblet')window.GBT?.lobby();if(this.cur==='hnefatafl')window.HFT?.lobby();if(this.cur==='senet')window.SNT?.lobby()}},160);
@@ -4909,7 +4909,7 @@ GBT.lobby();
 {// Mode tournoi : 20 affrontements contre l'ordi, jeu au hasard, niveau qui monte par blocs de 5
 const GN={quarto:'Quarto',pylos:'Pylos',quoridor:'Quoridor',quixo:'Quixo',qomet:'Qomet',quantik:'Quantik',qawale:'Qawale',cathedral:'Cathédrale',squadro:'Squadro',gobblet:'Gobblet',hnefatafl:'Hnefatafl',senet:'Senet'};
 const MOD={quarto:'QRT',pylos:'PYL',quoridor:'QRD',quixo:'QXO',qomet:'QMT',quantik:'QNT',qawale:'QWL',cathedral:'CTH',squadro:'SQD',gobblet:'GBT',hnefatafl:'HFT',senet:'SNT'};
-const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#3b4650',senet:'#23407a'};
+const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#5a2a24',senet:'#9a7a3e'};
 const LVN=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const BLK=[[0,1,2],[2,3,4],[4,5,6],[5,6,7]],N=20,K='trn';
 const RN={w:'Victoire',l:'Défaite',d:'Match nul'};const TCN=['Sans limite','3 min','5 min','10 min'];let pickT=0;
@@ -5000,7 +5000,7 @@ label();APP.clones();
 <script>
 {// Statistiques : tournois, affrontement libre (contre l'ordi), adversaire réel
 const GN={quarto:'Quarto',pylos:'Pylos',quoridor:'Quoridor',quixo:'Quixo',qomet:'Qomet',quantik:'Quantik',qawale:'Qawale',cathedral:'Cathédrale',squadro:'Squadro',gobblet:'Gobblet',hnefatafl:'Hnefatafl',senet:'Senet'};
-const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#3b4650',senet:'#23407a'};
+const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#5a2a24',senet:'#9a7a3e'};
 const LVN=['Débutant','Facile','Moyen','Intermédiaire','Difficile','Très difficile','Expert','Grand maître'];
 const BLKN=['Débutant à Moyen','Moyen à Difficile','Difficile à Expert','Très difficile à Grand maître'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
