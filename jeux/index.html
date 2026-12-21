@@ -429,7 +429,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v61</div>
+  <div id="ver" aria-hidden="true">v62</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -2319,11 +2319,16 @@ function render(){
 <circle cx="226" cy="226" r="336" fill="none" stroke="rgba(255,235,205,.35)" stroke-width="3"/><circle cx="226" cy="226" r="312" fill="none" stroke="rgba(60,25,10,.35)" stroke-width="2"/>
 <rect x="-14" y="-14" width="480" height="480" rx="22" fill="rgba(60,25,10,.35)"/><rect x="-14" y="-14" width="480" height="480" rx="22" fill="none" stroke="rgba(255,235,205,.25)" stroke-width="1.5"/>`;
   const line=G.status==='done'?new Set(G.line||[]):new Set();
-  const order=[...Array(25).keys()].sort((a,b)=>(a===sel?1:0)-(b===sel?1:0));
+  // animation du coup : le cube pris sort et rentre au bout, les autres glissent d'une case
+  {const pv=window.__xPrev,id=gid||mode||'';if(pv&&G.last&&pv.id===id&&(G.ply|0)===pv.ply+1)window.__xAnim={A:G.last,ply:G.ply|0,id,t0:performance.now()};window.__xPrev={ply:G.ply|0,id}}
+  const XA=window.__xAnim&&window.__xAnim.ply===(G.ply|0)&&window.__xAnim.id===(gid||mode||'')&&performance.now()-window.__xAnim.t0<700?window.__xAnim:null;
+  const seg=new Set();if(XA){let[r,c]=RC(XA.A.i);const[tr,tc]=RC(XA.A.t),dr=Math.sign(tr-r),dc=Math.sign(tc-c);while(r!==tr||c!==tc){seg.add(IX(r,c));r+=dr;c+=dc}}
+  const order=[...Array(25).keys()].sort((a,b)=>(a===sel||(XA&&a===XA.A.t)?1:0)-(b===sel||(XA&&b===XA.A.t)?1:0));
   for(const i of order){const vi=VI(i),[r,c]=RC(vi),x=c*92,y=r*92;
     let cls='xc';if(i===sel)cls+=' lift';if(line.has(i))cls+=' win';
     const ok=mt&&eligible(G.b,i,p);
-    h+=cube(x,y-(i===sel?10:0),G.b[i],cls,`data-i="${i}" ${ok?'':'data-no="1"'}`);
+    const mv=XA&&(seg.has(i)||i===XA.A.t);
+    h+=(mv?`<g data-xm="${i}">`:'')+cube(x,y-(i===sel?10:0),G.b[i],cls,`data-i="${i}" ${ok?'':'data-no="1"'}`)+(mv?'</g>':'');
     if(line.has(i))h+=`<rect x="${x-3}" y="${y-3}" width="90" height="90" rx="15" fill="none" stroke="#ffd166" stroke-width="5"/>`}
   // flèches d'insertion
   if(mt&&sel>=0){for(const t of ends(sel)){const vt=VI(t),[r,c]=RC(vt),vs=VI(sel),[sr,sc]=RC(vs);let x,y,rot;
@@ -2331,6 +2336,10 @@ function render(){
       else if(c===sc&&r===0){x=c*92+42;y=-58;rot=90}else{x=c*92+42;y=510;rot=270}
       h+=`<g class="xt" data-t="${t}"><circle cx="${x}" cy="${y}" r="34" fill="rgba(255,245,230,.22)" stroke="rgba(255,245,230,.7)" stroke-width="2.5"/><path transform="rotate(${rot} ${x} ${y})" d="M${x-9} ${y-14}L${x+9} ${y}L${x-9} ${y+14}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`}}
   $('xbd').innerHTML=h;
+  if(XA&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const P=k=>{const[r,c]=RC(VI(k));return[c*92,r*92]};const[ix,iy]=P(XA.A.i),[tx,ty]=P(XA.A.t),L=Math.hypot(tx-ix,ty-iy)||1,ux=(tx-ix)/L,uy=(ty-iy)/L,el=performance.now()-XA.t0,D=640;
+    const T=(x,y)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    for(const k of seg){const g=$('xbd').querySelector(`[data-xm="${k}"]`);if(!g)continue;const a=g.animate([{transform:T(ux*92,uy*92),offset:0},{transform:T(ux*92,uy*92),offset:.3},{transform:T(0,0),offset:.72},{transform:T(0,0),offset:1}],{duration:D,easing:'ease-in-out'});a.currentTime=el}
+    const g=$('xbd').querySelector(`[data-xm="${XA.A.t}"]`);if(g){const a=g.animate([{transform:T(ix-tx,iy-ty),offset:0},{transform:T(ix-tx,iy-ty-16),offset:.12},{transform:T(ux*104,uy*104-16),offset:.5},{transform:T(ux*104,uy*104),offset:.72},{transform:T(0,0),offset:1}],{duration:D,easing:'ease-in-out'});a.currentTime=el}}
   // statut
   let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
