@@ -429,7 +429,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v62</div>
+  <div id="ver" aria-hidden="true">v63</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1253,7 +1253,7 @@ function searchPick(bd,avail,maxD,ms){
   return bestP;
 }
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
@@ -1265,13 +1265,14 @@ function aiCore(G){
   const [maxD,ms]=[[0,0],[1,300],[2,700],[3,1400],[99,2600]][lvl];
   // Facile : au hasard, mais saisit parfois une victoire évidente
   if(G.phase==='pick'){
-    if(lvl===0)return{p:rnd(bitsOf(avail))};
+    if(lvl===0){const all=bitsOf(avail),ok=all.filter(q=>!em.some(c=>{bd[c]=q;const w=winAt(bd,c);bd[c]=-1;return w}));return{p:rnd(ok.length&&Math.random()<.8?ok:all)}}
     return{p:searchPick(bd,avail,maxD,ms)};
   }
   if(lvl===0){
     const win=em.find(c=>{bd[c]=G.sel;const w=winAt(bd,c);bd[c]=-1;return w});
-    const c=win!==undefined&&Math.random()<.5?win:rnd(em);
-    return{c,p:avail?rnd(bitsOf(avail)):-1};
+    const c=win!==undefined?win:rnd(em);
+    bd[c]=G.sel;const all=avail?bitsOf(avail):[],ok=all.filter(q=>!em.some(e=>e!==c&&(bd[e]=q,(()=>{const w=winAt(bd,e);bd[e]=-1;return w})())));bd[c]=-1;
+    return{c,p:all.length?rnd(ok.length&&Math.random()<.8?ok:all):-1};
   }
   return searchMove(bd,G.sel,avail,maxD,ms);
 }
@@ -1567,7 +1568,9 @@ function remOpts(pos,p){
     if(opts.length>14)break}
   return opts.length?opts:[[]];
 }
-const ev=(pos,res,p)=>(res[p]-res[3-p])*10;
+// on juge la position : billes en réserve, et carrés prêts à se former (menaces) pour chaque joueur
+function thr(pos,res,p){const seen=new Set();let n=0;for(const[a,s]of genBase(pos,res,p)){if(a>=0||seen.has(s))continue;seen.add(s);const q=pos.slice();q[s]=p;if(square(q,s,p))n++}return n}
+const ev=(pos,res,p)=>(res[p]-res[3-p])*10+(thr(pos,res,p)-thr(pos,res,3-p))*3;
 function nega(pos,res,p,depth,al,be){
   if((++nodes&511)===0&&performance.now()>deadline)throw new Stop();
   const base=genBase(pos,res,p);
@@ -1585,7 +1588,7 @@ function nega(pos,res,p,depth,al,be){
   return best;
 }
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
@@ -1955,16 +1958,16 @@ function nega(G,depth,al,be){
   if(G.status==='done')return -1000-depth;
   if(depth<=0)return ev(G,G.turn);
   let best=-1e9;
-  for(const t of order(G,genTurns(G,depth>=2))){const v=-nega(apply(G,t),depth-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+  for(const t of order(G,genTurns(G,depth>=2&&(G.ply|0)<70))){const v=-nega(apply(G,t),depth-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
 function aiCore(G){
   const lvl=G.lvl|0,p=G.turn;
-  const all=genTurns(G,lvl>=2);
+  const all=genTurns(G,lvl>=2&&(G.ply|0)<70);// passé un certain temps, l'ordi ne déplace plus ses barrières : la partie avance au lieu de tourner en rond
   for(const t of all){if(apply(G,t).status==='done')return t}
   const S=sets(G.wl);const stepsOnly=all.filter(t=>t[0].t==='s'&&!t.some(a=>a.t==='m'));
   const bestStep=stepsOnly.map(t=>[dist(S,apply(G,t).pa[p],GOAL[p]),t]).sort((a,b)=>a[0]-b[0])[0]?.[1]||all[0];
@@ -1973,7 +1976,7 @@ function aiCore(G){
   const [maxD,ms]=[[0,0],[1,400],[2,1000],[3,1800],[6,2800]][lvl];
   let bestT=bestStep;deadline=performance.now()+ms;
   for(let d=1;d<=maxD;d++){
-    try{let best=-1e9,mv=null;for(const t of order(G,genTurns(G,lvl>=2))){const v=-nega(apply(G,t),d-1,-1e9,-best);if(v>best){best=v;mv=t}}
+    try{let best=-1e9,mv=null;for(const t of order(G,genTurns(G,lvl>=2&&(G.ply|0)<70))){const v=-nega(apply(G,t),d-1,-1e9,-best);if(v>best){best=v;mv=t}}
       if(mv)bestT=mv;if(best>=900)break}
     catch(e){if(e instanceof Stop)break;throw e}}
   return bestT}
@@ -2246,7 +2249,7 @@ function nega(b,p,depth,al,be){
     if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
@@ -2254,7 +2257,7 @@ function aiCore(G){const p=G.turn,o=3-p,b=G.b,lvl=G.lvl|0;
   const ms=moves(b,p).sort(()=>Math.random()-.5);
   const safe=ms.filter(([i,t])=>!lineOf(push(b,i,t,p),o));
   const win=safe.find(([i,t])=>lineOf(push(b,i,t,p),p));
-  if(lvl===0){if(win&&Math.random()<.5)return win;return(safe.length?safe:ms)[0]}
+  if(lvl===0){if(win)return win;return(safe.length&&Math.random()<.85?safe:ms)[0]}
   if(win)return win;
   const [maxD,tm]=[[0,0],[1,300],[2,800],[3,1600],[8,2800]][lvl];
   let bestM=(safe.length?safe:ms)[0];deadline=performance.now()+tm;
@@ -2501,13 +2504,15 @@ function nega(G,depth,al,be){
   if((++nodes&255)===0&&performance.now()>deadline)throw new Stop();
   if(G.status==='done')return G.winner===0?0:-10000-depth;
   if(depth<=0)return ev(G,G.turn);
-  let best=-1e9;
-  for(const m of legalMoves(G)){const n=apply(G,m);let v;
-    if(n.status==='done')v=n.winner===G.turn?10000+depth:n.winner===0?0:-10000-depth;else v=-nega(n,depth-1,-be,-al);
+  let best=-1e9;const p=G.turn;let kids=legalMoves(G).map(m=>apply(G,m));
+  for(const n of kids)if(n.status==='done'&&n.winner===p)return 10000+depth;
+  if(depth>=2)kids=kids.map(n=>[n.status==='done'?-1e9:ev(n,p),n]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);// meilleurs coups d'abord : la recherche va plus loin
+  for(const n of kids){let v;
+    if(n.status==='done')v=n.winner===p?10000+depth:n.winner===0?0:-10000-depth;else v=-nega(n,depth-1,-be,-al);
     if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
@@ -2516,16 +2521,16 @@ function aiCore(G){const p=G.turn,lvl=G.lvl|0;
   const res=ms.map(m=>[m,apply(G,m)]);
   const win=res.find(([,n])=>n.status==='done'&&n.winner===p);
   const safe=res.filter(([,n])=>!(n.status==='done'&&n.winner!==p)).map(x=>x[0]);
-  if(lvl===0){if(win&&Math.random()<.5)return win[0];return(safe.length?safe:ms)[0]}
+  if(lvl===0){if(win)return win[0];return(safe.length&&Math.random()<.85?safe:ms)[0]}
   if(win)return win[0];
-  const [maxD,tm]=[[0,0],[1,300],[2,800],[3,1600],[8,2800]][lvl];
+  const [maxD,tm]=[[0,0],[1,300],[2,800],[4,1800],[12,2800]][lvl];
   let bestM=(safe.length?safe:ms)[0];deadline=performance.now()+tm;
   const ordered=res.map(([m,n])=>[n.status==='done'?-1e9:ev(n,p),m]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   for(let d=1;d<=maxD;d++){
-    try{let best=-1e9,mv=null;for(const m of ordered){const n=apply(G,m);let v;
+    try{let best=-1e9,mv=null;const sc=[];for(const m of ordered){const n=apply(G,m);let v;
         if(n.status==='done')v=n.winner===p?10000:n.winner===0?0:-10000;else v=-nega(n,d-1,-1e9,-best);
-        if(v>best){best=v;mv=m}}
-      if(mv)bestM=mv;if(best>=10000)break}
+        sc.push([v,m]);if(v>best){best=v;mv=m}}
+      if(mv)bestM=mv;if(best>=10000)break;ordered.splice(0,ordered.length,...sc.sort((x,y)=>y[0]-x[0]).map(x=>x[1]))}
     catch(e){if(e instanceof Stop)break;throw e}}
   return bestM}
 
@@ -2761,19 +2766,19 @@ function nega(G,depth,al,be){
   if((++nodes&255)===0&&performance.now()>deadline)throw new Stop();
   const p=G.turn,ms=allMoves(G,p);if(!ms.length)return -1000-depth;
   for(const m of ms){const b=G.b.slice();b[m.i]=enc(p,m.s);if(winAt(b,m.i))return 1000+depth}
-  if(depth<=0)return 0;
+  if(depth<=0)return ev(G,p);// au bout de la réflexion : on juge la position au lieu de dire « égal »
   let best=-1e9;
   for(const m of ms){const n=apply(G,m);const v=n.status==='done'?(n.winner===p?1000+depth:-1000-depth):-nega(n,depth-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
 function aiCore(G){const p=G.turn,lvl=G.lvl|0,ms=allMoves(G,p).sort(()=>Math.random()-.5);
   const win=ms.find(m=>{const b=G.b.slice();b[m.i]=enc(p,m.s);return winAt(b,m.i)});
   const gives=m=>{const n=apply(G,m);if(n.status==='done')return false;return allMoves(n,n.turn).some(q=>{const b=n.b.slice();b[q.i]=enc(n.turn,q.s);return winAt(b,q.i)})};
-  if(lvl===0){if(win&&Math.random()<.5)return win;return ms[0]}
+  if(lvl===0){if(win)return win;if(Math.random()<.8){const sf=ms.slice(0,12).filter(m=>!gives(m));if(sf.length)return sf[0]}return ms[0]}
   if(win)return win;
   const safe=ms.filter(m=>!gives(m));
   if(lvl===1)return(safe.length?safe:ms)[0];
@@ -3001,21 +3006,35 @@ function nega(b,hand,p,d,al,be){
   return best}
 let BEAM=14;
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
+
+// niveaux forts : pour chaque coup, on joue beaucoup de fins de partie rapides et on garde celui qui gagne le plus souvent
+function rndMove(b,p){const P=String(p),src=[];for(let i=0;i<16;i++)if(b[i])src.push(i);if(!src.length)return null;const i=src[Math.random()*src.length|0];const st=b[i]+P,path=[];let pp=-1,pv=i;
+  for(let k=0;k<st.length;k++){const nb=NB[pv].filter(c=>c!==pp);const c=nb[Math.random()*nb.length|0];path.push(c);pp=pv;pv=c}return{from:i,path}}
+function roll(b,hand,p){hand={1:hand[1],2:hand[2]};
+  for(let g=0;g<40;g++){if(!hand[p])return 0;const P=String(p);let pick=null,safe=null,any=null;
+    for(let k=0;k<6;k++){const m=rndMove(b,p);if(!m)return 0;const nb=sow(b,m.from,m.path,P),r=resOf(nb,p);if(r===1){pick=nb;break}if(r===0&&!safe)safe=nb;if(!any)any=nb}
+    if(pick)return p;b=safe||any;if(!safe)return 3-p;hand[p]--;if(!hand[1]&&!hand[2])return 0;p=3-p}return 0}
+function mcQ(G,cand,tm){const p=G.turn,o=3-p,t0=performance.now(),h2={...G.hand,[p]:G.hand[p]-1},last=!h2[1]&&!h2[2];
+  let st=cand.map(m=>({m,w:0,c:0}));if(st.length<2||last)return cand[0];let pass=0;
+  while(performance.now()-t0<tm){for(const x of st){const wn=roll(x.m.b,h2,o);x.w+=wn===p?1:wn===0?.5:0;x.c++}
+    if(++pass%12===0&&st.length>3){st.sort((a,b)=>b.w/b.c-a.w/a.c);st=st.slice(0,Math.max(3,Math.ceil(st.length*.6)))}}
+  st.sort((a,b)=>b.w/b.c-a.w/a.c);return st[0].m}
 function aiCore(G){const p=G.turn,lvl=G.lvl|0;deadline=performance.now()+[400,700,1200,2000,3000][lvl];
   let ms;try{ms=gen(G.b,p,2400)}catch(e){deadline=Infinity;ms=gen(G.b,p,300)}
   ms.sort(()=>Math.random()-.5);
   const win=ms.find(m=>resOf(m.b,p)===1);
-  if(lvl===0){if(win&&Math.random()<.4)return win;const ok=ms.filter(m=>resOf(m.b,p)!==-1);return(ok.length?ok:ms)[0]}
+  if(lvl===0){if(win)return win;const ok=ms.filter(m=>resOf(m.b,p)!==-1);return(ok.length?ok:ms)[0]}
   if(win)return win;
   const ok=ms.filter(m=>resOf(m.b,p)!==-1);const pool=ok.length?ok:ms;
   for(const m of pool)m.s=ev(m.b,p)+Math.random()*.5;pool.sort((x,y)=>y.s-x.s);
   const h2={...G.hand,[p]:G.hand[p]-1},o=3-p,last=!h2[1]&&!h2[2];
   const givesWin=m=>{if(last||!h2[o])return false;deadline=Infinity;return gen(m.b,o,700).some(q=>resOf(q.b,o)===1)};
   if(lvl===1){const top6=pool.slice(0,8);const safe=top6.filter(m=>!givesWin(m));return(safe.length?safe:top6)[Math.floor(Math.random()*Math.min(2,(safe.length||top6.length)))]}
+  if(lvl>=3){const c=pool.slice(0,40),sf=c.filter(m=>!givesWin(m));return mcQ(G,sf.length?sf:c,[0,0,0,1500,2700][lvl])}
   const [maxD,beam,rootN,tm]=[[0,0,0,0],[0,0,0,0],[1,10,18,1200],[2,10,22,2000],[4,9,26,3000]][lvl];
   BEAM=beam;const t0=performance.now();
   let cand=pool.slice(0,rootN),best=cand[0];
@@ -3274,9 +3293,14 @@ function allMoves(G,p){const out=[],seen=new Set();if(G.phase==='cath'){const os
 function ev(n,p){const o=3-p;if(n.status==='done')return n.winner===p?1000:n.winner===0?0:-1000;
   let te=0;for(let x=0;x<100;x++)if(!n.c[x]){if(n.t[x]===p)te++;else if(n.t[x]===o)te--}
   return (score(n,o)-score(n,p))+.55*te+(n.pass===o?6:0)}
+// version rapide du coup pour la réflexion de l'ordi : on ne vérifie pas si l'adversaire est bloqué
+function applyS(G,m){const p=G.turn,o=3-p,cs=legal(G,p,m);if(!cs)return G;const n={...G,c:G.c.slice(),t:G.t.slice(),hand:{1:G.hand[1].slice(),2:G.hand[2].slice()},first:{...G.first},cap:[],pass:0};
+  const id=pid(p,m.i);for(const x of cs)n.c[x]=id;n.hand[p][m.i]=0;
+  if(n.first[p])n.first[p]=0;else{const cap=claim(n.c,n.t,p);if(cap.length){for(const id of cap.ids||[])if(id!==29)n.hand[o][idx(id)]=1}}
+  n.turn=o;return n}
 let deadline=Infinity;
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
@@ -3284,13 +3308,19 @@ function aiCore(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G,p).sort(()=>Ma
   if(G.phase==='cath'){const mid=ms.filter(m=>m.r>=3&&m.r<=6&&m.c>=3&&m.c<=6);return(mid.length?mid:ms)[0]}
   if(lvl===0){const big=ms.filter(m=>SIZE[m.i]>=4);return(big.length&&Math.random()<.5?big:ms)[0]}
   const t0=performance.now(),tm=[0,500,900,1600,2800][lvl];
-  const sc=[];for(const m of ms){const n=apply(G,m);sc.push([ev(n,p)+(lvl===1?Math.random()*5:Math.random()*.2)+SIZE[m.i]*.05,m,n]);if(performance.now()-t0>tm*.5&&sc.length>40)break}
+  const sc=[];for(const m of ms){const n=applyS(G,m);sc.push([ev(n,p)+(lvl===1?Math.random()*5:Math.random()*.2)+SIZE[m.i]*.05,m,n]);if(lvl===1&&performance.now()-t0>tm*.5&&sc.length>40)break}
   sc.sort((a,b)=>b[0]-a[0]);if(lvl<=2)return sc[0][1];
-  const beam=lvl===3?10:22,o=3-p;let best=sc[0][1],bv=-1e9;
-  for(const [v0,m,n] of sc.slice(0,beam)){if(performance.now()-t0>tm)break;let v;
-    if(n.status==='done'||n.turn!==o)v=ev(n,p);else{let worst=1e9;const om=allMoves(n,o);for(const q of om){const nn=apply(n,q);const vv=ev(nn,p);if(vv<worst)worst=vv;if(worst<=bv)break}v=worst===1e9?v0:worst}
-    if(v>bv){bv=v;best=m}}
-  return best}
+  // niveaux forts : on réfléchit plusieurs coups à l'avance sur les meilleurs coups, aussi loin que le temps le permet
+  const [maxD,B,R0]=lvl===3?[2,10,14]:[5,8,16];deadline=t0+tm;let best=sc[0][1],cand=sc.slice(0,R0);
+  for(let d=1;d<=maxD;d++){try{let bv=-1e9,bm=null;const out=[];
+      for(const x of cand){const n=x[2];const v=n.turn===p?negaC(n,d-1,-1e9,1e9,B):-negaC(n,d-1,-1e9,-bv,B);out.push([v,x[1],n]);if(v>bv){bv=v;bm=x[1]}}
+      if(bm)best=bm;cand=out.sort((a,b)=>b[0]-a[0])}catch(e){if(e instanceof StopC)break;throw e}}
+  deadline=Infinity;return best}
+class StopC{}
+function negaC(n,d,al,be,B){if(performance.now()>deadline)throw new StopC();const me=n.turn;
+  if(d<=0||n.status==='done')return ev(n,me);const ms=allMoves(n,me);if(!ms.length)return ev(n,me);
+  const kids=ms.map(m=>{const c=applyS(n,m);return[ev(c,me)+SIZE[m.i]*.05,c]}).sort((a,b)=>b[0]-a[0]).slice(0,B);
+  let best=-1e9;for(const[,c]of kids){const v=-negaC(c,d-1,-be,-al,B);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}return best}
 
 /* ---------- état ---------- */
 let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
@@ -3563,7 +3593,7 @@ function nega(G,d,al,be){if((++nodes&511)===0&&performance.now()>deadline)throw 
   for(const k of ks){const n=move(G,k);const v=n.status==='done'?(n.winner===G.turn?1e5+d:-1e5-d):-nega(n,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
@@ -3848,18 +3878,18 @@ function nega(G,d,al,be){if((++nodes&255)===0&&performance.now()>deadline)throw 
   let best=-1e9;for(const[s0,m,n]of ms.slice(0,d>=3?14:24)){const v=n.status==='done'?(n.winner===p?1e5+d:-1e5-d):-nega(n,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
   return best}
 function aiPlan(G){// 8 niveaux : niveau du moteur (0 à 4), parfois mélangé avec un niveau plus faible ; Grand maître réfléchit plus longtemps
-  const T=[[0,0,0],[1,0,.5],[1,1,0],[2,1,.4],[2,2,0],[3,3,0],[4,4,0],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
+  const T=[[1,0,.6],[1,0,.15],[2,1,.5],[2,2,0],[3,2,.5],[3,3,0],[4,3,.35],[4,4,0,1.9]][Math.min(7,Math.max(0,G.lvl|0))];const t=Math.random()<T[2]?T[1]:T[0];
   if(T[3]){const od=Object.getOwnPropertyDescriptor(performance,'now'),pn=performance.now.bind(performance),b=pn();let ok=false;try{Object.defineProperty(performance,'now',{value:()=>b+(pn()-b)/T[3],configurable:true,writable:true});ok=true}catch(e){}
     try{return aiCore({...G,lvl:t})}finally{if(ok)try{if(od)Object.defineProperty(performance,'now',od);else delete performance.now}catch(e){}}}
   return aiCore({...G,lvl:t})}
 function aiCore(G){const p=G.turn,lvl=G.lvl|0;const ms=allMoves(G).sort(()=>Math.random()-.5);if(!ms.length)return null;
   const sc=order(G,ms);if(sc[0][0]>=1e6&&lvl>0)return sc[0][1];
-  if(lvl===0){if(sc[0][0]>=1e6&&Math.random()<.5)return sc[0][1];const ok=sc.filter(x=>x[0]>-1e6);return(ok.length?ok:sc)[Math.floor(Math.random()*Math.min(ok.length||sc.length,8))][1]}
+  if(lvl===0){if(sc[0][0]>=1e6)return sc[0][1];const ok=sc.filter(x=>x[0]>-1e6);return(ok.length?ok:sc)[Math.floor(Math.random()*Math.min(ok.length||sc.length,8))][1]}
   const [maxD,tm,beam]=[[0,0,0],[2,350,10],[3,900,16],[4,1700,20],[7,2800,24]][lvl];
   deadline=performance.now()+tm;let best=sc.find(x=>x[0]>-1e6)?.[1]||sc[0][1];let cand=sc.slice(0,beam);
   for(let d=1;d<=maxD;d++){try{let bv=-1e9,bm=null;const out=[];
       for(const[s0,m,n]of cand){const v=n.status==='done'?(n.winner===p?1e5:-1e5):-nega(n,d-1,-1e9,-bv)+Math.random()*.05;out.push([v,m,n]);if(v>bv){bv=v;bm=m}}
-      if(bm)best=bm;cand=out.sort((a,b)=>b[0]-a[0]);if(bv>=1e5-50)break}catch(e){if(e instanceof Stop)break;throw e}}
+      if(bm&&(d<=2||d%2===0||Math.abs(bv)>=1e5-50))best=bm;cand=out.sort((a,b)=>b[0]-a[0]);if(bv>=1e5-50)break}catch(e){if(e instanceof Stop)break;throw e}}// profondeurs paires seulement : plus fiable
   deadline=Infinity;return best}
 
 /* ---------- état ---------- */
