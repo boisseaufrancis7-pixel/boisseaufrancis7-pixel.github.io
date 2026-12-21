@@ -323,12 +323,12 @@ body.hnefatafl input,body.hnefatafl .code{background:#2a120f}
 body.senet{--bg:#9a7a3e;--panel:#5c4520;--panel2:#6e5428;--line:#b0905a;--mute:#f6ead2;background:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#ad8d4e 0%,#9a7a3e 55%,#74592a 100%);background-color:var(--bg)}
 body.senet input,body.senet .code{background:#4a3618}
 .selogo{width:132px;filter:drop-shadow(0 3px 4px rgba(50,30,5,.5))}
-#sebd{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}#sebd [data-n]{cursor:pointer}
+#sebd{display:block;margin:0 auto;height:clamp(380px,calc(100dvh - 340px),640px);width:auto;max-width:100%;touch-action:manipulation;user-select:none}#sebd [data-n]{cursor:pointer}
 #segame .dock{border-radius:12px;min-height:76px}#segame .toprow{gap:8px}#segame .pbar{gap:8px}#seback{padding:0 10px;font-size:13px}#segame .av{width:36px;height:36px}#segame .clk{min-width:58px;padding:6px 8px}
 .setray{order:2}
-.sethrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);border:0;border-radius:12px;padding:8px 12px;color:inherit;font:inherit;min-height:84px;box-shadow:none}
+.sethrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);border:0;border-radius:12px;padding:4px 12px;color:inherit;font:inherit;min-height:60px;box-shadow:none}
 .sethrow.can{box-shadow:inset 0 0 0 2px #f0d58a;cursor:pointer}
-.sesticks{width:62%;max-width:230px;height:auto;flex:none}
+.sesticks{width:46%;max-width:170px;height:auto;flex:none}
 .seroll{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}.seroll b{font-size:30px;line-height:1}.sethrow.can .seroll b{font-size:20px}.seroll small{font-size:12px;color:var(--mute);margin-top:4px}
 .sesticks.roll .stk{animation:setumble .55s cubic-bezier(.3,.7,.3,1) both;transform-box:fill-box;transform-origin:center}
 @keyframes setumble{0%{transform:translateY(-26px) rotate(-120deg) scaleX(.2)}60%{transform:translateY(3px) rotate(10deg) scaleX(1)}100%{transform:none}}
@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v65</div>
+  <div id="ver" aria-hidden="true">v66</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1032,7 +1032,7 @@ details li{margin:6px 0;color:#f0e4d4}
   </div>
   <nav id="dots" hidden><button data-g="quarto">Quarto</button><button data-g="pylos">Pylos</button><button data-g="quoridor">Quoridor</button><button data-g="quixo">Quixo</button><button data-g="qomet">Qomet</button><button data-g="quantik">Quantik</button><button data-g="qawale">Qawale</button><button data-g="cathedral">Cathédrale</button><button data-g="squadro">Squadro</button><button data-g="gobblet">Gobblet</button><button data-g="hnefatafl">Hnefatafl</button><button data-g="senet">Senet</button></nav>
   <main id="hfgame" class="gview" hidden>
-    <div class="stage"><div class="ystage"><svg id="hfbd" viewBox="0 0 520 520" role="group" aria-label="Plateau de Hnefatafl"></svg></div></div>
+    <div class="stage"><div class="ystage"><svg id="hfbd" viewBox="0 0 492 492" role="group" aria-label="Plateau de Hnefatafl"></svg></div></div>
     <div class="side">
       <div class="toprow"><button id="hfback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="hftop"></div></div>
       <div class="dock"><div class="status" id="hfstatus"></div><div class="acts" id="hfacts"></div></div>
@@ -1041,7 +1041,7 @@ details li{margin:6px 0;color:#f0e4d4}
     </div>
   </main>
   <main id="segame" class="gview" hidden>
-    <div class="stage"><div class="ystage"><svg id="sebd" viewBox="0 0 560 220" role="group" aria-label="Plateau de Senet"></svg></div></div>
+    <div class="stage"><div class="ystage"><svg id="sebd" viewBox="0 0 308 614" role="group" aria-label="Plateau de Senet"></svg></div></div>
     <div class="side">
       <div class="toprow"><button id="seback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="setop"></div></div>
       <div class="dock"><div class="status" id="sestatus"></div><div class="acts" id="seacts"></div></div>
@@ -4078,7 +4078,7 @@ function aiCore(G){const role=roleP(G,G.turn),b=G.b,lvl=G.lvl|0;
 /* ---------- dessin ---------- */
 function viking(kind,L,face){// statuette de guerrier viking vue de face : casque à nasal, barbe, épée et bouclier
  const k=kind==='k';
- const F=L?'hfIv':'hfBr',r=L?'#6b3c1a':'#1e0e05',ro=L?.85:.9,edge=L?'#8a6a44':'#2a1508',hi=L?.65:.22;
+ const F=k?'hfGo':L?'hfIv':'hfBr',r=L?'#6b3c1a':'#1e0e05',ro=L?.85:.9,edge=L?'#8a6a44':'#2a1508',hi=L?.65:.22;
  const S=k?1.18:1;
  let h=`<ellipse cx="1" cy="2.5" rx="${27*S}" ry="${7*S}" fill="url(#hfSh)"/><g transform="scale(${S})">`;
  // corps en cloche
@@ -4115,22 +4115,22 @@ function viking(kind,L,face){// statuette de guerrier viking vue de face : casqu
 const RU={F:'M2 0V14M2 2L8 0M2 6L8 4',N:'M5 0V14M2 4L8 9',E:'M1 14V0L5 4L9 0V14',A:'M2 0V14M2 2L8 5M2 6L8 9',T:'M5 0V14M1 4L5 0L9 4',L:'M3 14V0L8 4',H:'M2 0V14M8 0V14M2 4L8 9'};
 function runes(x0,y0,len,horiz){const W=['H','N','E','F','A','T','A','F','L'];let h='',pos=10,i=0;while(pos<len-14){const r=W[i%W.length];i++;
   if(i%W.length===0){pos+=4;}
-  const tr=horiz?`translate(${x0+pos} ${y0})`:`translate(${x0+14} ${y0+pos}) rotate(90)`;
-  h+=`<path transform="${tr}" d="${RU[r]}" fill="none" stroke="#2a1608" stroke-width="1.8" stroke-linecap="round"/><path transform="${tr} translate(.6 .8)" d="${RU[r]}" fill="none" stroke="rgba(255,220,170,.16)" stroke-width="1" stroke-linecap="round"/>`;pos+=13;
-  if(i%W.length===0){const c=pos+1;h+=horiz?`<circle cx="${x0+c}" cy="${y0+7}" r="1.6" fill="#2a1608"/>`:`<circle cx="${x0+7}" cy="${y0+c}" r="1.6" fill="#2a1608"/>`;pos+=8}}
+  const tr=horiz?`translate(${x0+pos} ${y0}) scale(.7)`:`translate(${x0+10} ${y0+pos}) rotate(90) scale(.7)`;
+  h+=`<path transform="${tr}" d="${RU[r]}" fill="none" stroke="#1e0d04" stroke-width="2.6" stroke-linecap="round"/><path transform="${tr} translate(.7 .9)" d="${RU[r]}" fill="none" stroke="rgba(255,220,170,.28)" stroke-width="1.2" stroke-linecap="round"/>`;pos+=9.4;
+  if(i%W.length===0){const c=pos+1;h+=horiz?`<circle cx="${x0+c}" cy="${y0+5}" r="1.3" fill="#2a1608"/>`:`<circle cx="${x0+5}" cy="${y0+c}" r="1.3" fill="#2a1608"/>`;pos+=6}}
   return h}
 function braid(x0,y0,len,horiz){let a='',b='';const n=Math.round(len/16);for(let t=0;t<=len;t+=1){const s=Math.sin(t/len*Math.PI*2*n)*3.4;const p=horiz?[x0+t,y0+s]:[x0+s,y0+t],q=horiz?[x0+t,y0-s]:[x0-s,y0+t];a+=(t?'L':'M')+p.map(v=>v.toFixed(1)).join(' ');b+=(t?'L':'M')+q.map(v=>v.toFixed(1)).join(' ')}
   return`<path d="${a}" fill="none" stroke="#2a1608" stroke-width="2.2"/><path d="${b}" fill="none" stroke="#2a1608" stroke-width="2.2"/><path d="${a}" fill="none" stroke="rgba(255,220,170,.18)" stroke-width=".8" transform="translate(.5 .7)"/><path d="${b}" fill="none" stroke="rgba(255,220,170,.18)" stroke-width=".8" transform="translate(.5 .7)"/>`}
 function knotSq(cx,cy,s){const r=s*.16,d=s*.14;return`<g transform="translate(${cx} ${cy})"><rect x="${-s/2+2}" y="${-s/2+2}" width="${s-4}" height="${s-4}" fill="url(#hfOakD)"/><rect x="${-s/2+2}" y="${-s/2+2}" width="${s-4}" height="${s-4}" fill="url(#hfGr)"/>
  <g fill="none" stroke="#1e0f05" stroke-width="2.2">${[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<circle r="${s*.36}"/></g>
  <g fill="none" stroke="rgba(255,220,170,.2)" stroke-width=".8" transform="translate(.5 .6)">${[[0,-d],[d,0],[0,d],[-d,0]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<circle r="${s*.36}"/></g></g>`}
-const K=40,FR=40;
+const K=40,FR=26;
 
 const PX=i=>{const[r,c]=RC(i);return[FR+c*K+K/2,FR+r*K+K*.88]};
 let BG=null;function bg(){if(BG)return BG;const S=K*11+FR*2;let h=`<rect width="${S}" height="${S}" rx="14" fill="url(#hfOakD)"/><rect width="${S}" height="${S}" rx="14" fill="url(#hfGr)"/>
- <rect x="3" y="3" width="${S-6}" height="${S-6}" rx="12" fill="none" stroke="rgba(255,220,170,.18)" stroke-width="1"/><rect x="10" y="10" width="${S-20}" height="${S-20}" rx="6" fill="none" stroke="#1e0f05" stroke-width="1.6"/>`;
- h+=runes(FR,14,K*11,true)+runes(FR,S-28,K*11,true)+runes(14-4,FR,K*11,false)+runes(S-28-4,FR,K*11,false);
- for(const[x,y]of[[20,20],[S-20,20],[20,S-20],[S-20,S-20]])h+=`<g transform="translate(${x} ${y})"><circle r="9" fill="url(#hfOak)" stroke="#1e0f05" stroke-width="1.4"/><path d="M-5 0H5M0 -5V5" stroke="#1e0f05" stroke-width="1.6"/></g>`;
+ <rect x="1.5" y="1.5" width="${S-3}" height="${S-3}" rx="12" fill="none" stroke="rgba(255,220,170,.18)" stroke-width="1"/>`;
+ h+=runes(FR,4,K*11,true)+runes(FR,S-14,K*11,true)+runes(4,FR,K*11,false)+runes(S-14,FR,K*11,false);
+ for(const[x,y]of[[10,10],[S-10,10],[10,S-10],[S-10,S-10]])h+=`<g transform="translate(${x} ${y})"><circle r="6" fill="url(#hfOak)" stroke="#1e0f05" stroke-width="1.2"/><path d="M-3.4 0H3.4M0 -3.4V3.4" stroke="#1e0f05" stroke-width="1.3"/></g>`;
  h+=`<rect x="${FR-9}" y="${FR-9}" width="${K*11+18}" height="${K*11+18}" fill="#2a1608"/>`+braid(FR,FR-4.5,K*11,true)+braid(FR,FR+K*11+4.5,K*11,true)+braid(FR-4.5,FR,K*11,false)+braid(FR+K*11+4.5,FR,K*11,false);
  h+=`<rect x="${FR}" y="${FR}" width="${K*11}" height="${K*11}" fill="url(#hfOak)"/><rect x="${FR}" y="${FR}" width="${K*11}" height="${K*11}" fill="url(#hfGr)"/>`;
  for(let y=0;y<11;y++)for(let x=0;x<11;x++)if((x+y)%2)h+=`<rect x="${FR+x*K}" y="${FR+y*K}" width="${K}" height="${K}" fill="rgba(60,30,10,.07)"/>`;
@@ -4140,6 +4140,7 @@ let BG=null;function bg(){if(BG)return BG;const S=K*11+FR*2;let h=`<rect width="
 // figurines dessinées une seule fois, réutilisées partout
 {const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.setAttribute('aria-hidden','true');
  d.innerHTML=`<svg width="0" height="0"><defs>
+<linearGradient id="hfGo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a28"/><stop offset=".35" stop-color="#f6d98e"/><stop offset=".65" stop-color="#ddb262"/><stop offset="1" stop-color="#8e5f22"/></linearGradient>
 <linearGradient id="hfIv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb894"/><stop offset=".35" stop-color="#f7efde"/><stop offset=".7" stop-color="#ebdfc6"/><stop offset="1" stop-color="#b9a27a"/></linearGradient>
 <linearGradient id="hfBr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a14"/><stop offset=".35" stop-color="#a8703f"/><stop offset=".65" stop-color="#8a5630"/><stop offset="1" stop-color="#3e2210"/></linearGradient>
 <radialGradient id="hfSh" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="rgba(0,0,0,.5)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
@@ -4149,9 +4150,9 @@ let BG=null;function bg(){if(BG)return BG;const S=K*11+FR*2;let h=`<rect width="
 <g id="hfPA">${viking('a',false,-1)}</g><g id="hfPD">${viking('d',true,1)}</g><g id="hfPK">${viking('k',true,1)}</g></defs></svg>`;document.body.appendChild(d)}
 const USE={1:'hfPA',2:'hfPD',3:'hfPK'};
 // chaque figurine devient une image toute faite : bien plus léger à afficher que 37 dessins détaillés
-const GRAD=`<defs><linearGradient id="hfIv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb894"/><stop offset=".35" stop-color="#f7efde"/><stop offset=".7" stop-color="#ebdfc6"/><stop offset="1" stop-color="#b9a27a"/></linearGradient><linearGradient id="hfBr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a14"/><stop offset=".35" stop-color="#a8703f"/><stop offset=".65" stop-color="#8a5630"/><stop offset="1" stop-color="#3e2210"/></linearGradient><radialGradient id="hfSh" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="rgba(0,0,0,.5)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>`;
+const GRAD=`<defs><linearGradient id="hfGo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a28"/><stop offset=".35" stop-color="#f6d98e"/><stop offset=".65" stop-color="#ddb262"/><stop offset="1" stop-color="#8e5f22"/></linearGradient><linearGradient id="hfIv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb894"/><stop offset=".35" stop-color="#f7efde"/><stop offset=".7" stop-color="#ebdfc6"/><stop offset="1" stop-color="#b9a27a"/></linearGradient><linearGradient id="hfBr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a14"/><stop offset=".35" stop-color="#a8703f"/><stop offset=".65" stop-color="#8a5630"/><stop offset="1" stop-color="#3e2210"/></linearGradient><radialGradient id="hfSh" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="rgba(0,0,0,.5)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>`;
 const IMG={};for(const[v,k,L,f]of[[1,'a',false,-1],[2,'d',true,1],[3,'k',true,1]])IMG[v]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -104 68 114" width="136" height="228">${GRAD}${viking(k,L,f)}</svg>`);
-const fig=(v,x,y,extra='')=>{const s=v===3?.42:.48;return`<image href="${IMG[v]}" x="${(x-34*s).toFixed(1)}" y="${(y-104*s).toFixed(1)}" width="${(68*s).toFixed(1)}" height="${(114*s).toFixed(1)}" ${extra}/>`};
+const fig=(v,x,y,extra='')=>{const s=v===3?.64:.57;return(v===3?`<ellipse cx="${x}" cy="${(y-1).toFixed(1)}" rx="17" ry="5.5" fill="#1a0b04" opacity=".6"/><ellipse cx="${x}" cy="${(y-1).toFixed(1)}" rx="17" ry="5.5" fill="none" stroke="#c9a45c" stroke-opacity=".55" stroke-width="1.2"/>`:'')+`<image href="${IMG[v]}" x="${(x-34*s).toFixed(1)}" y="${(y-104*s).toFixed(1)}" width="${(68*s).toFixed(1)}" height="${(114*s).toFixed(1)}" ${extra}/>`};
 const miniFig=v=>`<svg viewBox="-30 -112 60 120" aria-hidden="true"><use href="#${USE[v]}"/></svg>`;
 
 /* ---------- état ---------- */
@@ -4418,10 +4419,11 @@ function pharaoh(L,face){const body=L?'seCd':'seEb',edge=L?'#5a3412':'#000',e=L?
  <ellipse cx="6" cy="-90" rx="5" ry="1.8" fill="#fff" opacity="${hi*.8}" transform="rotate(-15 6 -90)"/>
  </g>`;return h}
 
-const C=50,FS=30,FB=34;const INK='#1c0f06';
-const cellXY=n=>{const r=Math.floor((n-1)/10),k=(n-1)%10;const c=r===1?9-k:k;return[FS+c*C,FS+r*C]};
+const C=50,CW=88,CH=54,FS=22,FT=30;const INK='#1c0f06';
+// plateau vertical : 3 colonnes de 10 cases, parcours en S (on descend, on remonte, on redescend)
+const cellXY=n=>{const c=Math.floor((n-1)/10),k=(n-1)%10;const r=c===1?9-k:k;return[FS+c*CW,FS+FT+r*CH]};
 const inl=(d,w)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(255,235,200,.25)" stroke-width="${w*.3}" stroke-linecap="round" transform="translate(.5 .6)"/>`;
-function glyph(n,x,y){const cx=x+C/2,cy=y+C/2;let g='';
+function glyph(n,x,y){const cx=x+CW/2,cy=y+CH/2;let g='';
  if(n===15)g=inl('M0 -1V15M-10 2H10',3.4)+`<ellipse cy="-8.5" rx="5.6" ry="7" fill="none" stroke="${INK}" stroke-width="3.4"/>`;
  if(n===26)g=`<path d="M0 -3 C-10 -3 -10 13 0 14 C10 13 10 -3 0 -3Z" fill="${INK}"/>`+inl('M0 -16V-3M-4.5 -12H4.5',2.8);
  if(n===27)g=[-9,0,9].map(d=>inl(`M-16 ${d} l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4`,2.6)).join('');
@@ -4433,17 +4435,17 @@ function lotusEng(x,y,w){let h='';const n=Math.floor(w/24),st=w/n;for(let i=0;i<
   h+=i%2===0?`<g transform="translate(${cx} ${y})">${inl('M0 8 C-3 2 -3 -4 0 -9 C3 -4 3 2 0 8Z M0 8 C-5 4 -9 -2 -9 -6 M0 8 C5 4 9 -2 9 -6',1.5)}</g>`:`<g transform="translate(${cx} ${y})">${inl('M0 8 C-3 5 -3 -1 0 -5 C3 -1 3 5 0 8Z',1.4)}</g>`}
  return h}
 
-let BG=null;function bg(){if(BG)return BG;const W=C*10+FS*2,H=C*3+FS+FB+6;let h=`<rect width="${W}" height="${H}" rx="10" fill="url(#seSy)"/><rect width="${W}" height="${H}" rx="10" fill="url(#seGr)"/>
+let BG=null;function bg(){if(BG)return BG;const W=CW*3+FS*2,H=CH*10+FS*2+FT,GX=FS,GY=FS+FT;let h=`<rect width="${W}" height="${H}" rx="10" fill="url(#seSy)"/><rect width="${W}" height="${H}" rx="10" fill="url(#seGr)"/>
  <rect x="3" y="3" width="${W-6}" height="${H-6}" rx="8" fill="none" stroke="rgba(255,225,180,.2)" stroke-width="1"/><rect x="9" y="9" width="${W-18}" height="${H-18}" rx="5" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
- for(let x=20;x<W-14;x+=14)h+=`<path d="M${x} 19.5l3 -3 l3 3 l-3 3z" fill="#e8c890" opacity=".55"/>`;
- h+=`<rect x="${FS-5}" y="${FS-5}" width="${C*10+10}" height="${C*3+10}" fill="${INK}"/><rect x="${FS-2}" y="${FS-2}" width="${C*10+4}" height="${C*3+4}" fill="#e8c890" opacity=".6"/>`;
- h+=`<rect x="${FS}" y="${FS}" width="${C*10}" height="${C*3}" fill="url(#seAc)"/><rect x="${FS}" y="${FS}" width="${C*10}" height="${C*3}" fill="url(#seGr)"/>`;
- for(let r=1;r<3;r++)h+=`<rect x="${FS}" y="${FS+r*C-1.6}" width="${C*10}" height="3.2" fill="${INK}"/>`;
- for(let c=1;c<10;c++)h+=`<rect x="${FS+c*C-1.6}" y="${FS}" width="3.2" height="${C*3}" fill="${INK}"/>`;
+ for(let y=24;y<H-14;y+=14){h+=`<path d="M15.5 ${y}l3 -3 l3 3 l-3 3z" fill="#e8c890" opacity=".5"/><path d="M${W-21.5} ${y}l3 -3 l3 3 l-3 3z" fill="#e8c890" opacity=".5"/>`}
+ h+=`<rect x="${GX}" y="${FS}" width="${CW*3}" height="${FT-6}" fill="url(#seAc)" opacity=".9"/><rect x="${GX}" y="${FS}" width="${CW*3}" height="${FT-6}" fill="none" stroke="${INK}" stroke-width="1.4"/>`+lotusEng(GX,FS+12,CW*3);
+ h+=`<rect x="${GX-5}" y="${GY-5}" width="${CW*3+10}" height="${CH*10+10}" fill="${INK}"/><rect x="${GX-2}" y="${GY-2}" width="${CW*3+4}" height="${CH*10+4}" fill="#e8c890" opacity=".6"/>`;
+ h+=`<rect x="${GX}" y="${GY}" width="${CW*3}" height="${CH*10}" fill="url(#seAc)"/><rect x="${GX}" y="${GY}" width="${CW*3}" height="${CH*10}" fill="url(#seGr)"/>`;
+ for(let c=1;c<3;c++)h+=`<rect x="${GX+c*CW-1.6}" y="${GY}" width="3.2" height="${CH*10}" fill="${INK}"/>`;
+ for(let r=1;r<10;r++)h+=`<rect x="${GX}" y="${GY+r*CH-1.6}" width="${CW*3}" height="3.2" fill="${INK}"/>`;
  for(const n of[15,26,27,28,29,30]){const[x,y]=cellXY(n);h+=glyph(n,x,y)}
  // petites flèches gravées : le sens du parcours
- for(const[n,rot]of[[5,0],[16,180],[24,0]]){const[x,y]=cellXY(n);h+=`<path d="M${x+C/2-5} ${y+C-7}l10 0m-3 -3l3 3l-3 3" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width="1.4" transform="rotate(${rot} ${x+C/2} ${y+C-7})"/>`}
- const fy=FS+C*3+10;h+=`<rect x="${FS}" y="${fy}" width="${C*10}" height="${FB-14}" fill="url(#seAc)" opacity=".9"/><rect x="${FS}" y="${fy}" width="${C*10}" height="${FB-14}" fill="none" stroke="${INK}" stroke-width="1.4"/>`+lotusEng(FS,fy+10,C*10);
+ for(const[n,rot]of[[4,90],[17,-90],[24,90]]){const[x,y]=cellXY(n);const ax=x+CW-12,ay=y+CH/2;h+=`<path d="M${ax-8} ${ay}l16 0m-5 -5l5 5l-5 5" fill="none" stroke="${INK}" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${rot} ${ax} ${ay})"/>`}
  return BG=h}
 {const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.setAttribute('aria-hidden','true');
  d.innerHTML=`<svg width="0" height="0"><defs>
@@ -4454,10 +4456,10 @@ let BG=null;function bg(){if(BG)return BG;const W=C*10+FS*2,H=C*3+FS+FB+6;let h=
 <linearGradient id="seSy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#5f3a1c"/></linearGradient>
 <pattern id="seGr" width="70" height="11" patternUnits="userSpaceOnUse"><path d="M0 5.5 Q17 3 35 5.5 T70 5.5" stroke="rgba(40,20,5,.16)" stroke-width="1.3" fill="none"/><path d="M0 9.6 Q24 8 48 9.6 T70 9.2" stroke="rgba(255,230,190,.07)" stroke-width="1" fill="none"/></pattern>
 <g id="seP1">${pharaoh(false,-1)}</g><g id="seP2">${pharaoh(true,1)}</g></defs></svg>`;document.body.appendChild(d)}
-const PX=n=>{const[x,y]=cellXY(n);return[x+C/2,y+C*.9]};
+const PX=n=>{const[x,y]=cellXY(n);return[x+CW/2,y+CH*.94]};
 const GRAD=`<defs><linearGradient id="seEb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e0805"/><stop offset=".35" stop-color="#3d2b20"/><stop offset=".6" stop-color="#2a1c13"/><stop offset="1" stop-color="#0b0604"/></linearGradient><linearGradient id="seCd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f5a2c"/><stop offset=".35" stop-color="#e2b27a"/><stop offset=".65" stop-color="#cf9a5e"/><stop offset="1" stop-color="#83501f"/></linearGradient><radialGradient id="seSh" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="rgba(0,0,0,.5)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>`;
 const IMG={1:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -100 72 110" width="144" height="220">${GRAD}${pharaoh(false,-1)}</svg>`),2:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -100 72 110" width="144" height="220">${GRAD}${pharaoh(true,1)}</svg>`)};
-const fig=(p,x,y)=>{const s=.46;return`<image href="${IMG[p]}" x="${(x-36*s).toFixed(1)}" y="${(y-100*s).toFixed(1)}" width="${(72*s).toFixed(1)}" height="${(110*s).toFixed(1)}"/>`};
+const fig=(p,x,y)=>{const s=.6;return`<image href="${IMG[p]}" x="${(x-36*s).toFixed(1)}" y="${(y-100*s).toFixed(1)}" width="${(72*s).toFixed(1)}" height="${(110*s).toFixed(1)}"/>`};
 const miniFig=p=>`<svg viewBox="-30 -100 60 108" aria-hidden="true"><use href="#seP${p}"/></svg>`;
 function sticksSvg(G,live){const s=G.sticks||[false,false,false,false];let h=`<svg viewBox="0 0 230 82" class="sesticks${live?' roll':''}" aria-hidden="true">`;
  for(let i=0;i<4;i++){const up=G.roll?s[i]:i%2===0;const x=24+i*52,rot=[-9,6,-4,10][i];h+=`<g transform="translate(${x+10} 41) rotate(${rot})"><g class="stk" style="animation-delay:${i*60}ms"><rect x="-10" y="-34" width="20" height="68" rx="10" fill="${up?'url(#seAc)':'url(#seEb)'}" stroke="${up?'#8f5a2c':'#000'}" stroke-width="1.4"/><rect x="-10" y="-34" width="20" height="68" rx="10" fill="url(#seGr)"/>
@@ -4510,7 +4512,7 @@ function render(){
   if(L&&L.t<=30){const[x,y]=PX(L.water||L.t);h+=`<ellipse cx="${x}" cy="${y}" rx="18" ry="6" fill="none" stroke="#f0d58a" stroke-width="2.2"/>`}
   for(let n=1;n<=30;n++)if(G.b[n]){const[x,y]=PX(n);const own=mt&&G.b[n]===p&&G.roll;
     if(n===lift)h+=`<ellipse cx="${x}" cy="${y}" rx="18" ry="6" fill="rgba(255,240,200,.35)" stroke="#fff" stroke-width="2"/>`;
-    h+=`<g data-n="${n}" class="sep" ${own?'':'data-no="1"'}><rect x="${x-C/2}" y="${y-C*.9}" width="${C}" height="${C}" fill="transparent"/>${fig(G.b[n],x,y-(n===lift?6:0))}</g>`}
+    h+=`<g data-n="${n}" class="sep" ${own?'':'data-no="1"'}><rect x="${x-CW/2}" y="${y-CH*.94}" width="${CW}" height="${CH}" fill="transparent"/>${fig(G.b[n],x,y-(n===lift?6:0))}</g>`}
   $('sedyn').innerHTML=h;
   const ak=(gid||mode)+':'+(G.ply|0);
   if(L&&animKey&&ak!==animKey&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const to=L.t===31?null:(L.water||L.t);
