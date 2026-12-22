@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v75</div>
+  <div id="ver" aria-hidden="true">v76</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1812,7 +1812,7 @@ function render(){
   if(mt&&G.phase==='remove'){const q=pos.slice();for(const r of rem)q[r]=0;for(let i=0;i<30;i++)if(q[i]===p&&isFree(q,i)&&rem.length<2)removable.add(i)}
   // dessin
   // plateau en vraie perspective : plus étroit au fond, billes plus petites au loin
-  const T=.8,HV=.6,LH=60,R=39;
+  const T=.8,HV=.6,LH=40,R=39;
   const SC=Z=>1-(530-Z)/660*.18;
   const PV=(X,Z,Y=0)=>{const k=SC(Z);return[200+(X-200)*k,Z*T-Y*HV*k,k]};
   const SPZ=s2=>{const q=SP[s2];return[(q.j+.5+q.k*.5)*100,(q.i+.5+q.k*.5)*100,q.k*LH]};
