@@ -342,7 +342,7 @@ body.quoridor{--bg:#2f5242;--panel:#1d362b;--panel2:#284a3b;--line:#3b6452;--mut
 body.quoridor input,body.quoridor .code{background:#14281f}
 
 .rlogo{width:130px;filter:drop-shadow(0 3px 4px rgba(0,15,5,.45))}
-#rbd{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+#rbd{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
 .wall.a rect:nth-child(2),rect.wall.a{fill:url(#gWallA)}.wall.b rect:nth-child(2),rect.wall.b{fill:url(#gWallB)}
 .wall.lift rect:nth-child(2){stroke:#ff6a4d;stroke-width:3}
 .wall.lock{opacity:.45}
@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v72</div>
+  <div id="ver" aria-hidden="true">v73</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -2240,8 +2240,27 @@ function boardPt(e){const svg=$('rbd'),pt=svg.createSVGPoint();pt.x=e.clientX;pt
 function setSlot(x,y){let c=Math.round((x-45)/50),r=Math.round((y-45)/50);c=Math.max(0,Math.min(7,c));r=Math.max(0,Math.min(7,r));if(flip){r=7-r;c=7-c}
   if(pend&&pend.t!=='p'&&pend.r===r&&pend.c===c)ori=ori==='h'?'v':'h';
   const skip=tool==='m'?selW:-1;pend={t:tool,r,c,o:ori,ok:wallOK(G,r,c,ori,skip)};render()}
+// glisser une barricade : depuis sa réserve ou depuis le plateau ; elle suit le doigt de rainure en rainure
+let drag=null,dragEnded=0;
+function slotAt(x,y){let c=Math.round((x-45)/50),r=Math.round((y-45)/50);c=Math.max(0,Math.min(7,c));r=Math.max(0,Math.min(7,r));if(flip){r=7-r;c=7-c}return[r,c]}
+$('rbd').addEventListener('pointerdown',e=>{if(!myTurn()||busy||!G)return;const p=G.turn,AP=G.ap??2;
+  const rs=e.target.closest('[data-res]'),gw=e.target.closest('[data-w]');let kind=null,i=-1;
+  if(rs&&+rs.dataset.res===p&&G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st))kind='w';
+  else if(gw){i=+gw.dataset.w;if(G.wl[i].p===p&&!locked(G,i)&&!G.wm&&AP>=1)kind='m'}
+  if(!kind)return;drag={kind,i,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}});
+$('rbd').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.on=true;try{$('rbd').setPointerCapture(e.pointerId)}catch(_){}$('rbd').classList.add('drag');
+    if(drag.kind==='w'){tool='w';selW=-1}else{tool='m';selW=drag.i;ori=G.wl[drag.i].o}}
+  e.preventDefault();const[x,y]=boardPt(e);if(y<-20||y>460)return;const[r,c]=slotAt(x,y);
+  if(pend&&pend.r===r&&pend.c===c)return;const skip=tool==='m'?selW:-1;pend={t:tool,r,c,o:ori,ok:wallOK(G,r,c,ori,skip)};
+  if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;render()})});
+const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const was=drag.on;drag=null;$('rbd').classList.remove('drag');if(was){dragEnded=Date.now();render()}};
+$('rbd').addEventListener('pointerup',endDrag);$('rbd').addEventListener('pointercancel',endDrag);
+// pendant qu'on glisse une barricade, la page ne doit pas défiler
+$('rbd').addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 $('rbd').addEventListener('click',e=>{
   if(!myTurn()||busy)return;
+  if(Date.now()-dragEnded<400)return;
   const [x,y]=boardPt(e);
   // raccourcis : toucher sa réserve = poser une barricade ; toucher une de ses barricades = la déplacer (plus besoin des boutons du bas)
   {const p=G.turn,AP=G.ap??2,rs=e.target.closest('[data-res]');
