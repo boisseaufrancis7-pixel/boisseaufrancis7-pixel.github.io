@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v79</div>
+  <div id="ver" aria-hidden="true">v80</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -587,7 +587,7 @@ details li{margin:6px 0;color:#f0e4d4}
           <ul class="mbody rules">
             <li>Amène ton pion de l'autre côté du plateau avant ton adversaire.</li>
             <li>À ton tour, tu as 2 actions, et chacune coûte 1 : avancer d'une case, poser une nouvelle barricade, ou déplacer une de tes barricades déjà posées. Tu peux déplacer une seule barricade par tour, et ce tour-là, ton pion doit aussi avancer.</li>
-            <li>Tu peux déplacer seulement tes propres barricades. Une barricade qui vient d'être déplacée est bloquée pendant les deux tours suivants.</li>
+            <li>Tu peux déplacer seulement tes propres barricades, au maximum 5 fois pour toute la partie (le compteur ⇄ près de ton nom). Une barricade posée ou déplacée à ton tour précédent ne peut pas être déplacée tout de suite.</li>
             <li>Chacun a 10 barricades. Une barricade bloque deux cases. On ne peut jamais enfermer complètement un pion : il doit toujours lui rester un chemin.</li>
             <li>On ne saute pas par-dessus l'autre pion : si tu arrives sur sa case, tu le manges et il retourne à sa case de départ.</li>
           </ul>
@@ -2042,6 +2042,8 @@ function dist(S,from,goal,path){const D=new Int16Array(81).fill(-1),P=new Int16A
     for(const[dr,dc]of DIRS){if(blocked(S,r,c,dr,dc))continue;const u=(r+dr)*9+c+dc;if(D[u]<0){D[u]=D[v]+1;P[u]=v;q.push(u)}}}
   return 999}
 const locked=(G,i)=>{const w=G.wl[i];return w&&Number.isInteger(w.m)&&(G.ply|0)-w.m<=2};
+// 5 déplacements de barricade par joueur pour toute la partie
+const MV=5,mvLeft=(G,p)=>Math.max(0,MV-(G.mc?.[p]|0));
 function wallOK(G,r,c,o,skip=-1){
   if(r<0||r>7||c<0||c>7)return false;
   for(let i=0;i<G.wl.length;i++){if(i===skip)continue;const w=G.wl[i];
@@ -2056,8 +2058,8 @@ function act(G,a){const p=G.turn,ply=G.ply|0;let ap=G.ap??2,st=!!G.st,wm=!!G.wm,
   let n={...G,pa:{...G.pa},wl:G.wl.slice(),sup:{...G.sup}};
   if(a.t==='s'){const op=G.pa[3-p];cap=op[0]===a.to[0]&&op[1]===a.to[1];n.pa[p]=a.to.slice();if(cap)n.pa[3-p]=(3-p===1?[8,4]:[0,4]);ap--;st=true;n.last={t:'p',to:a.to.slice(),cap};
     if(a.to[0]===GOAL[p])return{...n,ap:0,status:'done',winner:p,reason:'goal'}}
-  else if(a.t==='w'){n.wl.push({r:a.r,c:a.c,o:a.o,p});n.sup[p]--;ap--;n.last={t:'w',i:n.wl.length-1}}
-  else if(a.t==='m'){n.wl[a.i]={r:a.r,c:a.c,o:a.o,p:G.wl[a.i].p,m:ply};ap--;wm=true;n.last={t:'w',i:a.i}}
+  else if(a.t==='w'){n.wl.push({r:a.r,c:a.c,o:a.o,p,m:ply});n.sup[p]--;ap--;n.last={t:'w',i:n.wl.length-1}}
+  else if(a.t==='m'){if(mvLeft(G,p)<=0||locked(G,a.i))return G;n.mc={1:G.mc?.[1]|0,2:G.mc?.[2]|0,[p]:(G.mc?.[p]|0)+1};n.wl[a.i]={r:a.r,c:a.c,o:a.o,p:G.wl[a.i].p,m:ply};ap--;wm=true;n.last={t:'w',i:a.i}}
   if(ap<=0||cap||a.t==='end')return{...n,turn:3-p,ap:2,st:false,wm:false,ply:ply+1};
   return{...n,ap,st,wm}}
 function apply(G,acts){let n=G;for(const a of acts){n=act(n,a);if(n.status!=='playing'||n.turn!==G.turn)break}return n}
@@ -2084,7 +2086,7 @@ function genTurns(G,full){const p=G.turn,S=sets(G.wl),me=G.pa[p],op=G.pa[3-p];co
   if(G.sup[p]>0)for(const[r,c,o]of cw)if(wallOK(G,r,c,o))out.push([{t:'w',r,c,o},{t:'end'}]);
   {const best=steps1.slice().sort((x,y)=>dist(S,x,GOAL[p])-dist(S,y,GOAL[p]))[0];
    if(best&&G.sup[p]>0&&!isOp(best)&&best[0]!==GOAL[p]){const G1=act(G,{t:'s',to:best});const cw1=candWalls(G1,p,sets(G1.wl));for(const[r,c,o]of cw1)if(wallOK(G1,r,c,o))out.push([{t:'s',to:best},{t:'w',r,c,o}])}}
-  if(full){const best=steps1.slice().sort((x,y)=>dist(S,x,GOAL[p])-dist(S,y,GOAL[p]))[0];
+  if(full&&mvLeft(G,p)>0){const best=steps1.slice().sort((x,y)=>dist(S,x,GOAL[p])-dist(S,y,GOAL[p]))[0];
     if(best&&!isOp(best)&&best[0]!==GOAL[p]){const G1=act(G,{t:'s',to:best});
       G.wl.forEach((w,i)=>{if(w.p!==p||locked(G,i))return;for(const[r,c,o]of cw.slice(0,5)){if(w.r===r&&w.c===c&&w.o===o)continue;
         if(wallOK(G1,r,c,o,i))out.push([{t:'s',to:best},{t:'m',i,r,c,o}])}})}}
@@ -2157,7 +2159,7 @@ function bar(k,isMe){
   const label=mode==='local'?'':(isMe?'Toi':'Adversaire');
   const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="rlvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
   return `<div class="av yav">${miniPawn(k)}</div>
-<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Barricades restantes"><i class="wl ${k===1?'a':'b'}"></i>${G.sup[k]}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
+<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Barricades restantes"><i class="wl ${k===1?'a':'b'}"></i>${G.sup[k]}</span><span class="rc" title="Déplacements restants" style="margin-left:4px;letter-spacing:-.02em">⇄${mvLeft(G,k)}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-rk="${k}">${fmt(remain(G,k))}</span>`:''}`}
 let RQ_BASE='',RQ_DYN=null;
 function render(){
@@ -2207,7 +2209,7 @@ function render(){
   $('rctl').innerHTML=G.status==='done'?'':`<div class="tools">
 <button data-tool="p" aria-pressed="${mt&&tool==='p'}" ${off}>Pion</button>
 <button data-tool="w" aria-pressed="${mt&&tool==='w'}" ${mt&&G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st)?'':'disabled'}>Barricade</button>
-<button data-tool="m" aria-pressed="${mt&&tool==='m'}" ${mt&&own&&!G.wm&&AP>=1?'':'disabled'}>Bouger</button>
+<button data-tool="m" aria-pressed="${mt&&tool==='m'}" ${mt&&own&&!G.wm&&AP>=1&&mvLeft(G,p)>0?'':'disabled'}>Bouger</button>
 <button data-tool="rot" aria-label="Tourner la barricade" ${mt&&tool!=='p'&&pend&&pend.t!=='p'?'':'disabled'}>↻</button></div>`;
   // statut
   let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
@@ -2233,7 +2235,8 @@ function render(){
   const key=G.status+G.turn+JSON.stringify(G.pa)+G.wl.length;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 function noteNotMine(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu peux déplacer seulement tes barricades.'}
-function noteSame(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Cette barricade vient d\'être déplacée : elle est bloquée pour l\'instant.'}
+function noteSame(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Cette barricade vient d\'être posée ou déplacée : attends ton tour suivant pour la bouger.'}
+function noteNoMv(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu as utilisé tes 5 déplacements de barricade.'}
 let RS_ASK=false;
 $('rrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
 function boardPt(e){const svg=$('rbd'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
@@ -2253,7 +2256,7 @@ $('rbd').addEventListener('pointerdown',e=>{if(!myTurn()||busy||!G)return;const 
   if(!rs&&pend&&(tool==='w'||tool==='m')){const[x,y]=boardPt(e);if(wallDist(pend,x,y)<24){drag={kind:'g',i:-1,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId};return}}
   if(rs&&+rs.dataset.res===p&&G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st))kind='w';
   else if(!rs){const[x,y]=boardPt(e);const gw=e.target.closest('[data-w]');i=gw?+gw.dataset.w:nearWall(x,y);
-    if(i>=0){if(G.wl[i].p!==p)noteNotMine();else if(locked(G,i))noteSame();else if(G.wm||AP<1)sayQ('Tu ne peux plus déplacer de barricade ce tour-ci.');else kind='m'}}
+    if(i>=0){if(G.wl[i].p!==p)noteNotMine();else if(locked(G,i))noteSame();else if(mvLeft(G,p)<=0)noteNoMv();else if(G.wm||AP<1)sayQ('Tu ne peux plus déplacer de barricade ce tour-ci.');else kind='m'}}
   if(!kind)return;drag={kind,i,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}});
 $('rbd').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.on=true;try{$('rbd').setPointerCapture(e.pointerId)}catch(_){}$('rbd').classList.add('drag');
@@ -2276,6 +2279,7 @@ $('rbd').addEventListener('click',e=>{
      if(G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st)){tool='w';pend=null;selW=-1;render()}else{const st=$('rstatus').querySelector('span');if(st)st.textContent=G.sup[p]>0?'Tu ne peux plus poser de barricade ce tour-ci.':'Tu n\'as plus de barricades.'}return}
    const gw0=e.target.closest('[data-w]'),wi=gw0?+gw0.dataset.w:(tool==='p'?nearWall(x,y):-1);
    if(wi>=0&&tool!=='m'){const i=wi;if(G.wl[i].p!==p){noteNotMine();return}if(locked(G,i)){noteSame();return}
+     if(mvLeft(G,p)<=0){noteNoMv();return}
      if(!G.wm&&AP>=1){tool='m';selW=i;ori=G.wl[i].o;pend=null;render()}else{const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu ne peux plus déplacer de barricade ce tour-ci.'}return}}
   if(tool==='p'){let c=Math.round((x-20)/50),r=Math.round((y-20)/50);if(flip){r=8-r;c=8-c}
     const tg=(G.ap??2)>=1?single(sets(G.wl),G.pa[G.turn]):[];let to=tg.find(t=>t[0]===r&&t[1]===c);
