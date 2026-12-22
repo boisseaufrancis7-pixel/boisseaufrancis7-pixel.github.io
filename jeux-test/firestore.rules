@@ -1,0 +1,8 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{coll}/{code} {
+      allow read, write: if coll in ['games', 'pylos', 'quoridor'] && code.size() == 4;
+    }
+  }
+}
