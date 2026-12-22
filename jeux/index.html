@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v73</div>
+  <div id="ver" aria-hidden="true">v74</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -2243,10 +2243,15 @@ function setSlot(x,y){let c=Math.round((x-45)/50),r=Math.round((y-45)/50);c=Math
 // glisser une barricade : depuis sa réserve ou depuis le plateau ; elle suit le doigt de rainure en rainure
 let drag=null,dragEnded=0;
 function slotAt(x,y){let c=Math.round((x-45)/50),r=Math.round((y-45)/50);c=Math.max(0,Math.min(7,c));r=Math.max(0,Math.min(7,r));if(flip){r=7-r;c=7-c}return[r,c]}
+// barricade la plus proche du doigt (une baguette est mince : on accepte un toucher un peu à côté)
+function nearWall(x,y){let bi=-1,bd=1e9;G.wl.forEach((w,i)=>{const[vr,vc]=VW(w.r,w.c);const cx=vc*50+45,cy=vr*50+45;const dx=Math.abs(x-cx),dy=Math.abs(y-cy);
+  const d=w.o==='h'?Math.hypot(Math.max(0,dx-45),dy):Math.hypot(dx,Math.max(0,dy-45));if(d<bd){bd=d;bi=i}});return bd<17?bi:-1}
+const sayQ=t=>{const st=$('rstatus').querySelector('span');if(st)st.textContent=t};
 $('rbd').addEventListener('pointerdown',e=>{if(!myTurn()||busy||!G)return;const p=G.turn,AP=G.ap??2;
-  const rs=e.target.closest('[data-res]'),gw=e.target.closest('[data-w]');let kind=null,i=-1;
+  const rs=e.target.closest('[data-res]');let kind=null,i=-1;
   if(rs&&+rs.dataset.res===p&&G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st))kind='w';
-  else if(gw){i=+gw.dataset.w;if(G.wl[i].p===p&&!locked(G,i)&&!G.wm&&AP>=1)kind='m'}
+  else if(!rs){const[x,y]=boardPt(e);const gw=e.target.closest('[data-w]');i=gw?+gw.dataset.w:nearWall(x,y);
+    if(i>=0){if(G.wl[i].p!==p)noteNotMine();else if(locked(G,i))noteSame();else if(G.wm||AP<1)sayQ('Tu ne peux plus déplacer de barricade ce tour-ci.');else kind='m'}}
   if(!kind)return;drag={kind,i,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}});
 $('rbd').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.on=true;try{$('rbd').setPointerCapture(e.pointerId)}catch(_){}$('rbd').classList.add('drag');
@@ -2267,8 +2272,8 @@ $('rbd').addEventListener('click',e=>{
    if(rs){if(+rs.dataset.res!==p){const st=$('rstatus').querySelector('span');if(st)st.textContent='Ce sont les barricades de l\'adversaire.';return}
      if(tool==='w'){tool='p';pend=null;render();return}
      if(G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st)){tool='w';pend=null;selW=-1;render()}else{const st=$('rstatus').querySelector('span');if(st)st.textContent=G.sup[p]>0?'Tu ne peux plus poser de barricade ce tour-ci.':'Tu n\'as plus de barricades.'}return}
-   const gw=e.target.closest('[data-w]');
-   if(gw&&tool!=='m'){const i=+gw.dataset.w;if(G.wl[i].p!==p){noteNotMine();return}if(locked(G,i)){noteSame();return}
+   const gw0=e.target.closest('[data-w]'),wi=gw0?+gw0.dataset.w:(tool==='p'?nearWall(x,y):-1);
+   if(wi>=0&&tool!=='m'){const i=wi;if(G.wl[i].p!==p){noteNotMine();return}if(locked(G,i)){noteSame();return}
      if(!G.wm&&AP>=1){tool='m';selW=i;ori=G.wl[i].o;pend=null;render()}else{const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu ne peux plus déplacer de barricade ce tour-ci.'}return}}
   if(tool==='p'){let c=Math.round((x-20)/50),r=Math.round((y-20)/50);if(flip){r=8-r;c=8-c}
     const tg=(G.ap??2)>=1?single(sets(G.wl),G.pa[G.turn]):[];let to=tg.find(t=>t[0]===r&&t[1]===c);
