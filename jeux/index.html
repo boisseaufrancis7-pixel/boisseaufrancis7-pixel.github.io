@@ -364,6 +364,7 @@ body.pylos input,body.pylos .code{background:#3e1617}
 .qplay,.yplay,.rplay,.xplay,.kplay,.nplay,.wplay,.ctplay,.splay,.gbplay,.hfplay,.seplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
 .ystage{}
+.ylv{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:-4px 0 2px}.ylv figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}.ylv svg{display:block}.ylv figcaption{font-size:11px;color:var(--mute);font-weight:600}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
 #ybd [data-s]{cursor:pointer}
 .yav{background:rgba(0,0,0,.2);padding:4px}.yav svg{width:32px;height:32px}
@@ -450,7 +451,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v70</div>
+  <div id="ver" aria-hidden="true">v71</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1141,7 +1142,7 @@ details li{margin:6px 0;color:#f0e4d4}
   </main>
 
   <main id="ygame" class="gview" hidden>
-    <div class="stage"><div class="ystage"><svg id="ybd" viewBox="-80 -120 560 570" role="group" aria-label="Plateau de Pylos"></svg></div></div>
+    <div class="stage"><div class="ystage"><svg id="ybd" viewBox="-78 -150 556 540" role="group" aria-label="Plateau de Pylos"></svg></div><div class="ylv" id="ylv" aria-label="Plan des étages"></div></div>
     <div class="side">
       <div class="toprow"><button id="yback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="ytop"></div></div>
       <div class="dock"><div class="status" id="ystatus"></div><div class="acts" id="yacts"></div></div>
@@ -1216,7 +1217,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <radialGradient id="gGbWell2" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="#f3e7d3"/><stop offset=".65" stop-color="#e0cbab"/><stop offset="1" stop-color="#c9ad88"/></radialGradient>
     <linearGradient id="gGbRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4023" stop-opacity=".6"/><stop offset=".5" stop-color="#6e4023" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>
     <radialGradient id="gGbWell" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#d8c2a2"/><stop offset=".75" stop-color="#e6d6bd"/><stop offset="1" stop-color="#f3e8d6"/></radialGradient>
-    <radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
+    <radialGradient id="gUnder" cx=".5" cy=".05" r=".75"><stop offset="0" stop-color="rgba(20,6,0,.55)"/><stop offset=".55" stop-color="rgba(20,6,0,.18)"/><stop offset="1" stop-color="rgba(20,6,0,0)"/></radialGradient><radialGradient id="gHole" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6e4826"/><stop offset=".7" stop-color="#8d6438"/><stop offset="1" stop-color="#a77a48"/></radialGradient>
   </defs></svg>
 </div>
 
@@ -1796,6 +1797,7 @@ function bar(k,isMe){
 <div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Billes en réserve">${mini(k)}${G.res[k]}</span></span>${lvl?`<small>${lvl}</small>`:`<small>${esc(label)}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">${G.phase==='remove'?'Reprend':'Joue'}</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-yk="${k}">${fmt(remain(G,k))}</span>`:''}`;
 }
+let yAnimKey='',yAnim=null;
 function render(){
   if(!G)return;
   const s=side()||1, mt=myTurn()&&!busy, p=G.turn;
@@ -1812,7 +1814,7 @@ function render(){
   if(mt&&G.phase==='remove'){const q=pos.slice();for(const r of rem)q[r]=0;for(let i=0;i<30;i++)if(q[i]===p&&isFree(q,i)&&rem.length<2)removable.add(i)}
   // dessin
   // plateau en vraie perspective : plus étroit au fond, billes plus petites au loin
-  const T=.8,HV=.6,LH=60,R=39;
+  const T=.66,HV=1,LH=66,R=45;// caméra plus basse et étages plus marqués : on voit les billes monter
   const SC=Z=>1-(530-Z)/660*.18;
   const PV=(X,Z,Y=0)=>{const k=SC(Z);return[200+(X-200)*k,Z*T-Y*HV*k,k]};
   const SPZ=s2=>{const q=SP[s2];return[(q.j+.5+q.k*.5)*100,(q.i+.5+q.k*.5)*100,q.k*LH]};
@@ -1821,21 +1823,21 @@ function render(){
   const trap=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([X,Z])=>PV(X,Z).slice(0,2).map(v=>v.toFixed(1)).join(',')).join(' ');
   const [,fy]=PV(0,530);
   let h=`<polygon points="${PV(-66,530)[0]},${fy} ${PV(466,530)[0]},${fy} ${PV(466,530)[0]},${fy+24} ${PV(-66,530)[0]},${fy+24}" fill="#3a1608" stroke="#3a1608" stroke-width="16" stroke-linejoin="round"/>
-<polygon points="${trap(-66,-130,466,530)}" fill="url(#gCherry)" stroke="#6b3119" stroke-width="16" stroke-linejoin="round"/>
-<polygon points="${trap(-66,-130,466,530)}" fill="url(#grain)"/>
+<polygon points="${trap(-66,-215,466,530)}" fill="url(#gCherry)" stroke="#6b3119" stroke-width="16" stroke-linejoin="round"/>
+<polygon points="${trap(-66,-215,466,530)}" fill="url(#grain)"/>
 <polygon points="${trap(-38,-38,438,438)}" fill="url(#gPlay)" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-linejoin="round"/>
 <polygon points="${trap(-38,-38,438,438)}" fill="url(#grain)" opacity=".8"/>`;
   const gutter=(Z,k)=>{const [cx,y,sc]=PV(200,Z);let g=`<rect x="${cx-208*sc}" y="${y-15*sc}" width="${416*sc}" height="${30*sc}" rx="${15*sc}" fill="url(#gGroove)" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>`;
     for(let i=0;i<15;i++){const x=cx+(-188+i*26.6)*sc;g+=i<G.res[k]?`<ellipse cx="${x+2*sc}" cy="${y+6*sc}" rx="${12*sc}" ry="${6*sc}" fill="rgba(0,0,0,.35)"/>`+ball(k,12.5*sc,x,y-6*sc):`<ellipse cx="${x}" cy="${y+2}" rx="${5*sc}" ry="${3*sc}" fill="rgba(0,0,0,.3)"/>`}return g};
-  h+=gutter(-86,top)+gutter(486,bottom);
-  for(let s2=0;s2<16;s2++){const [x,y,k]=G0(s2);h+=`<ellipse cx="${x}" cy="${y+2}" rx="${31*k}" ry="${31*k*T}" fill="rgba(255,220,180,.15)"/><ellipse cx="${x}" cy="${y}" rx="${29*k}" ry="${29*k*T}" fill="url(#gCup)"/>`}
+  h+=gutter(-175,top)+gutter(486,bottom);
+  for(let s2=0;s2<16;s2++){const [x,y,k]=G0(s2);h+=`<ellipse cx="${x}" cy="${y+2.5}" rx="${40*k}" ry="${40*k*T}" fill="rgba(255,220,180,.18)"/><ellipse cx="${x}" cy="${y}" rx="${38*k}" ry="${38*k*T}" fill="url(#gCup)"/><ellipse cx="${x}" cy="${y-3*k}" rx="${30*k}" ry="${30*k*T}" fill="rgba(0,0,0,.18)"/>`}
   // ordre de dessin : du fond vers l'avant, du bas vers le haut
   const order=SP.map((_,i)=>i).sort((u,v)=>{const a=SP[u],b=SP[v];return((a.i+.5+a.k*.5)*100+a.k*LH*1.2)-((b.i+.5+b.k*.5)*100+b.k*LH*1.2)});
   for(const s2 of order){const k=SP[s2].k;const [x,y,sc]=C(s2);const [gx,gy]=G0(s2);const r=R*sc;
-    const sh=`<ellipse cx="${gx+6*sc}" cy="${gy+3}" rx="${r*.98}" ry="${r*.98*T*.75}" fill="url(#gShadow)"/>`;
+    const sh=k?`<ellipse cx="${x+3*sc}" cy="${y+r*.78}" rx="${r*.9}" ry="${r*.38}" fill="url(#gShadow)" opacity=".9"/>`:`<ellipse cx="${gx+6*sc}" cy="${gy+3}" rx="${r*.98}" ry="${r*.98*T*.75}" fill="url(#gShadow)"/>`;
     if(pos[s2]){
       const isRem=rem.includes(s2),cls=[movable.has(s2)?'mv':'',removable.has(s2)||isRem?'rmv':'',s2===selA?'sel':''].join(' ');
-      h+=`<g class="yb ${cls}" data-s="${s2}" ${isRem?'opacity=".3"':''}>${sh}${ball(pos[s2],r,x,y)}${isFree(pos,s2)?'':`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(25,8,0,.28)"/>`}`;
+      h+=`<g class="yb ${cls}" data-s="${s2}" ${isRem?'opacity=".3"':''}>${sh}${ball(pos[s2],r,x,y)}${isFree(pos,s2)?'':`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gUnder)"/>`}`;
       if(s2===selA)h+=`<circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#ff6a4d" stroke-width="6"/>`;
       
       if(isRem)h+=`<path d="M${x-14} ${y-14}L${x+14} ${y+14}M${x+14} ${y-14}L${x-14} ${y+14}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
@@ -1844,12 +1846,29 @@ function render(){
     }else if(targets.includes(s2)){
       h+=`<g class="yt" data-s="${s2}">`;
       if(s2===pend)h+=`<g opacity=".8">${sh}${ball(p,r,x,y)}</g>`;
-      else if(k===0)h+=`<ellipse cx="${gx}" cy="${gy}" rx="${36*sc}" ry="${36*sc*T}" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/><circle cx="${x}" cy="${y-4}" r="${r*.85}" fill="transparent"/>`;
-      else h+=`<circle cx="${x}" cy="${y}" r="${r-4}" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/>`;
+      else if(k===0)h+=`<ellipse cx="${gx}" cy="${gy}" rx="${40*sc}" ry="${40*sc*T}" fill="transparent"/><circle cx="${x}" cy="${y-4}" r="${r*.85}" fill="transparent"/>`;
+      else h+=`<circle cx="${x}" cy="${y}" r="${r*.8}" fill="transparent"/>`;
       h+=`</g>`;
     }
   }
   $('ybd').innerHTML=h;
+  // la bille jouée bouge pour vrai : elle tombe dans son trou, ou saute en arc vers son nouvel étage
+  {const L=G.last||[],key=(gid||mode)+':'+L.join(',')+':'+pos.filter(x=>x).length;
+   if(L.length&&yAnimKey&&key!==yAnimKey)yAnim={key,t0:performance.now()};yAnimKey=key;
+   const el=yAnim&&yAnim.key===key?performance.now()-yAnim.t0:1e9,D=L.length>1?620:460;
+   if(el<D&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const s2=L[L.length-1],g=$('ybd').querySelector(`.yb[data-s="${s2}"]`);
+     if(g&&pos[s2]){const[x1,y1]=C(s2);let kf;
+       if(L.length>1){const[x0,y0]=C(L[0]);const dx=x0-x1,dy=y0-y1;kf=[{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.5}px,${dy*.5-70}px)`,offset:.5},{transform:'translate(0,0)'}]}
+       else kf=[{transform:'translate(0,-110px)',opacity:0},{transform:'translate(0,-110px)',opacity:1,offset:.15},{transform:'translate(0,6px)',offset:.82},{transform:'translate(0,0)'}];
+       const a=g.animate(kf,{duration:D,easing:'cubic-bezier(.35,.6,.35,1)'});a.currentTime=el}}}
+  // plan vu d'en haut : les étages superposés comme dans le vrai jeu, chaque bille du haut au croisement des 4 qui la portent
+  {const U=27,W=4*U+10;const lastS=(G.last||[]).slice(-1)[0];let g=`<svg width="${W}" height="${W}" viewBox="0 0 ${W} ${W}" aria-hidden="true"><rect width="${W}" height="${W}" rx="10" fill="rgba(0,0,0,.3)"/>`;
+   for(let k=0;k<4;k++)for(let i=0;i<4-k;i++)for(let j=0;j<4-k;j++){const s2=at(k,i,j),cx=6+(j+.5+k*.5)*U,cy=6+(i+.5+k*.5)*U,v=pos[s2],r=U*.45;
+     if(!v){if(k===0)g+=`<circle cx="${cx}" cy="${cy}" r="${U*.3}" fill="rgba(0,0,0,.4)"/>`;continue}
+     g+=`<circle cx="${cx+1.5}" cy="${cy+2}" r="${r}" fill="rgba(0,0,0,.35)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${v===1?'#ecd8ae':'#5c2f15'}" stroke="${v===1?'#8f6a34':'#120500'}" stroke-width="1.4"/>`;
+     if(k)g+=`<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="800" fill="${v===1?'#5c3a10':'#f3dfc0'}">${k+1}</text>`;
+     if(s2===lastS)g+=`<circle cx="${cx}" cy="${cy}" r="${r+2.5}" fill="none" stroke="#f0d58a" stroke-width="2.2"/>`}
+   $('ylv').innerHTML=`<figure>${g}</svg><figcaption>Vue d'en haut · le chiffre donne l'étage</figcaption></figure>`}
   // réserves
 
   // statut
