@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Jeux en bois">
+<meta name="apple-mobile-web-app-title" content="Jeux abstraits">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -234,7 +234,7 @@ body.quixo input,body.quixo .code{background:#1f101e}
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
 </script>
-<title>Jeux en bois</title>
+<title>Jeux abstraits</title>
 <meta name="claude:search" content="Application de jeux de stratégie en bois, avec Quarto, Pylos, Quoridor, Quixo et Qomet : on glisse le doigt d'un menu à l'autre pour changer de jeu. Le menu de chaque jeu propose d'abord de jouer une partie contre l'ordinateur, avec cinq niveaux de facile à grand maître. Aussi jouable en ligne à deux, chacun sur son téléphone : on crée une partie, l'autre la rejoint avec un code, puis on se choisit les pièces à tour de rôle sur un plateau de bois 4×4. Interface sur fond de feutre brun façon tapis de poker, inspirée des plateformes d'échecs en ligne, avec barres de joueurs et pièces en bois dessinées en relief. Aussi jouable à deux sur un même appareil.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -450,7 +450,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v78</div>
+  <div id="ver" aria-hidden="true">v79</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">

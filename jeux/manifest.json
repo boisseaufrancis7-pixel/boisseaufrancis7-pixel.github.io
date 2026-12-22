@@ -1,6 +1,6 @@
 {
-  "name": "Jeux en bois",
-  "short_name": "Jeux en bois",
+  "name": "Jeux abstraits",
+  "short_name": "Jeux abstraits",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
