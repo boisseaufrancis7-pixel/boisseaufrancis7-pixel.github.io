@@ -37,6 +37,7 @@ header b{font:22px "IM Fell Double Pica",serif}header button{min-height:44px;pad
 .who{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:18px;align-items:end}.who svg{width:100%;border-radius:4px}
 .sc{overflow-x:auto;border:1px solid var(--line);background:var(--deep);border-radius:4px}.sc svg{height:min(62vh,560px);min-height:400px;width:auto;aspect-ratio:1000/640;max-width:none}
 .map{width:100%;height:auto;border:1px solid var(--line);border-radius:4px}.rm{cursor:pointer;outline:none}.rm:focus-visible{stroke:#fff}
+.onde{fill:none;stroke:#ff1f2f;stroke-width:5;animation:onde 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes onde{from{transform:scale(.7);opacity:1}to{transform:scale(2.600);opacity:0}}
 .ob{cursor:pointer;outline:none}.ob:focus-visible circle{stroke:#fff;stroke-width:3}
 .it{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.it svg{width:96px;height:96px;background:#3b1c25;border-radius:6px}.it p{margin:0}
 .word{font:40px/1.1 "IM Fell Double Pica",serif}.clock{font:64px/1 "IM Fell Double Pica",serif;text-align:center;font-variant-numeric:tabular-nums}
@@ -66,9 +67,9 @@ ol{padding-left:22px;margin:0}li{margin-bottom:7px}
 <div class="row" id="seats"></div><p id="err" role="alert"></p></section>
 <section class="pan"><h3>Comment ça se joue</h3><ol>
 <li>Chacun lit son rôle en secret. Tout le monde ment sur quelque chose. Écrivez aussi un vrai secret gênant : il servira de squelette dans le placard.</li>
-<li>Tout le monde sort dans la cage d'escalier. Un par un, vous rentrez cacher vos objets là où le téléphone le demande.</li>
+<li>Tout le monde sort dans la cage d'escalier. Un par un, vous rentrez cacher vos objets où vous voulez, puis vous touchez l'endroit sur le plan.</li>
 <li>De retour à l'intérieur, chacun raconte sa version de la nuit à voix haute.</li>
-<li>À chaque tour, le sort désigne quelqu'un et lui lance un défi : question, mime, dessin, mot, phrase, épreuve surprise ou squelette dans le placard. Une réussite donne le droit de fouiller la maison.</li>
+<li>À chaque tour, le sort désigne quelqu'un et lui lance un défi : question, mime, dessin, mot, phrase, épreuve surprise ou squelette dans le placard. Une réussite donne le droit de fouiller la maison, avec un point rouge sur le plan pour vous guider.</li>
 <li>Chaque objet trouvé livre un indice et une question à poser. Environ un indice sur cinq a été truqué par le double.</li>
 <li>Quand vous en savez assez, votez pour démasquer le double.</li></ol></section>
 <section class="pan"><h3>Les objets à préparer</h3><p class="dim">Prenez les vrais, ou écrivez leur nom sur un petit carton.</p><div id="prep"></div></section>
@@ -379,7 +380,7 @@ const plank=(x,y,w,h,c)=>rep(h/22|0,i=>Q(x,y+i*22,w,1.6,c))+rep(w*h/9000|0,i=>Q(
 const chair=(x,y,c="#7a4a30")=>Q(x-13,y-13,26,26,c,'rx="5"')+Q(x-13,y-13,26,7,"#4a2c1e",'rx="3"');
 const lamp=(x,y,r=80)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#glow)"/><circle cx="${x}" cy="${y}" r="6" fill="#ffc861"/>`;
 const box=(x,y,w,h,c)=>Q(x+4,y+5,w,h,"#0006")+Q(x,y,w,h,c)+Q(x+w/2-3,y,6,h,"#c9b79a")+Q(x,y+h/2-3,w,6,"#c9b79a");
-const map=(on,tap)=>`<svg class="map" viewBox="0 0 1010 910" role="group" aria-label="Plan de la maison">${DEF}${Q(0,0,1010,910,"#0c0508")}
+const map=(on,tap,dots=[])=>`<svg class="map" viewBox="0 0 1010 910" role="group" aria-label="Plan de la maison">${DEF}${Q(0,0,1010,910,"#0c0508")}
 ${P("M20 30H990V890H180V750H20z","#0a0406",'stroke="#6f5a50" stroke-width="22" stroke-linejoin="round"')}
 ${Q(30,40,150,550,"#33201f")}${Q(180,500,14,90,"#3a2219")}${plank(30,40,150,550,"#1d100f")}
 ${P(RP[0],"#3f2519")}${plank(190,500,790,380,"#25130d")}${P(RP[1],"#2b2036")}${plank(190,40,790,165,"#1b1324")}${plank(450,215,530,270,"#1b1324")}${plank(190,440,260,48,"#1b1324")}${P(RP[2],"#213733")}${plank(190,220,240,200,"#14231f")}${P(RP[3],"#4b3a1a")}
@@ -399,7 +400,7 @@ ${Q(700,790,190,64,"#6f1a26",'rx="12"')}${Q(712,790,166,40,"#8f2432",'rx="8"')}$
 <g fill="none" stroke="#c89a44" stroke-width="5">${P("M185 245l-52 38M185 490l-50-30M185 640l46 34","none")}</g>
 <path fill="url(#vig)" pointer-events="none" d="M0 0h1010v910H0z"/>
 ${RP.map((d,i)=>`<path d="${d}" ${tap?`class="rm" data-r="${i}" tabindex="0" role="button" aria-label="${ROOMS[i].n}"`:""} fill="${i==on?"#ffc86122":"transparent"}" stroke="${i==on?"#ffc861":"none"}" stroke-width="7"/>`).join("")}
-<g pointer-events="none" text-anchor="middle" fill="#f6ead8" stroke="#10060a" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="'IM Fell Double Pica',Georgia,serif">${LB.map(([x,y,a,b],i)=>`<text x="${i==0?600:x}" y="${i==0?742:y}" font-size="${i==3?34:i==2?32:44}">${a}</text>${i==3||i==2?"":`<text x="${i==0?600:x}" y="${(i==0?742:y)+34}" font-size="29">${b}</text>`}`).join("")}<text transform="translate(116 330) rotate(-90)" font-size="36">Galerie des portraits</text></g></svg>`;
+<g pointer-events="none" text-anchor="middle" fill="#f6ead8" stroke="#10060a" stroke-width="7" paint-order="stroke" stroke-linejoin="round" font-family="'IM Fell Double Pica',Georgia,serif">${LB.map(([x,y,a,b],i)=>`<text x="${i==0?600:x}" y="${i==0?742:y}" font-size="${i==3?34:i==2?32:44}">${a}</text>${i==3||i==2?"":`<text x="${i==0?600:x}" y="${(i==0?742:y)+34}" font-size="29">${b}</text>`}`).join("")}<text transform="translate(116 330) rotate(-90)" font-size="36">Galerie des portraits</text></g>${dots.map(o=>`<g class="dot" pointer-events="none" transform="translate(${+o.x||0} ${+o.y||0})"><circle class="onde" r="16"/><circle r="11" fill="#ff1f2f" stroke="#fff" stroke-width="3"/></g>`).join("")}</svg>`;
 $("poster").innerHTML=`<svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Une maison isolée sous la lune et un bonhomme de neige fondu">${DEF.replace(/id="(glow|vig)"/g,'id="$1p"')}<defs><linearGradient id="sky" y2="1" x2="0"><stop stop-color="#12060b"/><stop offset="1" stop-color="#5c1722"/></linearGradient></defs>${Q(0,0,800,460,"url(#sky)")}<circle cx="560" cy="110" r="66" fill="#eadbc0"/><circle cx="538" cy="96" r="10" fill="#cdb995"/><circle cx="580" cy="128" r="15" fill="#d6c4a2"/>${P("M0 330L130 220l90 70 130-120 150 130 120-80 180 120v110H0z","#3a121b")}${rep(15,i=>{const x=i*58-10,h=90+(i*37)%70;return P(`M${x} 370l34-${h} 34 ${h}z`,"#1f0c12")})}${P("M0 356q200-50 420-14t380-20v138H0z","#8d7f86")}${P("M0 392q240-54 460-8t340-20v96H0z","#cfc3c0")}${P("M330 352V232l84-66 84 66v120z","#241014")}${P("M414 166l84 66v120h-52V214z","#170a0d")}${P("M312 240l102-84 102 84-10 14-92-74-92 74z","#d9cecb")}${Q(452,150,24,52,"#241014")}${Q(449,146,30,9,"#d9cecb")}${P("M464 140c-20-24 14-32-2-58s18-30 6-54","none",'stroke="#7a5560" stroke-width="9" opacity=".6" stroke-linecap="round"')}<circle cx="372" cy="280" r="80" fill="url(#glowp)"/>${Q(352,258,40,46,"#ffc861")}${P("M370 258h4v46h-4zM352 279h40v4h-40z","#241014")}${P("M376 304c-4-26 0-32 8-34 9 2 10 14 8 34z","#241014")}${Q(420,290,36,62,"#0d0507")}<ellipse cx="300" cy="418" rx="104" ry="17" fill="#7d99a3"/>${P("M222 414c10-30 40-22 56-44 20-16 44 4 52 22 20 0 44 8 50 24-40 12-120 12-158-2z","#f3ece8")}${P("M330 392c20 0 44 8 50 24-20 6-50 9-80 9 24-6 34-18 30-33z","#c2b4b5")}${P("M262 370l6-40 42 6-4 42z","#15151b")}${P("M250 366l70 13","none",'stroke="#15151b" stroke-width="8" stroke-linecap="round"')}${P("M318 396l36 3-35 7z","#d06a26")}<circle cx="292" cy="394" r="4" fill="#15151b"/><circle cx="310" cy="391" r="4" fill="#15151b"/>${P("M208 420c-20-6-24-22-40-26m16 12l-14 8","none",'stroke="#3b201c" stroke-width="5"')}${P("M400 426c20-6 34 4 56 0","none",'stroke="#a51d2a" stroke-width="9" stroke-linecap="round"')}${rep(9,i=>`<ellipse cx="${470+i*34+(i%2)*8}" cy="${398+i*6-(i%2)*9}" rx="8" ry="4" fill="#8d7f86"/>`)}${rep(60,i=>`<circle cx="${(i*137)%800}" cy="${(i*89)%440}" r="${1+i%3}" fill="#f3ece8" opacity=".75"/>`)}</svg>`;
 
 /* ---------- Synchro en direct (Firestore) ---------- */
@@ -415,7 +416,8 @@ const connect=async()=>{const f=await fire;if(!f){if(FIREBASE_CONFIG)status("Pas
   if(d.turn&&d.turn!=st.turn){turn(d.turn-st.turn);go=true}
   if((d.quiz??null)!==(st.quiz??null)){st.quiz=d.quiz??null;go=true}
   const k=JSON.stringify;if(k(d.found)!=k(old?.found)){st.found=Object.entries(d.found||{}).filter(([,w])=>w.p==me).sort((a,b)=>b[1].t-a[1].t).map(([i])=>+i);go=true}
-  const r=!!d.right?.[me];if(r!=st.right){st.right=r;if(r){tab="find";claim=false;guide="";scX=0;run(180);scrollTo(0,0)}go=true}
+  if(k(d.spots)!=k(old?.spots))go=true;
+  const r=!!d.right?.[me];if(r!=st.right){st.right=r;if(r){st.cible=null;st.vus=[]}if(r){tab="find";claim=false;guide="";scX=0;run(180);scrollTo(0,0)}go=true}
   if(d.chrono&&d.chrono!=chrono){if(old&&!st.right)run(G.card(st.turn).t=="dire"?120:60);chrono=d.chrono}
   if((d.draw||"")!=(old?.draw||"")&&G.who(st.turn)!=me){try{strokes=JSON.parse(d.draw||"[]").map(s=>s.p)}catch{strokes=[]}paint()}
   if(k(d.votes)!=k(old?.votes)){st.votes=[0,0,0,0,0];Object.values(d.votes||{}).forEach(v=>st.votes[v]++);if(st.votes.reduce((a,b)=>a+b)>=5){st.end=true;tab="file"}go=true}
@@ -445,6 +447,12 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 /* Le secret du tour : celui d'un autre joueur, ou un secret inventé */
 const osOf=t=>{const a=G.who(t),c=G.card(t),S=live?.secrets||{},own=[0,1,2,3,4].filter(i=>i!=a&&S[i]&&!(live.sorti?.[i]<t));if(!own.length)return null;const L=mix([...own,-1],rng(hash(st.code+"os"+a)));const w=L[c.n%L.length];return{w,d:w<0?c.d:String(S[w]).slice(0,200)}};
 const osTxt=o=>o.w<0?"Ce secret était inventé.":("C'était le squelette de "+CH[o.w].n.replace(/^Le /,"le ").replace(/^La /,"la ")+".").replace("de le ","du ");
+/* Cachettes indiquées sur le plan par chaque joueur */
+const spot=i=>{const o=live?.spots?.[i];return o&&o.R>=0&&o.R<4?o:null};
+const lieu=o=>{const h=spot(o.i);if(!live)return o;const R=h?h.R:o.R,k=G.items.filter(z=>(spot(z.i)?.R??z.R)==R).findIndex(z=>z.i==o.i);return{...o,R,p:[1,4,2,3,6,0,5][k%7],dx:k<7?o.dx:o.dx+(k%2?95:-95)}};
+const libres=()=>G.items.filter(o=>o.by!=me&&!st.found.includes(o.i)&&!live?.found?.[o.i]);
+/* Un défi réussi montre un seul point, stable jusqu'à la fin de la fouille */
+const cible=()=>{const l=libres().filter(o=>spot(o.i));if(!l.some(o=>o.i==st.cible)){st.cible=l.length?l[Math.random()*l.length|0].i:null;save()}return st.cible};
 const mmss=()=>`${left/60|0}:${String(left%60).padStart(2,"0")}`;
 const run=s=>{clearInterval(tick);left=s;const f=()=>{const c=$("clock");if(c)c.textContent=left?mmss():"Temps écoulé"};f();tick=setInterval(()=>{left--;if(left<=0){left=0;clearInterval(tick);navigator.vibrate?.([200,100,200])}f()},1000)};
 const V={
@@ -454,9 +462,12 @@ ${live&&!st.end?`<div class="pan"><h3>Votre squelette dans le placard</h3>${live
 ${map(-1)}
 <div class="pan"><h3>Quand tout le monde a caché ses objets</h3><p>Rentrez et assoyez-vous ensemble. Chacun raconte sa version de la nuit à voix haute, dans cet ordre : ${list(G.order.map(o=>CH[o].n))}.</p><p>Ensuite seulement, passez aux défis.</p></div>`},
 hide(){const m=G.items.filter(o=>o.by==me),k=G.order.indexOf(me)+1;return`<h2>Cacher les objets</h2><p>Tout le monde attend dans la cage d'escalier. Vous rentrez en ${k==1?"premier":["","deuxième","troisième","quatrième","cinquième"][k-1]}, sans témoin.</p>
-<p class="dim">La gauche et la droite se prennent depuis la porte de la pièce. Choisissez la cachette exacte vous-même.</p>
+${live?`${secret("Voir mes objets",`<p>Cachez chaque objet dans la pièce de votre choix, sauf dans le couloir. Touchez ensuite l'objet ici, puis l'endroit sur le plan.</p>
+<div class="pick">${m.map(o=>`<button data-h="${o.i}" aria-pressed="${st.place==o.i}" ${st.place==o.i?'style="background:var(--red);color:#fff"':""}>${ic(o.i)}${OB[o.i][0]}<small>${spot(o.i)?"Caché : "+ROOMS[spot(o.i).R].v:"À cacher"}</small></button>`).join("")}</div>
+<p role="status" style="margin:0"><b>${st.place!=null?`${OB[st.place][0]} : touchez l'endroit sur le plan.`:m.every(o=>spot(o.i))?"Tout est caché. Cachez l'écran, puis ressortez.":"Choisissez un objet."}</b></p>
+<div id="ou">${map(st.place!=null?spot(st.place)?.R??-1:-1,true,st.place!=null?[spot(st.place)].filter(Boolean):m.map(o=>spot(o.i)).filter(Boolean))}</div>`)}`:`<p class="dim">La gauche et la droite se prennent depuis la porte de la pièce. Choisissez la cachette exacte vous-même.</p>
 ${map(-1)}
-${secret("Voir mes objets et leurs cachettes",`<div class="pan">${m.map(o=>`<div class="it">${ic(o.i)}<div><h3>${OB[o.i][0]}</h3><p class="dim">${TIT[o.i]}</p><p>${ROOMS[o.R].n}, c'est-à-dire ${ROOMS[o.R].v}. Cachez-le ${POS[o.p]}.</p></div></div>`).join("").replace(/Cachez-le/g,"Cachette :")}</div>`)}
+${secret("Voir mes objets et leurs cachettes",`<div class="pan">${m.map(o=>`<div class="it">${ic(o.i)}<div><h3>${OB[o.i][0]}</h3><p class="dim">${TIT[o.i]}</p><p>${ROOMS[o.R].n}, c'est-à-dire ${ROOMS[o.R].v}. Cachez-le ${POS[o.p]}.</p></div></div>`).join("").replace(/Cachez-le/g,"Cachette :")}</div>`)}`}
 <p class="dim">Une fois vos objets cachés, ressortez et envoyez la personne suivante.</p>`},
 def(){const t=st.turn,a=G.who(t),c=G.card(t),mine=a==me,d=me==G.bad,ty=c.t,O=ty=="os"?osOf(t):null;let w,body;
  const word=ty=="quiz"?c.d[1]:ty=="os"||PUB.includes(ty)?"":c.d[0],near=ty=="quiz"?[c.d[2][0],c.d[2][1]]:[c.d[1],c.d[2]];
@@ -478,10 +489,10 @@ def(){const t=st.turn,a=G.who(t),c=G.card(t),mine=a==me,d=me==G.bad,ty=c.t,O=ty=
 find(){if(!st.right)return`<h2>La maison est verrouillée</h2><p>Réussissez un défi, ou devinez la réponse de quelqu'un, pour gagner le droit de fouiller.</p>${map(-1)}`;
  const mineOff=G.items.filter(o=>o.by!=me&&!st.found.includes(o.i)&&!live?.found?.[o.i]);
  if(claim)return`<h2>Qu'avez-vous trouvé ?</h2><p>Touchez l'objet que vous avez dans les mains.</p><div class="pick">${mineOff.map(o=>`<button data-c="${o.i}">${ic(o.i)}${OB[o.i][0]}</button>`).join("")}</div><button data-a="unclaim">Continuer à fouiller</button>`;
- return`<h2>Vous avez gagné le droit de fouiller</h2><p>Repérez un objet dissimulé dans le décor, puis touchez-le. Le téléphone vous dira où chercher dans la vraie pièce.</p>
-<p class="dim">Touchez une pièce sur le plan pour y entrer. Rien n'est caché dans le couloir.</p>${map(sel,true)}
+ return`<h2>Vous avez gagné le droit de fouiller</h2><p>${live&&cible()!=null?"Le point rouge montre où quelqu'un a caché un objet. Allez-y ! Vous pouvez aussi repérer un autre objet dans le décor d'une pièce : touchez-le, et son point rouge apparaîtra.":"Repérez un objet dissimulé dans le décor, puis touchez-le. Le téléphone vous dira où chercher dans la vraie pièce."}</p>
+<p class="dim">Touchez une pièce sur le plan pour y entrer. Rien n'est caché dans le couloir.</p><div id="ou">${map(sel,true,live?[...new Set([cible(),...(st.vus||[])])].filter(i=>i!=null&&libres().some(o=>o.i==i)).map(spot).filter(Boolean):[])}</div>
 <div id="salle"><h3>${ROOMS[sel].n}</h3><p class="dim">Dans la vraie maison : ${ROOMS[sel].v}. ${ROOMS[sel].t}</p></div>
-<div class="sc" tabindex="0">${scene(sel,mineOff.filter(o=>o.R==sel))}</div><p class="dim">Glissez le décor de gauche à droite pour tout voir.</p>
+<div class="sc" tabindex="0">${scene(sel,mineOff.map(lieu).filter(o=>o.R==sel))}</div><p class="dim">Glissez le décor de gauche à droite pour tout voir.</p>
 <div id="guide" role="status">${guide}</div><p class="clock" id="clock">${left?mmss():"Temps écoulé"}</p>
 <button class="go" data-a="claim">J'ai trouvé un objet</button><button data-a="lost">Revenir les mains vides</button>`},
 file(){if(st.end)return V.end();return`<h2>Dossier d'enquête</h2>
@@ -501,9 +512,11 @@ const A={osedit(){st.osEdit=true},os(){const t=(st.os||"").trim();if(!t){$("os")
  next(){if(ref)put({turn:st.turn+1,quiz:null,draw:""});else turn(1)},prev(){if(ref)put({turn:Math.max(1,st.turn-1),quiz:null,draw:""});else turn(-1)},win(){if(ref){const a=G.who(st.turn);put({turn:st.turn+1,quiz:null,draw:"",right:{[a]:true,[me]:true}});return 1}turn(1);st.right=true;tab="find";claim=false;guide="";scX=0;run(180);scrollTo(0,0)},
  claim(){claim=true;scrollTo(0,0)},unclaim(){claim=false},lost(){put({right:{[me]:false}});st.right=false;clearInterval(tick);left=0;tab="def"},end(){st.end=true;scrollTo(0,0)}};
 $("view").onclick=e=>{const o=e.target.closest(".ob");
- if(o){const it=G.items[+o.dataset.o];guide=`<div class="paper"><div class="big">${ic(it.i)}</div><h3>${OB[it.i][0]}</h3><p>${TIT[it.i]}</p><p>Cherchez dans ${ROOMS[it.R].v}, ${POS[it.p]}. La gauche et la droite se prennent depuis la porte.</p></div>`;$("guide").innerHTML=guide;$("guide").scrollIntoView({block:"nearest"});return}
+ if(o){const it=G.items[+o.dataset.o];if(spot(it.i)){st.vus=[...(st.vus||[]),it.i];save();guide=`<div class="paper"><div class="big">${ic(it.i)}</div><h3>${OB[it.i][0]}</h3><p>${TIT[it.i]}</p><p>Dans la vraie maison : ${ROOMS[spot(it.i).R].v}. Son point rouge est sur le plan.</p></div>`;scX=document.querySelector(".sc")?.scrollLeft||0;draw();$("ou").scrollIntoView({block:"center",behavior:"smooth"});return}guide=`<div class="paper"><div class="big">${ic(it.i)}</div><h3>${OB[it.i][0]}</h3><p>${TIT[it.i]}</p><p>Cherchez dans ${ROOMS[it.R].v}, ${POS[it.p]}. La gauche et la droite se prennent depuis la porte.</p></div>`;$("guide").innerHTML=guide;$("guide").scrollIntoView({block:"nearest"});return}
  const b=e.target.closest("button,.rm");if(!b)return;const d=b.dataset;scX=document.querySelector(".sc")?.scrollLeft||0;let quiet;
- if(d.a)quiet=A[d.a]();else if(d.q!=null){st.quiz=G.ans(st.turn)[d.q]==G.card(st.turn).d[1];put({quiz:st.quiz})}
+ if(d.h!=null)st.place=st.place==d.h?null:+d.h;
+ else if(d.r&&tab=="hide"){if(st.place==null)return;const q=b.ownerSVGElement.getBoundingClientRect(),i=st.place;put({spots:{[i]:{R:+d.r,x:Math.round((e.clientX-q.left)*1010/q.width),y:Math.round((e.clientY-q.top)*910/q.height)}}});st.place=null}
+ else if(d.a)quiet=A[d.a]();else if(d.q!=null){st.quiz=G.ans(st.turn)[d.q]==G.card(st.turn).d[1];put({quiz:st.quiz})}
  else if(d.z!=null){st.quiz=osOf(st.turn)?.w==d.z;const w=osOf(st.turn)?.w;put({quiz:st.quiz,...(w>=0?{sorti:{[w]:st.turn}}:{})})}
  else if(d.v!=null)put({votes:{[me]:+d.v}});
  else if(d.r){sel=+d.r;guide="";scX=0;setTimeout(()=>$("salle")?.scrollIntoView({block:"start",behavior:"smooth"}))}
