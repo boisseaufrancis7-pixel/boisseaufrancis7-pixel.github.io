@@ -339,7 +339,8 @@ body.bascule input,body.bascule .code{background:#2a1019}
 .bcstage{perspective:1100px;display:flex;justify-content:center}
 #bcbd{display:block;height:clamp(300px,calc(100dvh - 350px),680px);width:auto;max-width:100%;will-change:transform;touch-action:manipulation;user-select:none;cursor:pointer}
 .bcband{background:rgba(0,0,0,.18);border-radius:12px;padding:2px 6px;margin:4px 0 0}.bcpct{text-align:center;font-weight:800;font-size:12.5px;margin-top:3px;color:#f6ecd9}#bcside{display:block;width:100%;height:auto;max-height:74px}
-#bcgame .dock{border-radius:12px;min-height:70px}#bcgame .toprow{gap:8px}#bcgame .pbar{gap:8px}#bcback,.bccfgbtn{padding:0 10px;font-size:13px;min-height:40px}#bcgame .av{width:36px;height:36px;display:flex;align-items:center;justify-content:center}#bcgame .clk{min-width:58px;padding:6px 8px}
+#bcgame .dock{border-radius:12px;min-height:70px}#bcgame .msg span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bcgame .resign{display:none}.bcrsb{min-height:34px;padding:0 10px;font-size:12px;background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--mute);box-shadow:none}.bcrsq{display:flex;align-items:center;gap:6px}.bcrsq small{font-weight:700}.bcrsq button{min-height:34px;padding:0 10px;font-size:12.5px}
+#bcgame .rc{font-size:11px;flex:none}#bcgame .pname{min-width:0;flex:1;overflow:hidden}#bcgame .pname .lvsel{max-width:100%}#bcgame .toprow .clk,#bcgame .toprow .turn,#bcgame .toprow .av{flex:none}#bcgame .pname small{font-size:11px}#bcgame .toprow .pbar{min-width:0}#bcgame .toprow{gap:8px}#bcgame .pbar{gap:8px}#bcback,.bccfgbtn{padding:0 10px;font-size:13px;min-height:40px}#bcgame .av{width:36px;height:36px;display:flex;align-items:center;justify-content:center}#bcgame .clk{min-width:58px;padding:6px 8px}
 .bcrow{order:5;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:6px 10px;margin-top:6px}
 .bcdie{width:46px;height:46px;flex:none}.bcdie svg{width:100%;height:100%;display:block}
 .bctray{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px;border-radius:12px;min-height:38px;background:linear-gradient(#6b3f1f,#3b210e);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,230,190,.2);flex-wrap:wrap}
@@ -483,7 +484,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v81</div>
+  <div id="ver" aria-hidden="true">v82</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -5034,7 +5035,7 @@ function bar(k,isMe){const active=G.status==='playing'&&G.turn===k,who=G['p'+k];
   const lvl=mode==='ai'&&!isMe?`<select class="lvsel" id="bclvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'';
   const tr=[0,1,2].filter(w=>G.tray[k][w]).map(w=>`${miniB(G,w,k,7+(G.var?w:1))}<i>×${G.tray[k][w]}</i>`).join('')||'<i>toutes plantées</i>';
   return `<div class="av bcav">${miniB(G,G.var?1:0,k,15)}</div>
-<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc">${homeCount(G,k)}/4 au bout</span></span>${lvl?`<small>${lvl}</small>`:`<small class="bctr">${isMe&&mode!=='local'?esc(label):tr}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
+<div class="pname"><span class="nmrow"><span class="nmt">${esc(nm(k))}</span><span class="rc" title="Billes dans une zone du bout">${homeCount(G,k)}/4</span></span>${lvl?`<small>${lvl}</small>`:`<small class="bctr">${isMe&&mode!=='local'?esc(label):tr}${!who&&mode!=='local'?' · partage le code':''}</small>`}</div>
 ${active?`<span class="turn ${isMe||mode==='local'?'me':''}">Joue</span>`:''}${G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-bck="${k}">${fmt(remain(G,k))}</span>`:''}`}
 // animation d'un coup (bille qui tombe, ou qui roule trou par trou) ; la planche suit chaque trou
 function animate(before){const L=G.last;if(!L)return 0;const key=(gid||mode)+':'+L.ply+':'+L.k+':'+(L.sub||0);if(key===animSeen)return 0;const first=!animSeen;animSeen=key;if(first||!before||matchMedia('(prefers-reduced-motion: reduce)').matches)return 0;
@@ -5051,7 +5052,7 @@ function render(before){if(!G)return;
   const mineK=mode==='local'?G.turn:s;const canPlant=mt&&!G.die&&!ANIM;
   const tray=[0,1,2].filter(w=>G.tray[mineK]?.[w]).map(w=>`<button class="bctb ${canPlant&&selT===w?'sel':''}" data-w="${w}" ${canPlant?'':'disabled'} aria-label="Planter une bille">${miniB(G,w,mineK,8+(G.var?w*1.4:1))}<i>×${G.tray[mineK][w]}</i></button>`).join('')||'<span class="bcempty">toutes plantées</span>';
   const canRoll=canPlant&&G.bs.some(b=>b.p===p);
-  $('bcrow').innerHTML=`<div class="bcdie${G.die?'':' ghost'}" id="bcdie">${dieSvg(G.die||3,!G.die)}</div><div class="bctray"><span class="bcme">${esc(mode==='local'?nm(G.turn):nm(s))}<small>${homeCount(G,mineK)}/4${G.tc&&mode!=='local'?` · <b data-bck="${s}">${fmt(remain(G,s))}</b>`:''}</small></span>${tray}</div><button class="go" id="bcroll" ${canRoll?'':'disabled'}>Lancer</button>`;
+  $('bcrow').innerHTML=`<div class="bcdie${G.die?'':' ghost'}" id="bcdie">${dieSvg(G.die||3,!G.die)}</div><div class="bctray"><span class="bcme">${mode==='local'?esc(nm(G.turn)):''}<small>${homeCount(G,mineK)}/4${G.tc&&mode!=='local'?`<br><b data-bck="${s}">${fmt(remain(G,s))}</b>`:''}</small></span>${tray}</div><button class="go" id="bcroll" ${canRoll?'':'disabled'}>Lancer</button>`;
   // statut
   let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
@@ -5065,11 +5066,17 @@ function render(before){if(!G)return;
   else if(selT>=0){b='Planter une bille';sub='Touche un trou libre de la zone centrale.'}
   else{b=(mode==='local'?nm(p)+' : ':'')+'À toi';sub=G.last?.k==='pass'&&G.last.p===3-p?'L\'adversaire n\'a pas pu bouger. ':'';sub+='Touche une bille de ton plateau pour la planter, ou lance le dé.'}
   $('bcstatus').innerHTML=`<div class="slot">${G.status==='playing'?miniB(G,G.var?1:0,p,16):G.status==='done'&&G.winner?miniB(G,G.var?1:0,G.winner,16):''}</div><div class="msg"><b>${esc(b)}</b><span>${esc(sub)}</span></div>`;
-  let a='';if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;else if(G.status==='done')a=`<button class="go" id="bcrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
-  $('bcacts').innerHTML=a;
-  {const canR=G.status==='playing'&&(mode!=='online'||side());$('bcrs').innerHTML=!canR?'':(RS_ASK?'<span>Abandonner la partie ?</span><button data-r="yes">Oui, j\'abandonne</button><button data-r="no">Non</button>':'<button data-r="ask">Abandonner</button>');if(!canR)RS_ASK=false}
+  let a='';const canR=G.status==='playing'&&(mode!=='online'||side());if(!canR)RS_ASK=false;
+  if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;else if(G.status==='done')a=`<button class="go" id="bcrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
+  else if(canR)a=RS_ASK?'<div class="bcrsq"><small>Abandonner ?</small><button data-r="yes">Oui</button><button data-r="no">Non</button></div>':'<button class="bcrsb" data-r="ask" aria-label="Abandonner la partie">Abandonner</button>';
+  $('bcacts').innerHTML=a;$('bcrs').innerHTML='';
   if(mode==='ai')store.set('bascule.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('bascule',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
-  const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey&&!G.die)try{navigator.vibrate?.(60)}catch(e){}prevKey=key}
+  const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey&&!G.die)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;fitBoard()}
+// la planche prend exactement la place qui reste : toute la partie tient sur un écran, sans glisser
+function fitBoard(){const bd=$('bcbd');if(!bd||$('bcgame').hidden||$('bcgame').classList.contains('bcedit'))return;const cur=bd.getBoundingClientRect().height;if(!cur)return;
+  const spare=innerHeight-document.documentElement.scrollHeight;if(Math.abs(spare)<3&&document.documentElement.scrollHeight<=innerHeight)return;
+  bd.style.height=Math.max(220,Math.min(720,cur+spare-3))+'px';if(document.documentElement.scrollHeight>innerHeight&&cur+spare-3>220)bd.style.height=Math.max(220,cur+spare-3-(document.documentElement.scrollHeight-innerHeight))+'px'}
+addEventListener('resize',()=>{const bd=$('bcbd');if(bd)bd.style.height='';requestAnimationFrame(fitBoard)});
 const say=t=>{const st=$('bcstatus').querySelector('.msg span');if(st)st.textContent=t};
 $('bcrow').addEventListener('click',e=>{if(!myTurn()||busy||ANIM)return;
   if(e.target.closest('#bcroll')){if(G.die||!G.bs.some(b=>b.p===G.turn))return;selT=-1;commit(doRoll(G));return}
@@ -5084,7 +5091,7 @@ $('bcbd').addEventListener('click',e=>{if(!myTurn()||busy||ANIM)return;const hh=
   const okk=[...ks].filter(k=>okStep(G,selB,r,c,k));if(!okk.length){say(`Tu dois jouer tous tes pas (${G.left}) : avec ce coup, il en resterait que tu ne pourrais pas jouer.`);return}
   const k=okk.includes(G.left)?G.left:Math.max(...okk);const i0=selB;selB=-1;commit(step(G,i0,r,c,k))});
 $('bcacts').addEventListener('click',e=>{if(e.target.id==='bcrematch'){selT=selB=-1;commit({...G,...fresh(3-(G.starter||1),G.tc||0,G.var,G.sens),last:null})}});
-$('bcrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
+$('bcacts').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lp=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lp)return;commit({...G,status:'done',winner:3-Lp,reason:'resign'})});
 
