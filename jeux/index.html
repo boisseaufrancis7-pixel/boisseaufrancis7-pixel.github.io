@@ -479,7 +479,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v85</div>
+  <div id="ver" aria-hidden="true">v86</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1096,7 +1096,7 @@ details li{margin:6px 0;color:#f0e4d4}
             <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
-            <li>Une planche de 16 rangées de 3 trous roule sur un berceau arrondi. Chacun a ses billes : ivoire contre noyer, ou de couleur avec leur poids gravé (1, 2 ou 3).</li>
+            <li>Une planche de 16 rangées de 3 trous roule sur un berceau arrondi. Chacun a ses billes : ivoire contre noyer, ou bois blanc contre bois brun avec leur poids gravé (1, 2 ou 3).</li>
             <li>À ton tour, tu choisis : planter une bille dans un des 6 trous du centre, <b>ou</b> lancer le dé (1 à 3) et faire tous les pas, partagés entre tes billes si tu veux. Chaque bille ne bouge qu'une fois par tour.</li>
             <li>On avance en avant, en arrière ou de côté, jamais en diagonale, et on peut tourner en chemin. On peut sauter une file de billes adverses (ça compte pour 1 pas), jamais ses propres billes.</li>
             <li>Personne n'a son bout : le premier qui a 4 billes dans la même zone foncée d'un bout (6 trous) gagne.</li>
@@ -4930,14 +4930,16 @@ const DEFS=()=>`<defs>
 ${COL.map((c,i)=>`<radialGradient id="bcC${i}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${c.a}"/><stop offset=".55" stop-color="${c.b}"/><stop offset="1" stop-color="${c.c}"/></radialGradient>`).join('')}
 <radialGradient id="bcIv" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset=".5" stop-color="#ecd8b0"/><stop offset="1" stop-color="#a7834f"/></radialGradient>
 <radialGradient id="bcNo" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c98a5a"/><stop offset=".5" stop-color="#7a4422"/><stop offset="1" stop-color="#2e1608"/></radialGradient>
+<radialGradient id="bcP1" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#a9cdf5"/><stop offset=".5" stop-color="#3f72ad"/><stop offset="1" stop-color="#16304f"/></radialGradient>
+<radialGradient id="bcP2" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f5a3a0"/><stop offset=".5" stop-color="#b8262d"/><stop offset="1" stop-color="#4e0b0f"/></radialGradient>
 <linearGradient id="bcShT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>
 <linearGradient id="bcShB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>
 </defs>`;
-function ball(g,x,y,w,p,r=RADw(g,w)){const fill=g.var?`url(#bcC${w})`:(p===1?'url(#bcIv)':'url(#bcNo)');const ring=g.var?(p===1?'#f8eedb':'#3a1f0c'):null;
+function ball(g,x,y,w,p,r=RADw(g,w)){const fill=p===1?'url(#bcIv)':'url(#bcNo)';const ring=null;
   return `<g><ellipse cx="${x+r*.18}" cy="${y+r*.55}" rx="${r*.95}" ry="${r*.62}" fill="rgba(30,15,5,.38)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>
 <path d="M${x-r*.9} ${y-r*.15} Q${x} ${y-r*.45} ${x+r*.9} ${y-r*.1} M${x-r*.8} ${y+r*.35} Q${x} ${y+r*.05} ${x+r*.85} ${y+r*.4}" stroke="rgba(0,0,0,.16)" stroke-width=".9" fill="none"/>
 ${ring?`<circle cx="${x}" cy="${y}" r="${r-1.5}" fill="none" stroke="${ring}" stroke-width="2.4"/>`:''}<ellipse cx="${x-r*.36}" cy="${y-r*.44}" rx="${r*.32}" ry="${r*.18}" fill="#fff" opacity=".45"/>
-${g.var?`<text x="${x}" y="${y+r*.36}" text-anchor="middle" font-size="${r*1.05}" font-weight="900" fill="rgba(40,20,5,.75)" font-family="Georgia,serif">${[1,2,3][w]}</text>`:''}</g>`}
+${g.var?`<text x="${x}" y="${y+r*.36}" text-anchor="middle" font-size="${r*1.0}" font-weight="900" fill="${p===1?'#5a3a17':'#f3dcb6'}" font-family="Georgia,serif">${[1,2,3][w]}</text>`:''}</g>`}
 // décor de la planche : dessiné une seule fois (refait seulement si un réglage visuel change)
 let BGK='';
 function drawStatic(g){const k=[g.var,CF.gap,CF.hole,CF.wood].join();if(BGK===k&&$('bcballs'))return;BGK=k;const P=PW();
@@ -4971,7 +4973,7 @@ function drawBoard(g,drop){drawStatic(g);const pc=Math.max(-100,Math.min(100,til
     const dr=drop&&drop.r===b.r&&drop.c===b.c;s+=dr?`<g class="${drop.k}" style="transform-origin:${x}px ${y}px;${drop.fr?`--dx:${X(drop.fr[1])-x}px;--dy:${Y(drop.fr[0])-1-y}px`:''}">${ball(g,x,y,b.w,b.p)}</g>`:ball(g,x,y,b.w,b.p)});
   $('bcballs').innerHTML=s;const sh=$('bcshade');sh.setAttribute('fill',pc>0?'url(#bcShT)':'url(#bcShB)');sh.setAttribute('opacity',(Math.abs(pc)/100*.9).toFixed(3));
   // petite bascule vue de côté
-  const sx=r=>-165+r*22;let bs='';g.bs.forEach(b=>{const rr=RADw(g,b.w)*.36;const f=g.var?`url(#bcC${b.w})`:(b.p===1?'url(#bcIv)':'url(#bcNo)');bs+=`<circle cx="${sx(b.r)+(b.c-1)*2}" cy="${-7-rr}" r="${rr}" fill="${f}" stroke="${b.p===1?'#f8eedb':'#2a1608'}" stroke-width="1.1"/>`});
+  const sx=r=>-165+r*22;let bs='';g.bs.forEach(b=>{const rr=RADw(g,b.w)*.36;const f=b.p===1?'url(#bcIv)':'url(#bcNo)';bs+=`<circle cx="${sx(b.r)+(b.c-1)*2}" cy="${-7-rr}" r="${rr}" fill="${f}" stroke="${b.p===1?'#f8eedb':'#2a1608'}" stroke-width="1.1"/>`});
   $('bcside').innerHTML=`<path d="M8 78 H392" stroke="rgba(0,0,0,.45)" stroke-width="3"/><path d="M176 78 L183 60 Q200 57 217 60 L224 78Z" fill="url(#bcWal)"/>
 <g id="bcsideG" transform="${sideTf()}"><path d="M-18 0 A18 18 0 0 0 18 0Z" fill="url(#bcWalR)"/><rect x="-178" y="-6" width="356" height="7" rx="3" fill="url(#bcBF)"/><rect x="-178" y="-7" width="356" height="2.5" rx="1.2" fill="#f0d3a2"/>${bs}</g>
 `;
@@ -4981,8 +4983,9 @@ function dieSvg(v,ghost){const P={1:[[32,32]],2:[[22,22],[42,42]],3:[[20,20],[32
   return`<svg viewBox="0 0 64 64" aria-hidden="true"><g opacity="${ghost?.5:1}"><rect x="4" y="6" width="56" height="56" rx="11" fill="#7c5026"/><rect x="4" y="3" width="56" height="55" rx="11" fill="#e2c08c"/>
 <path d="M6 14 Q32 11 58 15 M6 30 Q32 27 58 31 M6 46 Q32 43 58 47" stroke="rgba(120,70,25,.25)" fill="none"/><rect x="5" y="4" width="54" height="53" rx="10" fill="none" stroke="rgba(255,250,235,.55)"/>
 ${P.map(([x,y])=>`<circle cx="${x}" cy="${y-1}" r="5.2" fill="#2a1406"/>`).join('')}</g></svg>`}
-const miniB=(g,w,p,r)=>{const c=g.var?COL[w]:(p===1?{a:'#fffaf0',b:'#ecd8b0',c:'#a7834f'}:{a:'#c98a5a',b:'#7a4422',c:'#2e1608'});const ring=g.var?`box-shadow:inset 0 0 0 2px ${p===1?'#f8eedb':'#3a1f0c'},0 2px 3px rgba(0,0,0,.45)`:'box-shadow:0 2px 3px rgba(0,0,0,.45)';
-  return`<span class="bcmb" style="width:${r*2}px;height:${r*2}px;background:radial-gradient(circle at 36% 30%,${c.a},${c.b} 55%,${c.c});${ring}">${g.var?`<b style="font-size:${r*1.1}px">${[1,2,3][w]}</b>`:''}</span>`};
+const miniB=(g,w,p,r)=>{const c=p===1?{a:'#fffaf0',b:'#ecd8b0',c:'#a7834f'}:{a:'#c98a5a',b:'#7a4422',c:'#2e1608'};const ring='box-shadow:0 2px 3px rgba(0,0,0,.45)';
+  const bg='';
+  return`<span class="bcmb" style="width:${r*2}px;height:${r*2}px;background:${bg}radial-gradient(circle at 36% 30%,${c.a},${c.b} 55%,${c.c});${ring}">${g.var?`<b style="font-size:${r*1.05}px;color:${p===1?'#5a3a17':'#f3dcb6'}">${[1,2,3][w]}</b>`:''}</span>`};
 
 /* ---------- état ---------- */
 let me={id:null};let db=null,games=[],G=null,gid=null,mode=null,unsubG=null,busy=false,aiTimer=null;
@@ -5153,7 +5156,7 @@ setInterval(()=>{if(!G||!G.tc||$('bcgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.BSC={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('bcresume').hidden=!savedAI();renderList()},_t:{fresh,plant,step,doRoll,reach,okStep,maxUse,safePath,tilt,tipped,homeCount,aiPlan,endTurn,cl,get G(){return G},set G(v){G=v}}};
+window.BSC={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('bcresume').hidden=!savedAI();renderList()},_t:{fresh,plant,step,doRoll,reach,okStep,maxUse,safePath,tilt,tipped,homeCount,aiPlan,endTurn,cl,render:()=>render(),get G(){return G},set G(v){G=v}}};
 BSC.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('bccreate').disabled=true;$('bcjoin').disabled=true;return}
