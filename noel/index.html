@@ -52,6 +52,7 @@ ol{padding-left:22px;margin:0}li{margin-bottom:7px}
 <main>
 <div><h1>Le double de minuit</h1></div>
 <p>Pôle Nord, 24 décembre. À minuit, Flocon, le bonhomme de neige qui gardait l'atelier, a été retrouvé fondu devant le foyer. Tous les cadeaux ont disparu. Vous êtes cinq dans la maison, et l'un de vous n'est pas celui qu'il prétend être.</p>
+<section><h3 style="margin-bottom:10px">La maison du crime</h3><div id="plan"></div></section>
 <section class="pan"><h3>Commencer une partie</h3>
 <p class="dim">Une seule personne crée le code. Les quatre autres l'entrent plus bas.</p>
 <p>Combien d'objets chacun cache-t-il ?</p>
@@ -327,12 +328,13 @@ const save=()=>{try{localStorage.setItem("double-minuit",JSON.stringify(st))}cat
 const list=a=>a.join(", ");
 $("prep").textContent="Pour 3 objets chacun : "+list(OB.slice(0,15).map(o=>o[0].toLowerCase()))+". Pour 4, ajoutez : "+list(OB.slice(15,20).map(o=>o[0].toLowerCase()))+". Pour 5, ajoutez aussi : "+list(OB.slice(20).map(o=>o[0].toLowerCase()))+".";
 $("seats").innerHTML=[1,2,3,4,5].map(i=>`<button data-seat="${i}" style="flex-basis:52px">${i}</button>`).join("");
-const start=()=>{G=deal(st.code);me=G.chars[st.seat-1];$("home").hidden=true;$("game").hidden=false;$("cd").textContent=st.code;draw();scrollTo(0,0);connect()};
+const start=()=>{G=deal(st.code);me=G.chars[st.seat-1];$("home").hidden=true;$("plan").innerHTML="";$("game").hidden=false;$("cd").textContent=st.code;draw();scrollTo(0,0);connect()};
 document.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{const L="BCDFGHJKLMNPRSTVWXZ";$("code").value=rep(3,()=>L[Math.random()*L.length|0])+b.dataset.new;$("err").textContent="Votre code est "+$("code").value+". Dites-le aux autres, puis choisissez votre numéro.";$("code").scrollIntoView({block:"center"})});
 $("seats").onclick=async e=>{const s=e.target.dataset.seat;if(!s)return;const c=$("code").value.trim().toUpperCase();if(!/^[A-Z]{3}[345]$/.test(c)){$("err").textContent="Le code a trois lettres et finit par 3, 4 ou 5. Vérifiez-le avec la personne qui l'a créé.";return}
  const f=await fire;if(f){$("err").textContent="Connexion à la partie...";try{const d=await f.get(f.doc(c)),w=d?.seats?.[s];if(d&&d.kind!="double"){$("err").textContent="Ce code est déjà utilisé par un autre jeu. Créez-en un nouveau.";return}if(w&&w!=cid){$("err").textContent="Le numéro "+s+" est déjà pris. Choisissez-en un autre.";return}}catch{$("err").textContent="Impossible de joindre la partie. Vérifiez la connexion, puis réessayez.";return}$("err").textContent=""}
  st={code:c,seat:+s,turn:1,right:false,found:[],tags:{},notes:{},votes:[0,0,0,0,0],end:false};tab="role";open=false;save();start()};
-let qa=0;$("quit").onclick=()=>{if(!qa){qa=1;$("quit").textContent="Quitter la partie ?";setTimeout(()=>{qa=0;$("quit").innerHTML='Code <span id="cd"></span>';if(st)$("cd").textContent=st.code},3000);return}clearInterval(tick);const c=st.code;unsub?.();ref=live=chrono=unsub=null;st=null;try{localStorage.removeItem("double-minuit")}catch{}$("game").hidden=true;$("home").hidden=false;$("code").value=c};
+$("plan").innerHTML=map(-1);
+let qa=0;$("quit").onclick=()=>{if(!qa){qa=1;$("quit").textContent="Quitter la partie ?";setTimeout(()=>{qa=0;$("quit").innerHTML='Code <span id="cd"></span>';if(st)$("cd").textContent=st.code},3000);return}clearInterval(tick);const c=st.code;unsub?.();ref=live=chrono=unsub=null;st=null;try{localStorage.removeItem("double-minuit")}catch{}$("game").hidden=true;$("home").hidden=false;$("plan").innerHTML=map(-1);$("code").value=c};
 const NAV=[["role","Rôle","M24 6a9 9 0 1 0 .1 0M8 43c0-24 32-24 32 0z"],["hide","Cacher","M8 20h32v22H8zM8 20l5-11h22l5 11M20 27h8"],["def","Défis","M12 6h24M12 42h24M15 6c0 18 18 18 18 36M33 6c0 18-18 18-18 36"],["find","Fouille","M20 7a13 13 0 1 0 .1 0M30 30l12 12"],["file","Dossier","M6 12h14l4 5h18v23H6zM14 26h20M14 32h13"]];
 $("nav").innerHTML=NAV.map(([k,n,d])=>`<button data-tab="${k}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${n}</button>`).join("");
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.tab;open=false;claim=false;guide="";draw();scrollTo(0,0)}};
@@ -342,6 +344,7 @@ const run=s=>{clearInterval(tick);left=s;const f=()=>{const c=$("clock");if(c)c.
 const V={
 role(){const c=CH[me],d=me==G.bad;return`<div class="who">${face[me]()}<div><p class="dim">Le sort a parlé. Vous êtes</p><h2>${c.n}</h2><p style="margin-top:10px">${c.d}</p></div></div>
 ${live?`<p class="dim">Joueurs connectés : ${Object.keys(live.seats||{}).length} sur 5.</p>`:""}${secret("Lire mon rôle en secret",`<div class="paper"><h3>Ce que tu racontes</h3><p>${c.s}</p></div><div class="paper"><h3>Ce que tu caches</h3><p>${d?DBL(me):c.h}</p></div><div class="paper"><h3>Ce que tu as vu</h3><p>${CH[G.saw[me]].v} Garde ça pour le bon moment.</p></div>`)}
+${map(-1)}
 <div class="pan"><h3>Quand tout le monde a caché ses objets</h3><p>Rentrez et assoyez-vous ensemble. Chacun raconte sa version de la nuit à voix haute, dans cet ordre : ${list(G.order.map(o=>CH[o].n))}.</p><p>Ensuite seulement, passez aux défis.</p></div>`},
 hide(){const m=G.items.filter(o=>o.by==me),k=G.order.indexOf(me)+1;return`<h2>Cacher les objets</h2><p>Tout le monde attend dans la cage d'escalier. Vous rentrez en ${k==1?"premier":["","deuxième","troisième","quatrième","cinquième"][k-1]}, sans témoin.</p>
 <p class="dim">La gauche et la droite se prennent depuis la porte de la pièce. Choisissez la cachette exacte vous-même.</p>
