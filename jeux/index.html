@@ -393,6 +393,7 @@ body.pylos input,body.pylos .code{background:#3e1617}
 .qplay,.yplay,.rplay,.xplay,.kplay,.nplay,.wplay,.ctplay,.splay,.gbplay,.hfplay,.seplay,.bcplay{background:#a8262d!important;box-shadow:0 3px 0 #6e171c!important}
 .ylogo{width:110px;filter:drop-shadow(0 3px 4px rgba(30,5,5,.45))}
 .ystage{}
+.fixbd{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.movbd{position:relative;will-change:transform}
 #ybd{display:block;width:100%;height:auto;touch-action:manipulation}
 #ybd [data-s]{cursor:pointer}
 .yav{background:rgba(0,0,0,.2);padding:4px}.yav svg{width:32px;height:32px}
@@ -1316,6 +1317,14 @@ window.mkAI=(src,sync)=>{let w=null,ok=!!window.Worker,seq=0;const pend=new Map(
     w.onmessage=e=>{const p=pend.get(e.data.id);if(!p)return;pend.delete(e.data.id);clearTimeout(p.t);if(e.data.ok)p.res(e.data.v);else{ok=false;p.res(sync(p.G))}};
     w.onerror=e=>{e.preventDefault?.();ok=false;try{w.terminate()}catch(_){}w=null;for(const[id,p]of pend){clearTimeout(p.t);p.res(sync(p.G))}pend.clear()}}catch(e){ok=false;w=null}};
   return G=>new Promise(res=>{if(!ok){res(sync(G));return}if(!w)start();if(!w){res(sync(G));return}const id=++seq;const t=setTimeout(()=>{if(pend.has(id)){pend.delete(id);res(sync(G))}},12000);pend.set(id,{res,G,t});try{w.postMessage({id,G})}catch(e){pend.delete(id);clearTimeout(t);res(sync(G))}})};
+// plateau en 2 couches : le fond est dessiné une seule fois, seules les pièces qui changent sont redessinées
+window.LAY=(el,k,base,dyn)=>{let b=el.__b;if(!b){b=el.__b=document.createElementNS('http://www.w3.org/2000/svg','svg');b.setAttribute('viewBox',el.getAttribute('viewBox'));b.setAttribute('aria-hidden','true');b.setAttribute('class','fixbd');el.parentNode.style.position='relative';el.parentNode.insertBefore(b,el);el.classList.add('movbd')}
+  if(el.__k!==k){el.__k=k;b.innerHTML=base()}if(el.__h===dyn&&el.firstChild)return;el.__h=dyn;
+  // on garde les pièces qui n'ont pas changé, on remplace seulement les autres
+  const tmp=el.cloneNode(false);tmp.innerHTML=dyn;const old=new Map();for(const c of[...el.children]){const o=old.get(c.__s);if(o)o.push(c);else old.set(c.__s,[c])}
+  const list=[...tmp.children].map(c=>{const s=c.outerHTML,o=old.get(s);if(o&&o.length)return o.shift();c.__s=s;return c});
+  for(const o of old.values())for(const c of o)c.remove();
+  let cur=el.firstElementChild;for(const c of list){if(c===cur)cur=cur.nextElementSibling;else el.insertBefore(c,cur)}};
 window.APP={
   games:['quarto','pylos','quoridor','quixo','qomet','quantik','qawale','cathedral','squadro','gobblet','hnefatafl','senet','bascule'],
   menus:{quarto:'lobby',pylos:'ylobby',quoridor:'rlobby',quixo:'xlobby',qomet:'klobby',quantik:'nlobby',qawale:'wlobby',cathedral:'ctlobby',squadro:'slobby',gobblet:'gblobby',hnefatafl:'hflobby',senet:'selobby',bascule:'bclobby'},
@@ -1906,15 +1915,17 @@ function render(){
   const G0=s2=>{const [X,Z,Y]=SPZ(s2);return PV(X,Z,Y)};
   const trap=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([X,Z])=>PV(X,Z).slice(0,2).map(v=>v.toFixed(1)).join(',')).join(' ');
   const [,fy]=PV(0,530);
-  let h=`<polygon points="${PV(-66,530)[0]},${fy} ${PV(466,530)[0]},${fy} ${PV(466,530)[0]},${fy+24} ${PV(-66,530)[0]},${fy+24}" fill="#3a1608" stroke="#3a1608" stroke-width="16" stroke-linejoin="round"/>
+  const base=()=>{let h=`<polygon points="${PV(-66,530)[0]},${fy} ${PV(466,530)[0]},${fy} ${PV(466,530)[0]},${fy+24} ${PV(-66,530)[0]},${fy+24}" fill="#3a1608" stroke="#3a1608" stroke-width="16" stroke-linejoin="round"/>
 <polygon points="${trap(-66,-130,466,530)}" fill="url(#gCherry)" stroke="#6b3119" stroke-width="16" stroke-linejoin="round"/>
 <polygon points="${trap(-66,-130,466,530)}" fill="url(#grain)"/>
 <polygon points="${trap(-38,-38,438,438)}" fill="url(#gPlay)" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-linejoin="round"/>
 <polygon points="${trap(-38,-38,438,438)}" fill="url(#grain)" opacity=".8"/>`;
-  const gutter=(Z,k)=>{const [cx,y,sc]=PV(200,Z);let g=`<rect x="${cx-208*sc}" y="${y-15*sc}" width="${416*sc}" height="${30*sc}" rx="${15*sc}" fill="url(#gGroove)" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>`;
+    for(const Z of[-86,486]){const [cx,y,sc]=PV(200,Z);h+=`<rect x="${cx-208*sc}" y="${y-15*sc}" width="${416*sc}" height="${30*sc}" rx="${15*sc}" fill="url(#gGroove)" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>`}
+    for(let s2=0;s2<16;s2++){const [x,y,k]=G0(s2);h+=`<ellipse cx="${x}" cy="${y+2}" rx="${31*k}" ry="${31*k*T}" fill="rgba(255,220,180,.15)"/><ellipse cx="${x}" cy="${y}" rx="${29*k}" ry="${29*k*T}" fill="url(#gCup)"/>`}
+    return h};
+  const gutter=(Z,k)=>{const [cx,y,sc]=PV(200,Z);let g='';
     for(let i=0;i<15;i++){const x=cx+(-188+i*26.6)*sc;g+=i<G.res[k]?`<ellipse cx="${x+2*sc}" cy="${y+6*sc}" rx="${12*sc}" ry="${6*sc}" fill="rgba(0,0,0,.35)"/>`+ball(k,12.5*sc,x,y-6*sc):`<ellipse cx="${x}" cy="${y+2}" rx="${5*sc}" ry="${3*sc}" fill="rgba(0,0,0,.3)"/>`}return g};
-  h+=gutter(-86,top)+gutter(486,bottom);
-  for(let s2=0;s2<16;s2++){const [x,y,k]=G0(s2);h+=`<ellipse cx="${x}" cy="${y+2}" rx="${31*k}" ry="${31*k*T}" fill="rgba(255,220,180,.15)"/><ellipse cx="${x}" cy="${y}" rx="${29*k}" ry="${29*k*T}" fill="url(#gCup)"/>`}
+  let h=gutter(-86,top)+gutter(486,bottom);
   // ordre de dessin : du fond vers l'avant, du bas vers le haut
   const order=SP.map((_,i)=>i).sort((u,v)=>{const a=SP[u],b=SP[v];return((a.i+.5+a.k*.5)*100+a.k*LH*1.2)-((b.i+.5+b.k*.5)*100+b.k*LH*1.2)});
   for(const s2 of order){const k=SP[s2].k;const [x,y,sc]=C(s2);const [gx,gy]=G0(s2);const r=R*sc;
@@ -1935,7 +1946,7 @@ function render(){
       h+=`</g>`;
     }
   }
-  $('ybd').innerHTML=h;
+  LAY($('ybd'),'p',base,h);
   // réserves
 
   // statut
@@ -2582,10 +2593,10 @@ function render(){
   const bottom=mode==='local'?1:s,top=3-bottom;
   $('xtop').innerHTML=bar(top,false);$('xbot').innerHTML=bar(bottom,true);
   // plateau rond
-  let h=`<circle cx="226" cy="236" r="338" fill="#2a1410" opacity=".55"/><circle cx="226" cy="226" r="338" fill="url(#gRound)"/><circle cx="226" cy="226" r="338" fill="url(#grain)" opacity=".7"/>
+  const base=()=>`<circle cx="226" cy="236" r="338" fill="#2a1410" opacity=".55"/><circle cx="226" cy="226" r="338" fill="url(#gRound)"/><circle cx="226" cy="226" r="338" fill="url(#grain)" opacity=".7"/>
 <circle cx="226" cy="226" r="336" fill="none" stroke="rgba(255,235,205,.35)" stroke-width="3"/><circle cx="226" cy="226" r="312" fill="none" stroke="rgba(60,25,10,.35)" stroke-width="2"/>
 <rect x="-14" y="-14" width="480" height="480" rx="22" fill="rgba(60,25,10,.35)"/><rect x="-14" y="-14" width="480" height="480" rx="22" fill="none" stroke="rgba(255,235,205,.25)" stroke-width="1.5"/>`;
-  const line=G.status==='done'?new Set(G.line||[]):new Set();
+  let h='';const line=G.status==='done'?new Set(G.line||[]):new Set();
   // animation du coup : le cube pris sort et rentre au bout, les autres glissent d'une case
   {const pv=window.__xPrev,id=gid||mode||'';if(pv&&G.last&&pv.id===id&&(G.ply|0)===pv.ply+1)window.__xAnim={A:G.last,ply:G.ply|0,id,t0:performance.now()};window.__xPrev={ply:G.ply|0,id}}
   const XA=window.__xAnim&&window.__xAnim.ply===(G.ply|0)&&window.__xAnim.id===(gid||mode||'')&&performance.now()-window.__xAnim.t0<700?window.__xAnim:null;
@@ -2602,7 +2613,7 @@ function render(){
       if(r===sr&&c===0&&sc!==0){x=-58;y=r*92+42;rot=0}else if(r===sr&&c===4&&sc!==4){x=510;y=r*92+42;rot=180}
       else if(c===sc&&r===0){x=c*92+42;y=-58;rot=90}else{x=c*92+42;y=510;rot=270}
       h+=`<g class="xt" data-t="${t}"><circle cx="${x}" cy="${y}" r="34" fill="rgba(255,245,230,.22)" stroke="rgba(255,245,230,.7)" stroke-width="2.5"/><path transform="rotate(${rot} ${x} ${y})" d="M${x-9} ${y-14}L${x+9} ${y}L${x-9} ${y+14}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`}}
-  $('xbd').innerHTML=h;
+  LAY($('xbd'),'x',base,h);
   if(XA&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const P=k=>{const[r,c]=RC(VI(k));return[c*92,r*92]};const[ix,iy]=P(XA.A.i),[tx,ty]=P(XA.A.t),L=Math.hypot(tx-ix,ty-iy)||1,ux=(tx-ix)/L,uy=(ty-iy)/L,el=performance.now()-XA.t0,D=640;
     const T=(x,y)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     for(const k of seg){const g=$('xbd').querySelector(`[data-xm="${k}"]`);if(!g)continue;const a=g.animate([{transform:T(ux*92,uy*92),offset:0},{transform:T(ux*92,uy*92),offset:.3},{transform:T(0,0),offset:.72},{transform:T(0,0),offset:1}],{duration:D,easing:'ease-in-out'});a.currentTime=el}
@@ -2849,7 +2860,7 @@ function render(){
   const bottom=mode==='local'?1:s,top=3-bottom;
   $('ktop').innerHTML=bar(top,false);$('kbot').innerHTML=bar(bottom,true);
   // plateau
-  let h=`<rect x="-72" y="-62" width="544" height="544" rx="34" fill="#05070f" opacity=".6"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#gNavy)"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#grain)" opacity=".25"/>
+  const base=()=>{let h=`<rect x="-72" y="-62" width="544" height="544" rx="34" fill="#05070f" opacity=".6"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#gNavy)"/><rect x="-72" y="-72" width="544" height="544" rx="34" fill="url(#grain)" opacity=".25"/>
 <rect x="-70" y="-70" width="540" height="540" rx="32" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/><rect x="-54" y="-54" width="508" height="508" rx="20" fill="none" stroke="#d9b47a" stroke-width="2.2" opacity=".8"/><rect x="-47" y="-47" width="494" height="494" rx="16" fill="none" stroke="#d9b47a" stroke-width="1" opacity=".5"/>`;
   for(const[x,y,r]of[[-30,-22,2.2],[430,-34,1.6],[455,210,2],[-38,300,1.5],[120,452,1.8],[350,445,2.4],[-20,445,1.4],[448,440,1.7],[240,-38,1.5],[-42,120,1.9]])h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#f6e3b4" opacity=".85"/><circle cx="${x}" cy="${y}" r="${r*3}" fill="#f6e3b4" opacity=".08"/>`;
   let L='';for(let k=0;k<5;k++){L+=`M0 ${k*100}H400M${k*100} 0V400`}
@@ -2857,6 +2868,7 @@ function render(){
   for(let k=0;k<=8;k++){const a=Math.max(0,k-4),b=Math.min(4,k);L+=`M${a*100} ${(k-a)*100}L${b*100} ${(k-b)*100}`}
   h+=`<path d="${L}" stroke="#05070f" stroke-width="4.5" opacity=".55" transform="translate(0 1.5)"/><path d="${L}" stroke="url(#gGold)" stroke-width="2.6" stroke-linecap="round"/>`;
   for(let i=0;i<25;i++){const[x,y]=XY(i);h+=`<circle cx="${x}" cy="${y}" r="30" fill="#0d1428"/><circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#d9b47a" stroke-width="1.6" opacity=".7"/><polygon points="${starPts(x,y,15,6.5)}" fill="#d9b47a" opacity=".75"/>`}
+  return h};let h='';
   // dernier carré
   if(G.status==='done'&&G.sq?.length){const pts=G.sq.map(XY);const cx=pts.reduce((a,v)=>a+v[0],0)/4,cy=pts.reduce((a,v)=>a+v[1],0)/4;pts.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
     h+=`<polygon points="${pts.map(v=>v.join(',')).join(' ')}" fill="rgba(255,209,102,.25)" stroke="#ffd166" stroke-width="8" stroke-linejoin="round"/>`}
@@ -2870,7 +2882,7 @@ function render(){
     if(tg.has(i)){const m=tg.get(i);h+=`<g class="kt" data-t="${i}"><circle cx="${x}" cy="${y}" r="40" fill="rgba(255,255,255,${m.push!==undefined||m.off?.08:.22})" stroke="rgba(255,255,255,.75)" stroke-width="3"/></g>`}}
   // emplacements cliquables
   for(let i=0;i<25;i++){if(G.b[i]||tg.has(i))continue;const[x,y]=XY(i);h+=`<circle class="kh" data-e="${i}" cx="${x}" cy="${y}" r="44" fill="transparent"/>`}
-  $('kbd').innerHTML=h;
+  LAY($('kbd'),String(flip),base,h);
   // statut
   let b='',sub='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(G.status==='waiting'){b='En attente de ton adversaire';sub='Envoie-lui ce code.'}
@@ -3362,10 +3374,11 @@ function render(){
   const tg=targets(),line=G.status==='done'&&!anim?new Set(G.line||[]):new Set();
   const lm=cur?{from:cur.from,path:cur.path}:G.lm,trail=new Set(lm?lm.path:[]);
   const C=i=>XY(flip?15-i:i);
-  let g=`<rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQframe)"/><rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQgrain)" opacity=".22"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQw)"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQgrain)" opacity=".16"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="none" stroke="rgba(90,58,25,.35)" stroke-width="2"/><rect x="-26.5" y="-60.5" width="453" height="487" rx="33" fill="none" stroke="rgba(255,240,210,.35)" stroke-width="1.5"/>`;
-  for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi),cy=y+8;
-    g+=`<circle cx="${x}" cy="${cy}" r="41" fill="url(#gQcup)"/><circle cx="${x}" cy="${cy}" r="40.5" fill="none" stroke="url(#gQrim)" stroke-width="2.2"/>`;
-    if(line.has(i))g+=`<circle cx="${x}" cy="${cy}" r="43" fill="none" stroke="#f2c14e" stroke-width="4"/>`}
+  const base=()=>{let g=`<rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQframe)"/><rect x="-28" y="-62" width="456" height="490" rx="34" fill="url(#gQgrain)" opacity=".22"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQw)"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="url(#gQgrain)" opacity=".16"/><rect x="-17" y="-51" width="434" height="468" rx="26" fill="none" stroke="rgba(90,58,25,.35)" stroke-width="2"/><rect x="-26.5" y="-60.5" width="453" height="487" rx="33" fill="none" stroke="rgba(255,240,210,.35)" stroke-width="1.5"/>`;
+  for(let vi=0;vi<16;vi++){const [x,y]=XY(vi),cy=y+8;
+    g+=`<circle cx="${x}" cy="${cy}" r="41" fill="url(#gQcup)"/><circle cx="${x}" cy="${cy}" r="40.5" fill="none" stroke="url(#gQrim)" stroke-width="2.2"/>`}
+  return g};let g='';
+  for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi),cy=y+8;if(line.has(i))g+=`<circle cx="${x}" cy="${cy}" r="43" fill="none" stroke="#f2c14e" stroke-width="4"/>`}
   if(lm&&lm.path&&lm.path.length){const pts=[lm.from,...lm.path].map(i=>{const[x,y]=C(i);return x+','+(y+8)}).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="rgba(255,250,236,${cur?.55:.3})" stroke-width="${cur?5:4}" stroke-linecap="round" stroke-linejoin="round"/>`;const[fx,fy]=C(lm.from);g+=`<circle cx="${fx}" cy="${fy+8}" r="6" fill="rgba(255,250,236,${cur?.7:.4})"/>`}
   const dropAt=cur&&cur.path.length?cur.path[cur.path.length-1]:-1;
   for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi);const st=b[i];
@@ -3374,7 +3387,7 @@ function render(){
   if(cur&&cur.hand&&cur.hand.length){const pv=cur.path.length?cur.path[cur.path.length-1]:cur.from;const[x,y]=C(pv);const n=cur.hand.length,off=Math.min(8,40/Math.max(1,n-1));
     g+=`<g class="whand"><ellipse cx="${x+4}" cy="${y+22}" rx="30" ry="12" fill="rgba(40,22,8,.25)"/>`;for(let k=0;k<n;k++)g+=peb(cur.hand[k],x,y-34-k*off,.82,k*7+1,false);g+=`</g>`}
   for(let vi=0;vi<16;vi++){const i=VI(vi),[x,y]=XY(vi);g+=`<rect data-c="${i}" x="${x-50}" y="${y-50}" width="100" height="100" fill="transparent"/>`}
-  $('wbd').innerHTML=g;
+  LAY($('wbd'),'w',base,g);
   // statut
   let bb='',sub='',slot='';const win=k=>mode==='local'?nm(k)+' gagne':(k===s?'Tu gagnes':nm(k)+' gagne');
   if(anim){bb=`${nm(p)} égraine…`;sub=anim.hand.length?anim.hand.length+' galet'+(anim.hand.length>1?'s':'')+' en main':'';slot=''}
@@ -3647,13 +3660,13 @@ function render(){
   {const t1=bar(tp,false),t2=bar(bottom,true);if(t1!==CT_B1){CT_B1=t1;$('cttop').innerHTML=t1}if(t2!==CT_B2){CT_B2=t2;$('ctbot').innerHTML=t2}}
   const D=x=>{const v=VX(x);return[(v/10)|0,v%10]};
   const bkey=[G.ply,G.status,flip,G.c.join(),G.t.join(),(G.cap||[]).join(),(G.lm||[]).join()].join("|");let g="";const newBase=bkey!==CT_BKEY||!$("ctbase");if(newBase){CT_BKEY=bkey;
-  g=`<rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtWall)"/><rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtStone)" opacity=".6"/>`;
+  const floor=()=>{let g=`<rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtWall)"/><rect x="-30" y="-36" width="460" height="468" rx="6" fill="url(#gCtStone)" opacity=".6"/>`;
   {let n='';for(let k=0;k<16;k++){const p=-14+k*27.5;n+=`M${p} -36h12v7h-12zM${p} 425h12v7h-12zM-30 ${p-6}h7v12h-7zM423 ${p-6}h7v12h-7z`}g+=`<path d="${n}" fill="rgba(15,12,8,.45)"/>`}
   g+=`<rect x="-9" y="-15" width="418" height="424" rx="2" fill="#1d1a16" opacity=".7"/><rect x="0" y="-6" width="400" height="400" fill="#3a352e"/>`;
   {const sh=['#77705f','#6f6859','#7d7564','#6a6455'];let st='';for(let x=0;x<100;x++){const r=(x/10)|0,c=x%10,h=(x*37+r*11)%4;st+=`<rect x="${c*40+1.2}" y="${r*40-6+1.2}" width="37.6" height="37.6" rx="2.5" fill="${sh[h]}"/>`}g+=st+`<rect x="0" y="-6" width="400" height="400" fill="url(#gCtSheen)"/>`}
   for(const[tx,ty]of[[-18,-24],[418,-24],[-18,420],[418,420]]){let n='';for(const k of[-1,1])n+=`M${tx+k*11-4} ${ty-24}h8v7h-8zM${tx+k*11-4} ${ty+17}h8v7h-8zM${tx-24} ${ty+k*11-4}h7v8h-7zM${tx+17} ${ty+k*11-4}h7v8h-7z`;
     g+=`<rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtWall)" stroke="#2c2924" stroke-width="2"/><rect x="${tx-24}" y="${ty-24}" width="48" height="48" rx="3" fill="url(#gCtStone)" opacity=".6"/><path d="${n}" fill="rgba(15,12,8,.5)"/><rect x="${tx-13}" y="${ty-13}" width="26" height="26" rx="2" fill="#3e3a33" stroke="#2a2621" stroke-width="1.5"/>`}
-  g+=`<g transform="translate(0 -6)">`;
+  return g};g=`<g transform="translate(0 -6)">`;
   for(let x=0;x<100;x++){const[r,c]=D(x);const t=G.t[x];if(t&&!G.c[x])g+=`<rect x="${c*40}" y="${r*40}" width="40" height="40" fill="${t===G.light?'rgba(240,226,190,.26)':'rgba(8,6,4,.38)'}"/>`}
   let gl='';for(let k=1;k<10;k++)gl+=`M${k*40} 0v400M0 ${k*40}h400`;g+=`<path d="${gl}" stroke="rgba(110,80,45,.28)" stroke-width="1"/>`;
   const capS=new Set((G.cap||[]).map(x=>{const[r,c]=D(x);return r*10+c}));for(const v of capS)g+=`<rect x="${(v%10)*40+4}" y="${((v/10)|0)*40+4}" width="32" height="32" rx="4" fill="rgba(255,255,255,.12)"/>`;
@@ -3664,7 +3677,7 @@ function render(){
   const order=Object.keys(groups).map(Number).sort((a,b)=>Math.max(...groups[a].map(q=>q[0]))-Math.max(...groups[b].map(q=>q[0])));
   for(const v of order)g+=pieceSvg(groups[v],colOf(v),40,v===29?16:10,'',v===29);
   if(lastId&&G.status!=='waiting'){const cs=groups[lastId];if(cs){const set=new Set(cs.map(([r,c])=>r*100+c));let e='';const rs=lastId===29?16:10;for(const[r,c]of cs){const x=c*40,y=r*40-rs;if(!set.has((r-1)*100+c))e+=`M${x} ${y}h40`;if(!set.has((r+1)*100+c))e+=`M${x} ${y+40}h40`;if(!set.has(r*100+c-1))e+=`M${x} ${y}v40`;if(!set.has(r*100+c+1))e+=`M${x+40} ${y}v40`}g+=`<path d="${e}" stroke="rgba(255,236,190,.85)" stroke-width="2.4" fill="none" stroke-linecap="square"/>`}}
-  g+=`</g>`;$('ctbd').innerHTML=`<g id="ctbase">${g}</g><g id="ctgh"></g>`}
+  g+=`</g>`;LAY($('ctbd'),'c',floor,'<g id="ctbase"></g><g id="ctgh"></g>');$('ctbase').innerHTML=g}
   // fantôme
   {let gh='';if(sel&&mt){const cs=ghostCells();const ok=!!legal(G,p,sel);const dc=cs.map(([r,c])=>{const v=VX(r*10+c);return[(v/10)|0,v%10]});
     const co=sel.i<0?COL.C:(p===G.light?COL.L:COL.D);gh=`<g opacity="${ok?.9:.45}">${pieceSvg(dc,co,40,ok?20:10,'',sel.i<0)}</g>`}
