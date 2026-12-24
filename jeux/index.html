@@ -341,10 +341,10 @@ body.bascule input,body.bascule .code{background:#2a1019}
 .bcband{background:rgba(0,0,0,.18);border-radius:12px;padding:2px 6px;margin:4px 0 0}.bcpct{text-align:center;font-weight:800;font-size:12.5px;margin-top:3px;color:#f6ecd9}#bcside{display:block;width:100%;height:auto;max-height:74px}
 #bcgame .dock{border-radius:12px;min-height:70px}#bcgame .msg span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bcgame{position:relative}#bcgame .bccorners{position:absolute;top:8px;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:0}
 .bcL,.bcR{display:flex;flex-direction:column;gap:5px;pointer-events:auto;width:66px}#bcgame .bcL #bcback{white-space:nowrap;padding:8px 9px;font-size:14px}.bcL{align-items:flex-start}.bcR{align-items:flex-end}
-.bcopp{font-size:11.5px;line-height:1.2;color:var(--mute);display:grid;gap:2px}.bcoh{display:flex;align-items:center;gap:5px}.bcoh b{font-size:12px;color:#f6ecd9;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcos em{font-style:normal;background:#a8262d;color:#fff;border-radius:6px;padding:0 5px;font-weight:800}
+.bcopp{font-size:11.5px;line-height:1.2;color:var(--mute);display:grid;gap:2px}.bcoh{display:flex;align-items:center;gap:5px}.bcnm{font-size:12px;color:#f6ecd9;max-width:66px;overflow-wrap:anywhere;line-height:1.15}.bcos em{font-style:normal;background:#a8262d;color:#fff;border-radius:6px;padding:0 5px;font-weight:800}
 .bcot{display:flex;flex-direction:column;gap:2px}.bcot span{display:inline-flex;align-items:center;gap:2px}.bcot i{font-style:normal;font-weight:700}
 .bcoppR{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.bcoppR .lvsel{width:66px;margin:0;padding:5px 1px 5px 5px;font-size:12px}.bcoppR .clk{min-width:0;padding:5px 8px}
-#bcgame .stage{padding-top:var(--bctop,0px)}
+#bcgame .stage{padding-top:var(--bctop,0px)}#bcgame{row-gap:var(--bcsp,0px)}
 #bcgame .resign{display:none}.bcrsbtn{flex:none;width:40px;padding:0!important;display:flex;align-items:center;justify-content:center}.bcrsbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bcask{position:fixed;inset:0;z-index:50;background:rgba(10,3,6,.55);display:flex;align-items:center;justify-content:center;padding:20px}.bcaskin{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:300px;width:100%;display:grid;gap:8px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}.bcaskin b{font-size:18px}.bcaskin span{opacity:.8;font-size:14px}.bcaskin div{display:flex;gap:8px;margin-top:6px}.bcaskin div button{flex:1}.bcrsb{min-height:34px;padding:0 10px;font-size:12px;background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--mute);box-shadow:none}.bcrsq{display:flex;align-items:center;gap:6px}.bcrsq small{font-weight:700}.bcrsq button{min-height:34px;padding:0 10px;font-size:12.5px}
 #bcgame .rc{font-size:11px;flex:none}#bcgame .pname{min-width:0;flex:1;overflow:hidden}#bcgame .pname .lvsel{max-width:100%}#bcgame .toprow .clk,#bcgame .toprow .turn,#bcgame .toprow .av{flex:none}#bcgame .pname small{font-size:11px}#bcgame .toprow .pbar{min-width:0}#bcgame .toprow{gap:8px}#bcgame .pbar{gap:8px}#bcback,.bcrsbtn{padding:0 10px;font-size:13px;min-height:40px}#bcgame .av{width:36px;height:36px;display:flex;align-items:center;justify-content:center}#bcgame .clk{min-width:58px;padding:6px 8px}
@@ -479,7 +479,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v83</div>
+  <div id="ver" aria-hidden="true">v84</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -5026,7 +5026,7 @@ function render(before){if(!G)return;
   const s=side()||1,mt=myTurn()&&!busy,p=G.turn;const bottom=mode==='local'?(G.turn||1):s,top=3-bottom;
   {const k=top,active=G.status==='playing'&&G.turn===k,who=G['p'+k];
    const tr=[0,1,2].filter(w=>G.tray[k][w]).map(w=>`<span>${miniB(G,w,k,6+(G.var?w:1))}<i>×${G.tray[k][w]}</i></span>`).join('')||'<i>toutes plantées</i>';
-   $('bctop').innerHTML=`<div class="bcoh">${miniB(G,G.var?1:0,k,13)}<b class="nmt">${esc(nm(k))}</b></div><div class="bcos">${homeCount(G,k)}/4${active?' <em>joue</em>':''}</div><div class="bcot">${!who&&mode!=='local'?'partage le code':tr}</div>`;
+   $('bctop').innerHTML=`<div class="bcoh">${miniB(G,G.var?1:0,k,13)}</div><b class="bcnm">${esc(nm(k))}</b><div class="bcos">${homeCount(G,k)}/4${active?' <em>joue</em>':''}</div><div class="bcot">${!who&&mode!=='local'?'partage le code':tr}</div>`;
    $('bctopR').innerHTML=(mode==='ai'?`<select class="lvsel" id="bclvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'')+(G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-bck="${k}">${fmt(remain(G,k))}</span>`:'')}
   const band=$('bcband');band.hidden=!CF.showSide&&!CF.showPct;$('bcside').style.display=CF.showSide?'':'none';$('bcpct').style.display=CF.showPct?'':'none';$('bcside').style.maxHeight=CF.sideH+'px';
   if(!animate(before))drawBoard(G);
@@ -5058,11 +5058,16 @@ function fitBoard(){const bd=$('bcbd'),gv=$('bcgame');if(!bd||gv.hidden||!G)retu
   // place libre = bas de l'écran − bas de la dernière rangée (le dé)
   const fit=()=>{for(let k=0;k<4;k++){const cur=bd.getBoundingClientRect().height;if(!cur)return;const bottom=$('bcrow').getBoundingClientRect().bottom+scrollY;const w=gv.closest('.wrap')||gv,after=(parseFloat(getComputedStyle(w).paddingBottom)||0)+(parseFloat(getComputedStyle(gv).marginBottom)||0);const spare=innerHeight-bottom-after-2;if(Math.abs(spare)<2)break;bd.style.height=Math.max(150,Math.min(900,cur+spare))+'px'}};
   // A : la planche monte entre les deux coins ; B : infos sur une ligne compacte au-dessus. On garde la plus grande planche.
-  gv.style.setProperty('--bctop','0px');bd.style.height='';fit();
+  gv.style.setProperty('--bcsp','0px');gv.style.setProperty('--bctop','0px');bd.style.height='';fit();
   const L=gv.querySelector('.bcL').getBoundingClientRect(),Rr=gv.querySelector('.bcR').getBoundingClientRect();const B=bd.getBoundingClientRect();
   const asp=B.width/B.height,cx=B.left+B.width/2,room=Math.min(cx-L.right,Rr.left-cx)*2+6,hA=Math.min(B.height,room/asp);
   gv.style.setProperty('--bctop',Math.ceil(Math.max(L.height,Rr.height)+4)+'px');bd.style.height='';fit();const hB=bd.getBoundingClientRect().height;
-  if(hA>=hB){gv.style.setProperty('--bctop','0px');bd.style.height=Math.floor(hA)+'px'}}
+  if(hA>=hB){gv.style.setProperty('--bctop','0px');bd.style.height=Math.floor(hA)+'px'}
+  // l'espace qui reste en bas est réparti également entre les blocs
+  const w=gv.closest('.wrap')||gv,after=(parseFloat(getComputedStyle(w).paddingBottom)||0)+(parseFloat(getComputedStyle(gv).marginBottom)||0);
+  const left=innerHeight-($('bcrow').getBoundingClientRect().bottom+scrollY)-after-2;
+  const items=[...gv.children].flatMap(e=>getComputedStyle(e).display==='contents'?[...e.children]:[e]);const kids=items.filter(e=>e.getClientRects().length&&getComputedStyle(e).position!=='absolute').length;
+  if(left>4&&kids>1)gv.style.setProperty('--bcsp',Math.floor(left/(kids-1))+'px')}
 {const refit=()=>{const bd=$('bcbd');if(bd&&!$('bcgame').hidden){bd.style.height='';requestAnimationFrame(()=>requestAnimationFrame(fitBoard))}};addEventListener('resize',refit);window.visualViewport?.addEventListener('resize',refit);addEventListener('orientationchange',refit);document.fonts?.ready?.then(refit)}
 const say=t=>{const st=$('bcstatus').querySelector('.msg span');if(st)st.textContent=t};
 $('bcrow').addEventListener('click',e=>{if(!myTurn()||busy||ANIM)return;
