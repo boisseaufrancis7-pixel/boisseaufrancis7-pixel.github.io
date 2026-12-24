@@ -337,10 +337,17 @@ body.bascule{--bg:#4b2232;--panel:#2e1420;--panel2:#3a1a28;--line:#6a3a4c;--mute
 body.bascule input,body.bascule .code{background:#2a1019}
 .bclogo{width:132px;filter:drop-shadow(0 3px 4px rgba(20,5,10,.55))}
 .bcstage{perspective:1100px;display:flex;justify-content:center}
-#bcbd{display:block;height:clamp(300px,calc(100dvh - 350px),680px);width:auto;max-width:100%;will-change:transform;touch-action:manipulation;user-select:none;cursor:pointer}
+#bcbd{display:block;height:clamp(220px,calc(100dvh - 330px),900px);width:auto;max-width:100%;will-change:transform;touch-action:manipulation;user-select:none;cursor:pointer}
 .bcband{background:rgba(0,0,0,.18);border-radius:12px;padding:2px 6px;margin:4px 0 0}.bcpct{text-align:center;font-weight:800;font-size:12.5px;margin-top:3px;color:#f6ecd9}#bcside{display:block;width:100%;height:auto;max-height:74px}
-#bcgame .dock{border-radius:12px;min-height:70px}#bcgame .msg span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bcgame .resign{display:none}.bcrsb{min-height:34px;padding:0 10px;font-size:12px;background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--mute);box-shadow:none}.bcrsq{display:flex;align-items:center;gap:6px}.bcrsq small{font-weight:700}.bcrsq button{min-height:34px;padding:0 10px;font-size:12.5px}
-#bcgame .rc{font-size:11px;flex:none}#bcgame .pname{min-width:0;flex:1;overflow:hidden}#bcgame .pname .lvsel{max-width:100%}#bcgame .toprow .clk,#bcgame .toprow .turn,#bcgame .toprow .av{flex:none}#bcgame .pname small{font-size:11px}#bcgame .toprow .pbar{min-width:0}#bcgame .toprow{gap:8px}#bcgame .pbar{gap:8px}#bcback,.bccfgbtn{padding:0 10px;font-size:13px;min-height:40px}#bcgame .av{width:36px;height:36px;display:flex;align-items:center;justify-content:center}#bcgame .clk{min-width:58px;padding:6px 8px}
+#bcgame .dock{border-radius:12px;min-height:70px}#bcgame .msg span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bcgame{position:relative}#bcgame .bccorners{position:absolute;top:8px;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:0}
+.bcL,.bcR{display:flex;flex-direction:column;gap:5px;pointer-events:auto;width:66px}#bcgame .bcL #bcback{white-space:nowrap;padding:8px 9px;font-size:14px}.bcL{align-items:flex-start}.bcR{align-items:flex-end}
+.bcopp{font-size:11.5px;line-height:1.2;color:var(--mute);display:grid;gap:2px}.bcoh{display:flex;align-items:center;gap:5px}.bcoh b{font-size:12px;color:#f6ecd9;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcos em{font-style:normal;background:#a8262d;color:#fff;border-radius:6px;padding:0 5px;font-weight:800}
+.bcot{display:flex;flex-direction:column;gap:2px}.bcot span{display:inline-flex;align-items:center;gap:2px}.bcot i{font-style:normal;font-weight:700}
+.bcoppR{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.bcoppR .lvsel{width:66px;margin:0;padding:5px 1px 5px 5px;font-size:12px}.bcoppR .clk{min-width:0;padding:5px 8px}
+#bcgame .stage{padding-top:var(--bctop,0px)}
+#bcgame .resign{display:none}.bcrsbtn{flex:none;width:40px;padding:0!important;display:flex;align-items:center;justify-content:center}.bcrsbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bcask{position:fixed;inset:0;z-index:50;background:rgba(10,3,6,.55);display:flex;align-items:center;justify-content:center;padding:20px}.bcaskin{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:300px;width:100%;display:grid;gap:8px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}.bcaskin b{font-size:18px}.bcaskin span{opacity:.8;font-size:14px}.bcaskin div{display:flex;gap:8px;margin-top:6px}.bcaskin div button{flex:1}.bcrsb{min-height:34px;padding:0 10px;font-size:12px;background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--mute);box-shadow:none}.bcrsq{display:flex;align-items:center;gap:6px}.bcrsq small{font-weight:700}.bcrsq button{min-height:34px;padding:0 10px;font-size:12.5px}
+#bcgame .rc{font-size:11px;flex:none}#bcgame .pname{min-width:0;flex:1;overflow:hidden}#bcgame .pname .lvsel{max-width:100%}#bcgame .toprow .clk,#bcgame .toprow .turn,#bcgame .toprow .av{flex:none}#bcgame .pname small{font-size:11px}#bcgame .toprow .pbar{min-width:0}#bcgame .toprow{gap:8px}#bcgame .pbar{gap:8px}#bcback,.bcrsbtn{padding:0 10px;font-size:13px;min-height:40px}#bcgame .av{width:36px;height:36px;display:flex;align-items:center;justify-content:center}#bcgame .clk{min-width:58px;padding:6px 8px}
 .bcrow{order:5;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:6px 10px;margin-top:6px}
 .bcdie{width:46px;height:46px;flex:none}.bcdie svg{width:100%;height:100%;display:block}
 .bctray{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px;border-radius:12px;min-height:38px;background:linear-gradient(#6b3f1f,#3b210e);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,230,190,.2);flex-wrap:wrap}
@@ -354,18 +361,6 @@ body.bascule input,body.bascule .code{background:#2a1019}
 @keyframes bcdrop{0%{transform:scale(1.9);opacity:.2}55%{transform:scale(.88);opacity:1}75%{transform:scale(1.07)}100%{transform:scale(1)}}
 @keyframes bcmv{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
 #bcgame.bcedit{transform:scale(var(--bcs,1));transform-origin:50% 0;transition:transform .25s}
-.bccfg{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;justify-content:center;pointer-events:none}.bccfg.on{display:flex}
-.bccfgin{pointer-events:auto;width:100%;max-width:430px;max-height:48dvh;overflow:auto;background:rgba(36,16,26,.95);border-radius:20px 20px 0 0;padding:10px 16px 24px;box-shadow:0 -10px 30px rgba(0,0,0,.5);font-size:13.5px;color:#f6ecd9;transition:background .2s}
-.bccfg.min .bccfgin{max-height:58px;overflow:hidden}
-.bccfg.peek .bccfgin{background:transparent;box-shadow:none}.bccfg.peek .bccfgin>*:not(.act){opacity:0}.bccfg.peek label.act{opacity:1;background:rgba(36,16,26,.88);border-radius:12px;padding:6px 8px}
-.bccfghd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;background:rgba(36,16,26,.98);padding:6px 0;z-index:1}.bccfghd b{font-family:Georgia,serif;font-size:18px}.bccfghd button{margin-left:6px;min-height:36px;padding:0 12px}
-.bccfg h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin:14px 0 6px}
-.bccfg label{display:flex;align-items:center;gap:8px;margin:7px 0;justify-content:space-between}.bccfg input[type=range]{flex:1;max-width:170px}.bccfg output{width:44px;text-align:right;opacity:.8}
-.bccfg select{font:inherit;background:#3f72ad;color:#fff;border:0;border-radius:10px;padding:6px 8px;max-width:200px}
-.bccfg input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;margin:0;flex:none;accent-color:#5a92d4}
-#bccfg .go{background:#a8262d;box-shadow:0 3px 0 #6e171c}
-.bctg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.bctg label{justify-content:flex-start}
-.bcnote{font-size:11.5px;opacity:.65;margin:6px 0 0}.bccfgbt{display:flex;margin-top:12px}.bccfgbt button{flex:1}
 @media (prefers-reduced-motion:reduce){.bcdrop,.bcmv{animation:none}}
 html{background:inherit}body{min-height:100vh;
 -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -484,7 +479,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v82</div>
+  <div id="ver" aria-hidden="true">v83</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1106,8 +1101,7 @@ details li{margin:6px 0;color:#f0e4d4}
             <li>On avance en avant, en arrière ou de côté, jamais en diagonale, et on peut tourner en chemin. On peut sauter une file de billes adverses (ça compte pour 1 pas), jamais ses propres billes.</li>
             <li>Personne n'a son bout : le premier qui a 4 billes dans la même zone foncée d'un bout (6 trous) gagne.</li>
             <li>Plus une bille est loin du pivot et lourde, plus la planche penche. Plus la planche est chargée, plus elle est nerveuse. Si la planche touche la table pendant ton coup, même pendant que ta bille roule, tu perds.</li>
-            <li>Le crayon ✎ dans la partie ouvre Personnaliser : largeur de la planche, grosseur des billes, sensibilité, balancement, bois…</li>
-          </ul>
+                      </ul>
         </details>
       </div>
     </main>
@@ -1134,29 +1128,15 @@ details li{margin:6px 0;color:#f0e4d4}
     </div>
   </main>
   <main id="bcgame" class="gview" hidden>
-    <div class="stage"><div class="bcstage"><svg id="bcbd" viewBox="0 -4 332 718" role="group" aria-label="Plateau de Bascule" shape-rendering="geometricPrecision"></svg></div><div class="bcband" id="bcband"><div class="bcpct" id="bcpct"></div><svg id="bcside" viewBox="0 0 400 96" aria-hidden="true"></svg></div></div>
+    <div class="stage"><div class="bcstage"><svg id="bcbd" viewBox="0 -4 332 718" role="group" aria-label="Plateau de Bascule" shape-rendering="geometricPrecision"></svg></div><div class="bcband" id="bcband"><div class="bcpct" id="bcpct"></div><svg id="bcside" viewBox="0 0 400 82" aria-hidden="true"></svg></div></div>
     <div class="side">
-      <div class="toprow"><button id="bcback" aria-label="Retour au menu">‹ Menu</button><div class="pbar" id="bctop"></div><button id="bccfgBtn" class="bccfgbtn" aria-label="Personnaliser">✎</button></div>
+      <div class="toprow bccorners"><div class="bcL"><button id="bcback" aria-label="Retour au menu">‹ Menu</button><div class="bcopp" id="bctop"></div></div><div class="bcR"><button id="bcrsBtn" class="bcrsbtn" aria-label="Abandonner la partie" title="Abandonner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h10l-2 4 2 4H6"/></svg></button><div class="bcoppR" id="bctopR"></div></div></div>
       <div class="dock"><div class="status" id="bcstatus"></div><div class="acts" id="bcacts"></div></div>
       <div class="bcrow" id="bcrow"></div>
       <div class="resign" id="bcrs"></div>
+      <div class="bcask" id="bcask" hidden><div class="bcaskin"><b>Êtes-vous sûr ?</b><span>Tu vas abandonner la partie.</span><div><button id="bcaskNo">Non</button><button class="go" id="bcaskYes">Oui, j'abandonne</button></div></div></div>
     </div>
   </main>
-  <div class="bccfg" id="bccfg"><div class="bccfgin">
-    <div class="bccfghd"><b>Personnaliser</b><span><button id="bccfgMin">▾ Réduire</button><button id="bccfgClose" class="go">OK</button></span></div>
-    <h3>La planche</h3>
-    <label>Largeur <input type="range" id="bcc_gap" min="64" max="150" step="2"><output></output></label>
-    <label>Trous et billes <input type="range" id="bcc_hole" min="80" max="120" step="2"><output></output></label>
-    <label>Petite bascule <input type="range" id="bcc_sideH" min="40" max="140" step="2"><output></output></label>
-    <div class="bctg"><label><input type="checkbox" id="bcc_showPct"> Pourcentage</label><label><input type="checkbox" id="bcc_showNerv"> Nervosité</label><label><input type="checkbox" id="bcc_showSide"> Petite bascule</label><label><input type="checkbox" id="bcc_tilt3d"> Planche en 3D</label></div>
-    <label>Ton du bois <select id="bcc_wood"><option value="pale">Pâle</option><option value="miel">Miel</option><option value="fonce">Foncé</option></select></label>
-    <h3>Le jeu</h3>
-    <label>Force du balancement <input type="range" id="bcc_swing" min="30" max="200" step="10"><output></output></label>
-    <label>Sensibilité* <input type="range" id="bcc_sens" min="60" max="160" step="5"><output></output></label>
-    <label>Billes* <select id="bcc_VAR"><option value="0">Classiques</option><option value="1">De couleur (poids)</option></select></label>
-    <p class="bcnote">* Pour les prochaines parties : en ligne, c'est celui qui crée la partie qui choisit.</p>
-    <div class="bccfgbt"><button id="bccfgReset">Réinitialiser</button></div>
-  </div></div>
   <main id="gbgame" class="gview" hidden>
     <div class="stage"><div class="ystage"><svg id="gbbd" viewBox="-36 -56 472 492" role="group" aria-label="Plateau de Gobblet"></svg></div></div>
     <div class="side">
@@ -4848,9 +4828,8 @@ const MAXPLY=500;
 
 /* ---------- réglages (Personnaliser) ---------- */
 // réglages choisis par Francis le 23 décembre ; « var » et « sens » sont copiés dans chaque nouvelle partie (les deux joueurs ont la même physique)
-const CF0={gap:96,hole:102,sideH:74,showPct:true,showNerv:true,showSide:true,tilt3d:true,sens:115,swing:200,wood:'pale',VAR:1};
-let CF={...CF0};try{const j=JSON.parse(store.get('bascule.cfg')||'null');if(j)CF={...CF0,...j}}catch(e){}
-const saveCF=()=>store.set('bascule.cfg',JSON.stringify(CF));
+const CF0={gap:126,hole:114,sideH:74,showPct:true,showNerv:true,showSide:true,tilt3d:true,sens:115,swing:200,wood:'pale',VAR:1};
+let CF={...CF0};
 const WOODS={pale:['#dcb782','#f3dcb2','#d7b07a'],miel:['#c98f4e','#e8b97a','#c2864a'],fonce:['#8a5a34','#a9744a','#82532f']};
 
 /* ---------- règles (Rock Me Archimedes) ----------
@@ -4995,7 +4974,7 @@ function drawBoard(g,drop){drawStatic(g);const pc=Math.max(-100,Math.min(100,til
   const sx=r=>-165+r*22;let bs='';g.bs.forEach(b=>{const rr=RADw(g,b.w)*.36;const f=g.var?`url(#bcC${b.w})`:(b.p===1?'url(#bcIv)':'url(#bcNo)');bs+=`<circle cx="${sx(b.r)+(b.c-1)*2}" cy="${-7-rr}" r="${rr}" fill="${f}" stroke="${b.p===1?'#f8eedb':'#2a1608'}" stroke-width="1.1"/>`});
   $('bcside').innerHTML=`<path d="M8 78 H392" stroke="rgba(0,0,0,.45)" stroke-width="3"/><path d="M176 78 L183 60 Q200 57 217 60 L224 78Z" fill="url(#bcWal)"/>
 <g id="bcsideG" transform="${sideTf()}"><path d="M-18 0 A18 18 0 0 0 18 0Z" fill="url(#bcWalR)"/><rect x="-178" y="-6" width="356" height="7" rx="3" fill="url(#bcBF)"/><rect x="-178" y="-7" width="356" height="2.5" rx="1.2" fill="#f0d3a2"/>${bs}</g>
-<text x="10" y="93" font-size="10.5" font-weight="700" fill="#f6ecd9" opacity=".65">◀ bout du bas</text><text x="390" y="93" text-anchor="end" font-size="10.5" font-weight="700" fill="#f6ecd9" opacity=".65">bout du haut ▶</text>`;
+`;
   const ap=Math.round(Math.abs(pc));let t=ap<1?'Équilibre parfait':`Penche vers le ${pc<0?'bas':'haut'} · ${ap} %`;if(CF.showNerv)t+=`  ·  nervosité ×${nerv(g).toFixed(1).replace('.',',')}`;
   $('bcpct').textContent=t;$('bcpct').style.color=ap>=75?'#ff9c8a':ap>=50?'#f5c76a':'';spin()}
 function dieSvg(v,ghost){const P={1:[[32,32]],2:[[22,22],[42,42]],3:[[20,20],[32,32],[44,44]]}[v]||[];
@@ -5045,7 +5024,10 @@ function animate(before){const L=G.last;if(!L)return 0;const key=(gid||mode)+':'
     drawBoard(v,{r,c,k:'bcmv',fr:prev});prev=[r,c];kick(v,r,L.w,.25);setTimeout(tick,T)};ANIM=T*(path.length)+60;tick();return ANIM}
 function render(before){if(!G)return;
   const s=side()||1,mt=myTurn()&&!busy,p=G.turn;const bottom=mode==='local'?(G.turn||1):s,top=3-bottom;
-  $('bctop').innerHTML=bar(top,false);
+  {const k=top,active=G.status==='playing'&&G.turn===k,who=G['p'+k];
+   const tr=[0,1,2].filter(w=>G.tray[k][w]).map(w=>`<span>${miniB(G,w,k,6+(G.var?w:1))}<i>×${G.tray[k][w]}</i></span>`).join('')||'<i>toutes plantées</i>';
+   $('bctop').innerHTML=`<div class="bcoh">${miniB(G,G.var?1:0,k,13)}<b class="nmt">${esc(nm(k))}</b></div><div class="bcos">${homeCount(G,k)}/4${active?' <em>joue</em>':''}</div><div class="bcot">${!who&&mode!=='local'?'partage le code':tr}</div>`;
+   $('bctopR').innerHTML=(mode==='ai'?`<select class="lvsel" id="bclvlSel" aria-label="Niveau">${LV.map((n,i)=>`<option value="${i}" ${i===(G.lvl|0)?'selected':''}>${n}</option>`).join('')}</select>`:'')+(G.tc?`<span class="clk${active?' run':''}${remain(G,k)<20000?' low':''}" data-bck="${k}">${fmt(remain(G,k))}</span>`:'')}
   const band=$('bcband');band.hidden=!CF.showSide&&!CF.showPct;$('bcside').style.display=CF.showSide?'':'none';$('bcpct').style.display=CF.showPct?'':'none';$('bcside').style.maxHeight=CF.sideH+'px';
   if(!animate(before))drawBoard(G);
   // ta rangée : dé, ton plateau à billes, bouton
@@ -5068,15 +5050,20 @@ function render(before){if(!G)return;
   $('bcstatus').innerHTML=`<div class="slot">${G.status==='playing'?miniB(G,G.var?1:0,p,16):G.status==='done'&&G.winner?miniB(G,G.var?1:0,G.winner,16):''}</div><div class="msg"><b>${esc(b)}</b><span>${esc(sub)}</span></div>`;
   let a='';const canR=G.status==='playing'&&(mode!=='online'||side());if(!canR)RS_ASK=false;
   if(G.status==='waiting')a=`<div class="code">${esc(gid)}</div>`;else if(G.status==='done')a=`<button class="go" id="bcrematch" ${busy||(!side()&&mode!=='local')?'disabled':''}>Revanche</button>`;
-  else if(canR)a=RS_ASK?'<div class="bcrsq"><small>Abandonner ?</small><button data-r="yes">Oui</button><button data-r="no">Non</button></div>':'<button class="bcrsb" data-r="ask" aria-label="Abandonner la partie">Abandonner</button>';
-  $('bcacts').innerHTML=a;$('bcrs').innerHTML='';
+  $('bcacts').innerHTML=a;$('bcrs').innerHTML='';$('bcrsBtn').hidden=!canR;if(!canR)$('bcask').hidden=true;
   if(mode==='ai')store.set('bascule.ai',JSON.stringify(G));if(mode==='ai')window.TRN?.seen(G);window.STAT?.('bascule',G,mode,mode==='online'?side():mode==='ai'?1:0,gid);
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey&&!G.die)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;fitBoard()}
 // la planche prend exactement la place qui reste : toute la partie tient sur un écran, sans glisser
-function fitBoard(){const bd=$('bcbd');if(!bd||$('bcgame').hidden||$('bcgame').classList.contains('bcedit'))return;const cur=bd.getBoundingClientRect().height;if(!cur)return;
-  const spare=innerHeight-document.documentElement.scrollHeight;if(Math.abs(spare)<3&&document.documentElement.scrollHeight<=innerHeight)return;
-  bd.style.height=Math.max(220,Math.min(720,cur+spare-3))+'px';if(document.documentElement.scrollHeight>innerHeight&&cur+spare-3>220)bd.style.height=Math.max(220,cur+spare-3-(document.documentElement.scrollHeight-innerHeight))+'px'}
-addEventListener('resize',()=>{const bd=$('bcbd');if(bd)bd.style.height='';requestAnimationFrame(fitBoard)});
+function fitBoard(){const bd=$('bcbd'),gv=$('bcgame');if(!bd||gv.hidden||!G)return;const de=document.documentElement;
+  // place libre = bas de l'écran − bas de la dernière rangée (le dé)
+  const fit=()=>{for(let k=0;k<4;k++){const cur=bd.getBoundingClientRect().height;if(!cur)return;const bottom=$('bcrow').getBoundingClientRect().bottom+scrollY;const w=gv.closest('.wrap')||gv,after=(parseFloat(getComputedStyle(w).paddingBottom)||0)+(parseFloat(getComputedStyle(gv).marginBottom)||0);const spare=innerHeight-bottom-after-2;if(Math.abs(spare)<2)break;bd.style.height=Math.max(150,Math.min(900,cur+spare))+'px'}};
+  // A : la planche monte entre les deux coins ; B : infos sur une ligne compacte au-dessus. On garde la plus grande planche.
+  gv.style.setProperty('--bctop','0px');bd.style.height='';fit();
+  const L=gv.querySelector('.bcL').getBoundingClientRect(),Rr=gv.querySelector('.bcR').getBoundingClientRect();const B=bd.getBoundingClientRect();
+  const asp=B.width/B.height,cx=B.left+B.width/2,room=Math.min(cx-L.right,Rr.left-cx)*2+6,hA=Math.min(B.height,room/asp);
+  gv.style.setProperty('--bctop',Math.ceil(Math.max(L.height,Rr.height)+4)+'px');bd.style.height='';fit();const hB=bd.getBoundingClientRect().height;
+  if(hA>=hB){gv.style.setProperty('--bctop','0px');bd.style.height=Math.floor(hA)+'px'}}
+{const refit=()=>{const bd=$('bcbd');if(bd&&!$('bcgame').hidden){bd.style.height='';requestAnimationFrame(()=>requestAnimationFrame(fitBoard))}};addEventListener('resize',refit);window.visualViewport?.addEventListener('resize',refit);addEventListener('orientationchange',refit);document.fonts?.ready?.then(refit)}
 const say=t=>{const st=$('bcstatus').querySelector('.msg span');if(st)st.textContent=t};
 $('bcrow').addEventListener('click',e=>{if(!myTurn()||busy||ANIM)return;
   if(e.target.closest('#bcroll')){if(G.die||!G.bs.some(b=>b.p===G.turn))return;selT=-1;commit(doRoll(G));return}
@@ -5091,25 +5078,10 @@ $('bcbd').addEventListener('click',e=>{if(!myTurn()||busy||ANIM)return;const hh=
   const okk=[...ks].filter(k=>okStep(G,selB,r,c,k));if(!okk.length){say(`Tu dois jouer tous tes pas (${G.left}) : avec ce coup, il en resterait que tu ne pourrais pas jouer.`);return}
   const k=okk.includes(G.left)?G.left:Math.max(...okk);const i0=selB;selB=-1;commit(step(G,i0,r,c,k))});
 $('bcacts').addEventListener('click',e=>{if(e.target.id==='bcrematch'){selT=selB=-1;commit({...G,...fresh(3-(G.starter||1),G.tc||0,G.var,G.sens),last:null})}});
-$('bcacts').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
-  if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
-  RS_ASK=false;clearTimeout(aiTimer);const Lp=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lp)return;commit({...G,status:'done',winner:3-Lp,reason:'resign'})});
-
-/* ---------- Personnaliser ---------- */
-function drawCfg(){for(const key of['gap','hole','sideH','sens','swing']){const el=$('bcc_'+key);el.value=CF[key];el.nextElementSibling.textContent=key==='gap'?Math.round(PW()/340*100)+' %':key==='sideH'?CF.sideH+' px':CF[key]+' %'}
-  for(const key of['showPct','showNerv','showSide','tilt3d'])$('bcc_'+key).checked=!!CF[key];for(const key of['wood','VAR'])$('bcc_'+key).value=String(CF[key])}
-function fitEdit(){const on=$('bccfg').classList.contains('on');const gv=$('bcgame');if(!on){gv.style.removeProperty('--bcs');gv.classList.remove('bcedit');return}
-  gv.classList.add('bcedit');const ph=$('bccfg').querySelector('.bccfgin').getBoundingClientRect().height;gv.style.setProperty('--bcs',Math.max(.3,(innerHeight-ph-4)/innerHeight).toFixed(3))}
-$('bccfgBtn').onclick=()=>{const on=$('bccfg').classList.toggle('on');$('bccfg').classList.remove('min');$('bccfgMin').textContent='▾ Réduire';drawCfg();requestAnimationFrame(fitEdit)};
-$('bccfg').addEventListener('input',e=>{const id=e.target.id;if(!id||!id.startsWith('bcc_'))return;const key=id.slice(4),el=e.target;
-  CF[key]=el.type==='checkbox'?el.checked:key==='wood'?el.value:+el.value;saveCF();drawCfg();BGK='';if(G)render()});
-$('bccfg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.id==='bccfgClose'){$('bccfg').classList.remove('on','min');fitEdit();return}
-  if(t.id==='bccfgMin'){const m=$('bccfg').classList.toggle('min');t.textContent=m?'▴ Ouvrir':'▾ Réduire';requestAnimationFrame(fitEdit);return}
-  if(t.id==='bccfgReset'){CF={...CF0};saveCF();drawCfg();BGK='';if(G)render();return}});
-{const peekOn=e=>{const r=e.target.closest('input[type=range]');if(!r)return;r.closest('label').classList.add('act');$('bccfg').classList.add('peek')};
- const peekOff=()=>{$('bccfg').classList.remove('peek');document.querySelectorAll('#bccfg label.act').forEach(l=>l.classList.remove('act'))};
- $('bccfg').addEventListener('pointerdown',peekOn);addEventListener('pointerup',peekOff);addEventListener('pointercancel',peekOff);addEventListener('resize',()=>{if($('bccfg').classList.contains('on'))fitEdit()})}
+$('bcrsBtn').onclick=()=>{if(G&&G.status==='playing')$('bcask').hidden=false};$('bcaskNo').onclick=()=>{$('bcask').hidden=true};
+$('bcask').addEventListener('click',e=>{if(e.target.id==='bcask')$('bcask').hidden=true});
+$('bcaskYes').addEventListener('click',()=>{$('bcask').hidden=true;if(!G||G.status!=='playing')return;
+  clearTimeout(aiTimer);const Lp=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lp)return;commit({...G,status:'done',winner:3-Lp,reason:'resign'})});
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
@@ -5125,14 +5097,14 @@ $('bcLogo').innerHTML=`<svg viewBox="0 0 120 120"><defs><linearGradient id="bcLg
  <g transform="translate(60 66) rotate(-12)"><path d="M-12 0 A12 12 0 0 0 12 0Z" fill="url(#bcLgW)"/><rect x="-46" y="-6" width="92" height="7" rx="3" fill="url(#bcLgB)"/>
  <circle cx="-34" cy="-13" r="7" fill="url(#bcLg2)"/><circle cx="-16" cy="-12" r="6" fill="url(#bcLg1)"/><circle cx="22" cy="-11" r="5" fill="url(#bcLg0)"/></g></svg>`;
 
-function show(v){APP.go(v==='lobby'?'bclobby':'bcgame')}
+function show(v){APP.go(v==='lobby'?'bclobby':'bcgame');if(v!=='lobby')requestAnimationFrame(()=>requestAnimationFrame(fitBoard))}
 function reset(){selT=selB=-1;RS_ASK=false;animSeen='';ANIM=0;SW.a=0;SW.v=0;BGK=''}
 function openAI(lvl,saved){mode='ai';gid=null;reset();store.set('bascule.lvl',String(lvl));
   G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();SW.a=SW.target;maybeAI()}
 document.addEventListener('change',e=>{if(e.target.id==='bclvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('bascule.lvl',e.target.value);render()}});
 $('bcplay').onclick=()=>openAI(pickLv);
 $('bcresume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
-$('bcback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;$('bccfg').classList.remove('on','min');fitEdit();show('lobby')};
+$('bcback').onclick=()=>{clearTimeout(aiTimer);unsubG?.();unsubG=null;G=null;gid=null;mode=null;show('lobby')};
 $('bclocal').onclick=()=>{mode='local';gid=null;reset();G={...fresh(1,tcv()),p1:{name:'Joueur 1'},p2:{name:'Joueur 2'}};show('game');render()};
 
 /* ---------- en ligne ---------- */
