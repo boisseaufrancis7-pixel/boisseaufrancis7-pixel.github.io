@@ -479,7 +479,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v86</div>
+  <div id="ver" aria-hidden="true">v87</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -5098,11 +5098,22 @@ function drawLv(){$('bcLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class
 $('bctcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('bcLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('bascule.lvl',String(pickLv));drawLv()}});
 function savedAI(){try{const g=JSON.parse(store.get('bascule.ai')||'null');return g&&valid(g)&&g.status==='playing'&&(g.ply>0||g.bs.length)?g:null}catch(e){return null}}
-$('bcLogo').innerHTML=`<svg viewBox="0 0 120 120"><defs><linearGradient id="bcLgB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dcb782"/><stop offset=".5" stop-color="#f3dcb2"/><stop offset="1" stop-color="#d7b07a"/></linearGradient><radialGradient id="bcLgW" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#9a6238"/><stop offset="1" stop-color="#2a1608"/></radialGradient>${COL.map((c,i)=>`<radialGradient id="bcLg${i}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${c.a}"/><stop offset=".55" stop-color="${c.b}"/><stop offset="1" stop-color="${c.c}"/></radialGradient>`).join('')}</defs>
- <rect x="4" y="4" width="112" height="112" rx="24" fill="#3a1a27"/><rect x="11" y="11" width="98" height="98" rx="18" fill="none" stroke="#c9963f" stroke-width="2"/>
- <path d="M14 92 H106" stroke="rgba(0,0,0,.5)" stroke-width="3"/><path d="M50 92 L54 78 Q60 75 66 78 L70 92Z" fill="url(#bcLgW)"/>
- <g transform="translate(60 66) rotate(-12)"><path d="M-12 0 A12 12 0 0 0 12 0Z" fill="url(#bcLgW)"/><rect x="-46" y="-6" width="92" height="7" rx="3" fill="url(#bcLgB)"/>
- <circle cx="-34" cy="-13" r="7" fill="url(#bcLg2)"/><circle cx="-16" cy="-12" r="6" fill="url(#bcLg1)"/><circle cx="22" cy="-11" r="5" fill="url(#bcLg0)"/></g></svg>`;
+$('bcLogo').innerHTML=`<svg viewBox="0 0 120 120"><defs><radialGradient id="bcSbg" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#6a2f45"/><stop offset="1" stop-color="#2e111c"/></radialGradient>
+<linearGradient id="bcSgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58a"/><stop offset=".5" stop-color="#c9963f"/><stop offset="1" stop-color="#9a6e26"/></linearGradient>
+<linearGradient id="bcSpk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e6c4"/><stop offset=".5" stop-color="#e2bf86"/><stop offset="1" stop-color="#a8793f"/></linearGradient>
+<linearGradient id="bcSst" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3518"/><stop offset=".45" stop-color="#9a6538"/><stop offset="1" stop-color="#4a2a12"/></linearGradient>
+<radialGradient id="bcSpv" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#b57a48"/><stop offset="1" stop-color="#4a2a12"/></radialGradient>
+<radialGradient id="bcSiv" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset=".5" stop-color="#ecd8b0"/><stop offset="1" stop-color="#a7834f"/></radialGradient>
+<radialGradient id="bcSno" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c98a5a"/><stop offset=".5" stop-color="#7a4422"/><stop offset="1" stop-color="#2e1608"/></radialGradient></defs>
+<rect x="4" y="4" width="112" height="112" rx="24" fill="url(#bcSbg)"/>
+<rect x="10" y="10" width="100" height="100" rx="19" fill="none" stroke="url(#bcSgd)" stroke-width="1.4"/>
+<path d="M14 92 H106" stroke="rgba(0,0,0,.45)" stroke-width="2"/>
+<path d="M48 92 L51.5 80 Q60 78.5 68.5 80 L72 92 Z" fill="url(#bcSst)"/>
+<g transform="translate(60 70) rotate(-8)">
+<path d="M-10 0 A10 10 0 0 0 10 0 Z" fill="url(#bcSpv)"/>
+<rect x="-42" y="-5.5" width="84" height="6" rx="3" fill="url(#bcSpk)"/><rect x="-42" y="-6" width="84" height="2" rx="1" fill="#f0d3a2"/>
+<circle cx="-31" cy="-13.2" r="7.2" fill="url(#bcSno)"/><ellipse cx="-33.52" cy="-16.224" rx="2.16" ry="1.2240000000000002" fill="#fff" opacity=".55"/><text x="-31" y="-10.607999999999999" text-anchor="middle" font-size="7.344" font-weight="700" fill="#f3dcb6" font-family="Georgia,serif">3</text><circle cx="-17.5" cy="-11.6" r="5.6" fill="url(#bcSiv)"/><ellipse cx="-19.46" cy="-13.952" rx="1.68" ry="0.952" fill="#fff" opacity=".55"/><text x="-17.5" y="-9.584" text-anchor="middle" font-size="5.712" font-weight="700" fill="#5a3a17" font-family="Georgia,serif">1</text><circle cx="29" cy="-12.4" r="6.4" fill="url(#bcSiv)"/><ellipse cx="26.76" cy="-15.088000000000001" rx="1.92" ry="1.088" fill="#fff" opacity=".55"/><text x="29" y="-10.096" text-anchor="middle" font-size="6.5280000000000005" font-weight="700" fill="#5a3a17" font-family="Georgia,serif">2</text>
+</g></svg>`;
 
 function show(v){APP.go(v==='lobby'?'bclobby':'bcgame');if(v!=='lobby')requestAnimationFrame(()=>requestAnimationFrame(fitBoard))}
 function reset(){selT=selB=-1;RS_ASK=false;animSeen='';ANIM=0;SW.a=0;SW.v=0;BGK=''}
