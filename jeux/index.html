@@ -166,6 +166,34 @@ body.quixo input,body.quixo .code{background:#1f101e}
 .resign button{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--mute);font-size:14px;min-height:40px;padding:0 16px}.resign button[data-r=yes]{background:#a8262d;border:0;color:#fff}
 #game .boardwrap{padding-top:10%}
 .fsbtn{margin-left:auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}.fsbtn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* championnat */
+.chbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#8a5a33,#6b4222);box-shadow:0 3px 0 #3f2512,inset 0 0 0 1px rgba(236,205,140,.45);color:#fff}
+.chbtn svg{width:30px;height:30px;flex:none;fill:none;stroke:#ecd08c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chbtn b{display:block;font-size:15.5px;line-height:1.2}.chbtn small{display:block;font-size:12px;color:#f0dfc4;font-weight:400;margin-top:2px}
+.trbox.ch{padding:14px 14px 12px}
+.trbox.ch{background:linear-gradient(180deg,rgba(35,20,10,.18),rgba(20,10,4,.5)),repeating-linear-gradient(94deg,#5a3820 0 5px,#5f3c23 5px 13px,#55341d 13px 17px,#5c3a21 17px 26px);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(226,190,120,.5)}
+.chsc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:6px 0 10px}
+.chp{display:grid;justify-items:center;gap:5px;font-size:13.5px;font-weight:600;min-width:0}.chp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chm{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}
+.chm.a{background:radial-gradient(circle at 35% 28%,#fff6e0,#ecd3a2 55%,#bf9558);color:#4a2c12;box-shadow:0 4px 9px rgba(0,0,0,.45)}
+.chm.b{background:radial-gradient(circle at 35% 28%,#a9683c,#6b3a1c 55%,#371a0a);color:#fff1d8;box-shadow:0 4px 9px rgba(0,0,0,.45)}
+.chmid{font-size:12px;color:#e6cfa6;padding:0 6px}.chmid b{display:block;font-size:19px;color:#fff}
+.chl{list-style:none;margin:0;padding:0;border-radius:12px;overflow:hidden;background:rgba(18,9,3,.45)}
+.chl li{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;height:29px;box-sizing:border-box;font-size:13.5px;color:#cdb898;border-top:1px solid rgba(255,230,185,.08)}.chl li:first-child{border:0}
+.chl li.ok{color:#f7f0e6}.chl .chg{display:flex;align-items:center;justify-content:center;gap:8px}.chl .chg i{width:9px;height:9px;border-radius:50%;background:var(--f);box-shadow:0 0 0 1px rgba(255,240,210,.5)}
+.chl em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:#a48d6e}.chl em.v{color:#f0cf7a}
+.chl li.cur{background:rgba(240,207,122,.2);color:#fff;font-weight:700}
+.chn{font-size:13px;color:#eadac0;margin:9px 0 2px}.chn b{color:#fff}
+.trbox.ch .go{margin-top:7px}.trbox.ch .ghost{margin-top:9px}
+.chcode{display:flex;justify-content:center;gap:8px;margin:8px 0 6px}.chcode b{width:48px;height:56px;border-radius:11px;display:grid;place-items:center;font-size:27px;background:linear-gradient(160deg,#f4e2ba,#d3ad70);color:#4a2c12;box-shadow:0 3px 0 #8a6433}
+.chsep{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font-size:12.5px;color:#cdb592}.chsep:before,.chsep:after{content:"";flex:1;height:1px;background:rgba(255,235,200,.18)}
+.trbox.ch .joinrow input{margin:0;min-width:0}.trbox.ch .tcs{margin:0 0 6px}
+#pager .menu>details[open] .chbtn small{display:block}
+.chbtn{justify-content:center}
+.chl em{text-align:center}
+.chl.long li{height:25px}.chend{font-size:21px!important;margin-top:2px!important}.chmid svg{width:44px;fill:none;stroke:#f0cf7a;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.chw{color:#ffd9a8}.trbox.ch .chj{background:#3f72ad;color:#fff}.trbox.ch .trlink{margin-top:2px;padding:4px}
+body.chp1 [id$="rematch"]{display:none!important}
 </style>
 <script src="config.js"></script>
 <script>
@@ -197,6 +225,8 @@ body.quixo input,body.quixo .code{background:#1f101e}
     return{id,path,
       async get(){const r=await req(url);return new Snap(id,r?fromDoc(r):null)},
       async set(o){const d=JSON.parse(JSON.stringify(o));tell(path,d);await write(d)},
+      async create(o){const d=JSON.parse(JSON.stringify(o));await req(url+'&currentDocument.exists=false',{method:'PATCH',body:JSON.stringify({fields:fields(d)})})},
+      async patch(o){await write(o,Object.keys(o))},// sans prévenir l'écran : la prochaine lecture ramène aussi ce que l'autre a écrit
       async update(o){const r=await write(o,Object.keys(o));if(r)tell(path,fromDoc(r))},
       onSnapshot(cb,err){let on=true,last=null,timer=null,inflight=false;const mine=d=>{last=JSON.stringify(d);};(local[path]=local[path]||[]).push(mine);
         const poll=async()=>{if(!on)return;if(visible()&&!inflight&&!busy[path]){inflight=true;const t0=Date.now();
@@ -480,7 +510,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v88</div>
+  <div id="ver" aria-hidden="true">v89</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1621,7 +1651,7 @@ function show(v){$('hdr').hidden=true;APP.go(v==='lobby'?'lobby':'game')}
 function openAI(lvl,saved){mode='ai';gid=null;pendP=pendC=-1;
   store.set('quarto.lvl',String(lvl));
   G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};G.p2={name:'Adversaire'};show('game');render();maybeAI()}
-window.QRT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}}};
+window.QRT={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}}};
 document.addEventListener('change',e=>{if(e.target.id==='lvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quarto.lvl',e.target.value);render()}});
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('tcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');const o=$('tcInfo');if(o)o.textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
@@ -1677,7 +1707,7 @@ async function join(code){
   try{
     const ref=db.doc('games/'+code);const s=await ref.get();
     if(!s.exists){toast('Aucune partie avec ce code.');return}
-    const d=s.data();if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    const d=s.data();if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id){toast('Cette partie est déjà complète. Tu peux la regarder.')}
     openOnline(code);
@@ -2055,7 +2085,7 @@ async function join(code){
   code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{
     const ref=db.doc('pylos/'+code);const s=await ref.get();
-    if(!s.exists){toast('Aucune partie avec ce code.');return}
+    if(!s.exists){window.CHP?window.CHP.probe(code,()=>toast('Aucune partie avec ce code.')):toast('Aucune partie avec ce code.');return}
     const d=s.data();
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');
@@ -2095,7 +2125,7 @@ setInterval(()=>{
 
 
 /* ---------- démarrage ---------- */
-window.PYL={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('yresume').hidden=!savedAI();renderList()}};
+window.PYL={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('yresume').hidden=!savedAI();renderList()}};
 PYL.lobby();
 (async()=>{
   const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
@@ -2443,7 +2473,7 @@ async function create(){if(!db||busy)return;busy=true;$('rcreate').disabled=true
     const now=Date.now();await db.doc('quoridor/'+code).set({...fresh(1,tcv()),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});
     busy=false;$('rcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('rcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
-  try{const ref=db.doc('quoridor/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
+  try{const ref=db.doc('quoridor/'+code);const s=await ref.get();if(!s.exists){window.CHP?window.CHP.probe(code,()=>toast('Aucune partie avec ce code.')):toast('Aucune partie avec ce code.');return}const d=s.data();
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('rcreate').onclick=create;$('rjoin').onclick=()=>join($('rjoinCode').value);
@@ -2469,7 +2499,7 @@ setInterval(()=>{if(!G||!G.tc||$('rgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QRD={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('rresume').hidden=!savedAI();renderList()}};
+window.QRD={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('rresume').hidden=!savedAI();renderList()}};
 QRD.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('rcreate').disabled=true;$('rjoin').disabled=true;return}
@@ -2694,7 +2724,7 @@ async function create(){if(!db||busy)return;busy=true;$('xcreate').disabled=true
     busy=false;$('xcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('xcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('xcreate').onclick=create;$('xjoin').onclick=()=>join($('xjoinCode').value);
@@ -2720,7 +2750,7 @@ setInterval(()=>{if(!G||!G.tc||$('xgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QXO={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('xresume').hidden=!savedAI();renderList()}};
+window.QXO={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('xresume').hidden=!savedAI();renderList()}};
 QXO.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('xcreate').disabled=true;$('xjoin').disabled=true;return}
@@ -2968,7 +2998,7 @@ async function create(){if(!db||busy)return;busy=true;$('kcreate').disabled=true
     busy=false;$('kcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('kcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('kcreate').onclick=create;$('kjoin').onclick=()=>join($('kjoinCode').value);
@@ -2994,7 +3024,7 @@ setInterval(()=>{if(!G||!G.tc||$('kgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QMT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('kresume').hidden=!savedAI();renderList()}};
+window.QMT={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('kresume').hidden=!savedAI();renderList()}};
 QMT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('kcreate').disabled=true;$('kjoin').disabled=true;return}
@@ -3194,7 +3224,7 @@ async function create(){if(!db||busy)return;busy=true;$('ncreate').disabled=true
     busy=false;$('ncreate').disabled=false;openOnline(code)}catch(e){busy=false;$('ncreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('ncreate').onclick=create;$('njoin').onclick=()=>join($('njoinCode').value);
@@ -3220,7 +3250,7 @@ setInterval(()=>{if(!G||!G.tc||$('ngame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QNT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('nresume').hidden=!savedAI();renderList()}};
+window.QNT={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('nresume').hidden=!savedAI();renderList()}};
 QNT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ncreate').disabled=true;$('njoin').disabled=true;return}
@@ -3481,7 +3511,7 @@ async function create(){if(!db||busy)return;busy=true;$('wcreate').disabled=true
     busy=false;$('wcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('wcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('wcreate').onclick=create;$('wjoin').onclick=()=>join($('wjoinCode').value);
@@ -3507,7 +3537,7 @@ setInterval(()=>{if(!G||!G.tc||$('wgame').hidden)return;
   if(G.status==='playing'&&!anim&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;stopAll();commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.QWL={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('wresume').hidden=!savedAI();renderList()}};
+window.QWL={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('wresume').hidden=!savedAI();renderList()}};
 QWL.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('wcreate').disabled=true;$('wjoin').disabled=true;return}
@@ -3781,7 +3811,7 @@ async function create(){if(!db||busy)return;busy=true;$('ctcreate').disabled=tru
     busy=false;$('ctcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('ctcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('ctcreate').onclick=create;$('ctjoin').onclick=()=>join($('ctjoinCode').value);
@@ -3807,7 +3837,7 @@ setInterval(()=>{if(!G||!G.tc||$('ctgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.CTH={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('ctresume').hidden=!savedAI();renderList()}};
+window.CTH={net(w,tc){return fresh(3-w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('ctresume').hidden=!savedAI();renderList()}};
 CTH.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('ctcreate').disabled=true;$('ctjoin').disabled=true;return}
@@ -4058,7 +4088,7 @@ async function create(){if(!db||busy)return;busy=true;$('screate').disabled=true
     busy=false;$('screate').disabled=false;openOnline(code)}catch(e){busy=false;$('screate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('screate').onclick=create;$('sjoin').onclick=()=>join($('sjoinCode').value);
@@ -4084,7 +4114,7 @@ setInterval(()=>{if(!G||!G.tc||$('sgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.SQD={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('sresume').hidden=!savedAI();renderList()}};
+window.SQD={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('sresume').hidden=!savedAI();renderList()}};
 SQD.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('screate').disabled=true;$('sjoin').disabled=true;return}
@@ -4473,7 +4503,7 @@ async function create(){if(!db||busy)return;busy=true;$('hfcreate').disabled=tru
     busy=false;$('hfcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('hfcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('hfcreate').onclick=create;$('hfjoin').onclick=()=>join($('hfjoinCode').value);
@@ -4499,7 +4529,7 @@ setInterval(()=>{if(!G||!G.tc||$('hfgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.HFT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();drawSide();$('hfresume').hidden=!savedAI();renderList()}};
+window.HFT={net(w,tc){return fresh(w,tc,w)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();drawSide();$('hfresume').hidden=!savedAI();renderList()}};
 HFT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('hfcreate').disabled=true;$('hfjoin').disabled=true;return}
@@ -4795,7 +4825,7 @@ async function create(){if(!db||busy)return;busy=true;$('secreate').disabled=tru
     busy=false;$('secreate').disabled=false;openOnline(code)}catch(e){busy=false;$('secreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('secreate').onclick=create;$('sejoin').onclick=()=>join($('sejoinCode').value);
@@ -4821,7 +4851,7 @@ setInterval(()=>{if(!G||!G.tc||$('segame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);clearTimeout(passTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.SNT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('seresume').hidden=!savedAI();renderList()}};
+window.SNT={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('seresume').hidden=!savedAI();renderList()}};
 SNT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('secreate').disabled=true;$('sejoin').disabled=true;return}
@@ -4973,13 +5003,16 @@ function drawStatic(g){const k=[g.var,CF.gap,CF.hole,CF.wood].join();if(BGK===k&
   $('bcbd').setAttribute('viewBox',`0 -4 ${VBW()} 718`);$('bcbd').innerHTML=s+'</g>'}
 // balancement : ressort amorti (dépasse, revient, oscille) ; à 100 % le bout de la petite planche touche la table
 const SW={a:0,v:0,target:0,run:false};
+// jauge à gauche : le vert au milieu = équilibre, le rouge aux deux bouts = près de la table. Le point suit le bout de la planche
+const JG='M18 7 Q-2 42 18 76.5',jgAt=()=>{const u=.5-Math.max(-100,Math.min(100,SW.a))/200;return`cx="${(18-40*u*(1-u)).toFixed(2)}" cy="${(7+69.5*u).toFixed(2)}"`};
+const jgMove=()=>{const p=$('bcJp');if(!p)return;const u=.5-Math.max(-100,Math.min(100,SW.a))/200;p.setAttribute('cx',(18-40*u*(1-u)).toFixed(2));p.setAttribute('cy',(7+69.5*u).toFixed(2))};
 const sideTf=()=>{const ang=Math.max(-100,Math.min(100,SW.a))/100*11.6;return`translate(${200+18*ang*Math.PI/180} 42) rotate(${ang})`};
 function kick(g,r,w,f){let side=(r-7.5)/7.5;side=Math.sign(side)*Math.max(.45,Math.abs(side));SW.v+=side*(g.var?.7+Wt(g,w)*.45:1.4)*170*f*CF.swing/100;if(!isFinite(SW.v))SW.v=0;spin()}
 function spin(){if(SW.run)return;SW.run=true;let last=performance.now();
   const f=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;if(!isFinite(SW.a))SW.a=0;const k=48,c=3.0*100/CF.swing;SW.v+=(k*(SW.target-SW.a)-c*SW.v)*dt;SW.a+=SW.v*dt;
     if(Math.abs(SW.a)>100){SW.a=Math.sign(SW.a)*100;if(SW.v*Math.sign(SW.a)>0)SW.v*=-.35}
-    const gs=$('bcsideG');if(gs)gs.setAttribute('transform',sideTf());const bd=$('bcbd');if(bd)bd.style.transform=CF.tilt3d?`rotateX(${Math.max(-9,Math.min(9,SW.a*.09))}deg)`:'none';
-    if($('bcgame').hidden||(Math.abs(SW.v)<.4&&Math.abs(SW.target-SW.a)<.3)){SW.a=SW.target;SW.v=0;SW.run=false;if(gs)gs.setAttribute('transform',sideTf());return}
+    const gs=$('bcsideG');if(gs)gs.setAttribute('transform',sideTf());jgMove();const bd=$('bcbd');if(bd)bd.style.transform=CF.tilt3d?`rotateX(${Math.max(-9,Math.min(9,SW.a*.09))}deg)`:'none';
+    if($('bcgame').hidden||(Math.abs(SW.v)<.4&&Math.abs(SW.target-SW.a)<.3)){SW.a=SW.target;SW.v=0;SW.run=false;if(gs)gs.setAttribute('transform',sideTf());jgMove();return}
     requestAnimationFrame(f)};requestAnimationFrame(f)}
 function drawBoard(g,drop){drawStatic(g);const pc=Math.max(-100,Math.min(100,tilt(g)*100));SW.target=pc;
   let s='';g.bs.forEach((b,i)=>{const x=X(b.c),y=Y(b.r)-1;if(i===selB)s+=`<circle cx="${x}" cy="${y+1}" r="${RADw(g,b.w)+4}" fill="none" stroke="#fff" stroke-width="2.8"/>`;
@@ -4987,10 +5020,11 @@ function drawBoard(g,drop){drawStatic(g);const pc=Math.max(-100,Math.min(100,til
   $('bcballs').innerHTML=s;const sh=$('bcshade');sh.setAttribute('fill',pc>0?'url(#bcShT)':'url(#bcShB)');sh.setAttribute('opacity',(Math.abs(pc)/100*.9).toFixed(3));
   // petite bascule vue de côté
   const sx=r=>-165+r*22;let bs='';g.bs.forEach(b=>{const rr=RADw(g,b.w)*.36;const f=b.p===1?'url(#bcIv)':'url(#bcNo)';bs+=`<circle cx="${sx(b.r)+(b.c-1)*2}" cy="${-7-rr}" r="${rr}" fill="${f}" stroke="${b.p===1?'#f8eedb':'#2a1608'}" stroke-width="1.1"/>`});
-  $('bcside').innerHTML=`<path d="M8 78 H392" stroke="rgba(0,0,0,.45)" stroke-width="3"/><path d="M176 78 L183 60 Q200 57 217 60 L224 78Z" fill="url(#bcWal)"/>
+  $('bcside').innerHTML=`<defs><linearGradient id="bcJg" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="76.5"><stop offset="0" stop-color="#a8262d"/><stop offset="0.1" stop-color="#b8302c"/><stop offset="0.17" stop-color="#d9702f"/><stop offset="0.27" stop-color="#e3b34a"/><stop offset="0.36" stop-color="#a9b552"/><stop offset="0.42" stop-color="#639c55"/><stop offset="0.58" stop-color="#639c55"/><stop offset="0.64" stop-color="#a9b552"/><stop offset="0.73" stop-color="#e3b34a"/><stop offset="0.83" stop-color="#d9702f"/><stop offset="0.9" stop-color="#b8302c"/><stop offset="1" stop-color="#a8262d"/></linearGradient></defs>
+<path d="${JG}" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="10.4" stroke-linecap="round"/><path d="${JG}" fill="none" stroke="url(#bcJg)" stroke-width="7.6" stroke-linecap="round"/><circle id="bcJp" r="4.7" fill="#fff6e0" stroke="#4a2c12" stroke-width="1.4" ${jgAt()}/><path d="M30 78 H392" stroke="rgba(0,0,0,.45)" stroke-width="3"/><path d="M176 78 L183 60 Q200 57 217 60 L224 78Z" fill="url(#bcWal)"/>
 <g id="bcsideG" transform="${sideTf()}"><path d="M-18 0 A18 18 0 0 0 18 0Z" fill="url(#bcWalR)"/><rect x="-178" y="-6" width="356" height="7" rx="3" fill="url(#bcBF)"/><rect x="-178" y="-7" width="356" height="2.5" rx="1.2" fill="#f0d3a2"/>${bs}</g>
 `;
-  const ap=Math.round(Math.abs(pc));let t=ap<1?'Équilibre parfait':`Penche vers le ${pc<0?'bas':'haut'} · ${ap} %`;if(CF.showNerv)t+=`  ·  nervosité ×${nerv(g).toFixed(1).replace('.',',')}`;
+  const ap=Math.round(Math.abs(pc));let t=ap<1?'Équilibre parfait':`Penche vers le ${pc<0?'bas':'haut'}`;if(CF.showNerv)t+=`  ·  nervosité ×${nerv(g).toFixed(1).replace('.',',')}`;
   $('bcpct').textContent=t;$('bcpct').style.color=ap>=75?'#ff9c8a':ap>=50?'#f5c76a':'';spin()}
 function dieSvg(v,ghost){const P={1:[[32,32]],2:[[22,22],[42,42]],3:[[20,20],[32,32],[44,44]]}[v]||[];
   return`<svg viewBox="0 0 64 64" aria-hidden="true"><g opacity="${ghost?.5:1}"><rect x="4" y="6" width="56" height="56" rx="11" fill="#7c5026"/><rect x="4" y="3" width="56" height="55" rx="11" fill="#e2c08c"/>
@@ -5154,7 +5188,7 @@ async function create(){if(!db||busy)return;busy=true;$('bccreate').disabled=tru
     busy=false;$('bccreate').disabled=false;openOnline(code)}catch(e){busy=false;$('bccreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('bccreate').onclick=create;$('bcjoin').onclick=()=>join($('bcjoinCode').value);
@@ -5180,7 +5214,7 @@ setInterval(()=>{if(!G||!G.tc||$('bcgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.BSC={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('bcresume').hidden=!savedAI();renderList()},_t:{fresh,plant,step,doRoll,reach,okStep,maxUse,safePath,tilt,tipped,homeCount,aiPlan,endTurn,cl,render:()=>render(),get G(){return G},set G(v){G=v}}};
+window.BSC={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('bcresume').hidden=!savedAI();renderList()},_t:{fresh,plant,step,doRoll,reach,okStep,maxUse,safePath,tilt,tipped,homeCount,aiPlan,endTurn,cl,render:()=>render(),get G(){return G},set G(v){G=v}}};
 BSC.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('bccreate').disabled=true;$('bcjoin').disabled=true;return}
@@ -5429,7 +5463,7 @@ async function create(){if(!db||busy)return;busy=true;$('gbcreate').disabled=tru
     busy=false;$('gbcreate').disabled=false;openOnline(code)}catch(e){busy=false;$('gbcreate').disabled=false;netNote(e)}}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code);const s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
-    if(!valid(d)){toast('Ce code est une partie d\'un autre jeu.');return}
+    if(!valid(d)){window.CHP?window.CHP.probe(code,()=>toast('Ce code est une partie d\'un autre jeu.')):toast('Ce code est une partie d\'un autre jeu.');return}
     if(d.p1?.id!==me.id&&!d.p2)await ref.update({p2:{id:me.id,name:myName()},status:'playing',since:Date.now(),updatedAt:Date.now()});
     else if(d.p1?.id!==me.id&&d.p2?.id!==me.id)toast('Cette partie est déjà complète. Tu peux la regarder.');openOnline(code)}catch(e){netNote(e)}}
 $('gbcreate').onclick=create;$('gbjoin').onclick=()=>join($('gbjoinCode').value);
@@ -5455,7 +5489,7 @@ setInterval(()=>{if(!G||!G.tc||$('gbgame').hidden)return;
   if(G.status==='playing'&&remain(G,G.turn)<=0){const key=(gid||mode)+G.since+G.turn;if(toSent===key)return;toSent=key;if(mode==='online'&&!side())return;clearTimeout(aiTimer);commit({...G,status:'done',winner:3-G.turn,reason:'time'})}},250);
 
 /* ---------- démarrage ---------- */
-window.GBT={open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('gbresume').hidden=!savedAI();renderList()}};
+window.GBT={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}},lobby(){drawTc();drawLv();$('gbresume').hidden=!savedAI();renderList()}};
 GBT.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('gbcreate').disabled=true;$('gbjoin').disabled=true;return}
@@ -5624,6 +5658,126 @@ for(const id of Object.values(APP.menus)){const t=document.querySelector('#'+id+
 APP.clones();
 }
 
+</script>
+<script>
+{// Championnat en ligne : 13 affrontements (un par jeu) contre la même personne, avec un seul code
+const GN={quarto:'Quarto',pylos:'Pylos',quoridor:'Quoridor',quixo:'Quixo',qomet:'Qomet',quantik:'Quantik',qawale:'Qawale',cathedral:'Cathédrale',squadro:'Squadro',gobblet:'Gobblet',hnefatafl:'Hnefatafl',senet:'Senet',bascule:'Bascule'};
+const MOD={quarto:'QRT',pylos:'PYL',quoridor:'QRD',quixo:'QXO',qomet:'QMT',quantik:'QNT',qawale:'QWL',cathedral:'CTH',squadro:'SQD',gobblet:'GBT',hnefatafl:'HFT',senet:'SNT',bascule:'BSC'};
+const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#5a2a24',senet:'#9a7a3e',bascule:'#4b2232'};
+const TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.6 2.6 0 0 0 3 3.8M17 6h2.5a2.6 2.6 0 0 1-3 3.8M12 13.5v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z"/></svg>';
+const N=13,MORE=7,TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'],K='champ',ABC='ABCDEFGHJKMNPQRSTUVWXYZ';
+const $=id=>document.getElementById(id),db=window.__db;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const coll=g=>g==='pylos'||g==='quoridor'?g:'games';
+const mk=()=>Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join('');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const isC=d=>!!d&&d.kind==='champ'&&Array.isArray(d.order)&&d.order.length===N+MORE&&d.order.every(g=>GN[g])&&Array.isArray(d.codes)&&d.codes.length===N+MORE;
+let code=null,C=null,un=null,meId=null,vw='',busy=false,ask=false,note='',tm=0,pickT=Math.min(3,Math.max(0,parseInt(ls.get('champ.tc')??'0')||0));
+let wait=-1,beat=0,seen0='',playing=null;// wait : partie minutée où j'attends que l'autre soit prêt
+const ref=()=>db.doc('games/'+code);
+const ident=async()=>{if(!meId){const u=await window.claude.use('user');meId=await u.id()}return meId};
+const myName=()=>{const m=document.querySelector('#'+APP.menus[APP.cur]+' input[maxlength="20"]');return((m&&m.value.trim())||ls.get('quarto.name')||'').slice(0,20)};
+const side=()=>C?.p1?.id===meId?1:C?.p2?.id===meId?2:0;
+const nm=k=>C['p'+k]?.name||(k===side()?'Toi':'Adversaire');
+const who=i=>((C.first-1+i)%2)+1;// qui commence l'affrontement i : chacun son tour
+const res=i=>C['w'+i]??null;// 1 ou 2 = gagnant, 0 = nulle
+const pts=n=>{const p={1:0,2:0};for(let i=0;i<n;i++){const r=res(i);if(r===0){p[1]+=.5;p[2]+=.5}else if(r)p[r]++}return p};
+const cur=()=>{for(let i=0;i<N;i++)if(res(i)===null)return i;const p=pts(N);if(p[1]!==p[2])return -1;for(let i=N;i<N+MORE;i++){const r=res(i);if(r===null)return i;if(r)return -1}return -1};
+const played=()=>{let n=0;while(n<N+MORE&&res(n)!==null)n++;return n};
+const f=x=>x===.5?'½':x%1?Math.floor(x)+'½':String(x);
+const save=()=>ls.set(K,code);
+function track(){un?.();un=null;if(!code||!db)return;
+  un=ref().onSnapshot(s=>{if(!s.exists){if(vw){C=null;note='Championnat introuvable. Vérifie le code.';code=null;save();un?.();un=null;view('start')}return}
+    const d=s.data();if(!isC(d))return;C=d;label();if(wait>=0)ready();if(vw&&vw!=='start')view()})}
+const top=mid=>{const s=side()||1,o=3-s,p=pts(played());return`<div class="chsc"><div class="chp"><div class="chm a">${f(p[s])}</div><span>${esc(nm(s))}</span></div><div class="chmid">${mid}</div><div class="chp"><div class="chm b">${f(p[o])}</div><span>${esc(nm(o))}</span></div></div>`};
+function list(i){const s=side()||1,n=Math.max(N,played(),i+1);let h='';
+  for(let k=0;k<n;k++){const r=res(k),a=r===null?'':r===0?'½':r===s?'1':'0',b=r===null?'':r===0?'½':r===s?'0':'1';
+    h+=`<li class="${r!==null?'ok':k===i?'cur':''}" style="--f:${FELT[C.order[k]]}"><em class="${a==='1'?'v':''}">${a}</em><span class="chg"><i></i>${GN[C.order[k]]}</span><em class="${b==='1'?'v':''}">${b}</em></li>`}
+  return`<ul class="chl${n>N?' long':''}">${h}</ul>`}
+const quit=()=>ask?`<div class="trask">Quitter ce championnat ? Le code ${esc(code)} permet d'y revenir.<div><button class="go" data-ch="yes">Oui</button><button class="ghost" data-ch="no">Non</button></div></div>`:`<button class="ghost" data-ch="close">Retour au menu</button><button class="trlink" data-ch="ask">Quitter ce championnat</button>`;
+function view(v){const box=$('trbox');clearTimeout(tm);
+  if(!v)v=!code||!C?(code?'load':'start'):!C.p2?'code':cur()<0?'end':'board';
+  const msg=note?`<p class="chn chw">${esc(note)}</p>`:'';let h='';
+  if(v==='start')h=`<p class="trkick">Championnat en ligne</p><h2>13 affrontements</h2><p class="trtxt">Un par jeu, dans un ordre tiré au hasard.</p>
+    <p class="lbl" style="text-align:left;margin:0 0 6px">Temps de partie</p><div class="tcs">${TCN.map((n,i)=>`<button data-cht="${i}" aria-pressed="${i===pickT}">${n}</button>`).join('')}</div>
+    <button class="go big" data-ch="new" ${busy||!db?'disabled':''}>Créer le championnat</button><div class="chsep">ou</div>
+    <div class="joinrow"><input id="chcode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters" autocomplete="off" aria-label="Code du championnat" value="${esc($('chcode')?.value||'')}"><button class="chj" data-ch="join" ${busy||!db?'disabled':''}>Rejoindre</button></div>${msg}
+    <button class="ghost" style="margin-top:16px" data-ch="close">Retour au menu</button>`;
+  else if(v==='load')h=`<p class="trkick">Championnat</p><h2>${esc(code)}</h2><p class="trtxt">Chargement… Si ça dure, vérifie ta connexion.</p>${quit()}`;
+  else if(v==='code')h=`<p class="trkick">Championnat en ligne</p><h2>Donne ce code</h2><div class="chcode">${[...code].map(c=>`<b>${c}</b>`).join('')}</div><p class="trtxt">Ton adversaire touche Championnat, puis entre le code. On attend son arrivée.</p>${quit()}`;
+  else{const i=cur(),end=i<0,s=side();
+    if(end){const n=played(),p=pts(n),w=p[1]===p[2]?0:p[1]>p[2]?1:2;
+      h=`<p class="trkick" style="margin:0">Championnat terminé</p><h2 class="chend">${w?(C['p'+w].name?esc(C['p'+w].name)+' gagne !':w===s?'Tu gagnes !':'Ton adversaire gagne !'):'Égalité'}</h2>${top(TROPHY)}${list(-1)}<button class="go big" data-ch="again">Nouveau championnat</button><button class="ghost" data-ch="close">Retour au menu</button>`}
+    else{const g=C.order[i],m=who(i)===s?'tu commences':esc(nm(who(i)))+' commence';
+      h=`<p class="trkick" style="margin:0">Championnat · ${esc(code)}</p>${top(i<N?`<b>${i+1}</b>sur ${N}`:'<b>+1</b>départage')}${list(i)}
+      ${msg||`<p class="chn">${wait===i?`On attend que <b>${esc(nm(3-s))}</b> soit prêt…`:`Prochain : <b>${GN[g]}</b> · ${m}`}</p>`}${ask?'':`<button class="go big" data-ch="play" ${busy||wait===i?'disabled':''}>${wait===i?'Prêt':'Jouer'}</button>`}${quit()}`}}
+  // ne pas redessiner sous le doigt si rien n'a changé
+  if(vw!==v||box.__ch!==h||!box.classList.contains('ch')){box.className='trbox ch w';box.__ch=h;box.dataset.v='champ';const foc=document.activeElement===$('chcode')&&$('chcode');box.innerHTML=h;if(foc)$('chcode')?.focus()}
+  vw=v;$('trn').hidden=false;$('trn').setAttribute('aria-label','Championnat')}
+function hide(){vw='';ask=false;note='';stopWait();const b=$('trbox');b.className='trbox';b.__ch=null;b.innerHTML='';$('trn').hidden=true;$('trn').setAttribute('aria-label','Tournoi')}
+async function open(){note='';ask=false;if(!db){view('start');return}
+  await ident();if(!code)code=ls.get(K)||null;if(code&&!un)track();view();sync()}
+const fail=e=>{note=/permission/.test(String(e&&e.code))?'Le serveur refuse d\'enregistrer. Vérifie les règles Firebase.':'Connexion impossible pour l\'instant. Réessaie.'};
+async function run(fn){if(busy||!db)return;busy=true;note='';if(vw)view(vw==='start'?'start':undefined);try{await fn()}catch(e){fail(e)}busy=false;if(vw)view(code&&C?undefined:vw)}
+const create=()=>run(async()=>{const id=await ident();
+  const free=async c=>{const r=await Promise.all(['games','pylos','quoridor'].map(k=>db.doc(k+'/'+c).get()));return r.every(s=>!s.exists)};
+  const uniq=new Set();while(uniq.size<N+MORE+1)uniq.add(mk());const cs=[...uniq];if(!(await free(cs[0])))throw 0;
+  const gs=Object.keys(GN),order=shuffle(gs.slice()),x=shuffle(gs.filter(g=>g!==order[N-1])).slice(0,MORE),now=Date.now();
+  const d={kind:'champ',p1:{id,name:myName()},p2:null,order:[...order,...x],codes:cs.slice(1),first:1+(Math.random()*2|0),tc:TC[pickT],status:'open',created:now,updatedAt:now};
+  await db.doc('games/'+cs[0]).create(d);code=cs[0];C=d;save();label();track()});
+const join=c=>run(async()=>{const id=await ident();c=(c||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){note='Le code a 4 lettres.';return}
+  const r=db.doc('games/'+c),s=await r.get(),d=s.exists?s.data():null;if(!isC(d)){note=d?'Ce code est une partie, pas un championnat.':'Aucun championnat avec ce code.';return}
+  if(d.p1.id!==id&&d.p2&&d.p2.id!==id){note='Ce championnat est déjà complet.';return}
+  if(d.p1.id!==id&&!d.p2){d.p2={id,name:myName()};await r.patch({p2:d.p2,updatedAt:Date.now()})}
+  code=c;C=d;save();label();track()});
+// ouvre l'affrontement ; la partie est créée une seule fois, même si les deux touchent Jouer en même temps
+async function enter(i){const g=C.order[i],mod=window[MOD[g]],k=coll(g);let r=db.doc(k+'/'+C.codes[i]),s=await r.get();
+  if(!s.exists){const w=who(i),d={...mod.net(w,C.tc|0),p1:{...C.p1,name:nmDoc(1)},p2:{...C.p2,name:nmDoc(2)},ch:code,chi:i,created:Date.now(),updatedAt:Date.now()};
+    try{await r.create(d);s=null}catch(e){if(!/^http-4/.test(e&&e.code||''))throw e;s=await r.get()}}
+  if(s&&s.data()?.ch!==code){// code déjà pris par une vieille partie : on en choisit un autre
+    const cs=C.codes.slice();cs[i]=mk();await ref().patch({codes:cs});C.codes=cs;return enter(i)}
+  if(s&&s.data().status==='done'){await record(i,s.data());return}
+  playing=C.codes[i];hide();APP.cur=g;mod.online(playing)}
+const nmDoc=k=>C['p'+k].name||'Joueur '+k;
+async function record(i,G){const w=G.winner===1||G.winner===2?G.winner:0;if(res(i)!==null)return;await ref().patch({['w'+i]:w,updatedAt:Date.now()});if(C)C['w'+i]=w;label()}
+// une partie finie pendant que l'app était fermée
+async function sync(){try{if(!C||!C.p2)return;const i=cur();if(i<0)return;const s=await db.doc(coll(C.order[i])+'/'+C.codes[i]).get();const d=s.exists&&s.data();if(d&&d.ch===code&&d.status==='done'){await record(i,d);if(vw)view()}}catch(e){}}
+const play=()=>run(async()=>{const i=cur();if(i<0)return;
+  if(C.tc){const s=await db.doc(coll(C.order[i])+'/'+C.codes[i]).get();if(!s.exists||s.data()?.ch!==code){startWait(i);return}}
+  await enter(i)});
+// parties minutées : on attend que les deux soient là, pour que le temps ne coule pas pour rien
+const pulse=async()=>{try{await ref().patch({['r'+side()]:wait+'-'+Date.now()})}catch(e){}};
+function startWait(i){wait=i;seen0=C['r'+(3-side())]||'';clearInterval(beat);beat=setInterval(pulse,8000);pulse()}
+function stopWait(){wait=-1;clearInterval(beat)}
+let going=false;async function ready(){const i=wait;if(going)return;if(i!==cur()){stopWait();return}
+  const o=String(C['r'+(3-side())]||'');if(o===seen0||!o.startsWith(i+'-'))return;
+  going=true;try{await pulse();if(wait===i){stopWait();await enter(i)}}catch(e){fail(e);if(vw)view()}going=false}
+function label(){const t=!C?'13 jeux, un seul code':!C.p2?'Code '+code:cur()<0?'Terminé : le bilan':`En cours : ${Math.min(played()+1,N)} sur ${N}`;document.querySelectorAll('.chbtn small').forEach(e=>e.textContent=t)}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.chbtn')){open();return}
+  const t=e.target.closest('#trn [data-cht]');if(t){pickT=+t.dataset.cht;ls.set('champ.tc',String(pickT));view('start');return}
+  const b=e.target.closest('#trn [data-ch]');if(!b)return;const a=b.dataset.ch;
+  if(a==='new')create();else if(a==='join')join($('chcode').value);else if(a==='play')play();
+  else if(a==='close'){hide();if($('pager').hidden)APP.home()}
+  else if(a==='ask'){ask=true;view()}else if(a==='no'){ask=false;view()}
+  else if(a==='yes'||a==='again'){un?.();un=null;code=null;C=null;save();ask=false;stopWait();label();if(a==='again')view('start');else{hide();if($('pager').hidden)APP.home()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='chcode')join(e.target.value)});
+// chaque jeu annonce son état ici : on note le résultat et on montre le tableau
+const seen=new Set();
+{const og=window.STAT;window.STAT=function(kind,G,mode,sd,gid){og?.(kind,G,mode,sd,gid);
+  const on=mode==='online'&&!!G&&!!G.ch;document.body.classList.toggle('chp1',on);if(!on||G.status!=='done'||!sd||seen.has(gid))return;seen.add(gid);
+  const i=G.chi|0,w=G.winner;ident().then(async()=>{if(code!==G.ch){const s=await db.doc('games/'+G.ch).get();if(s.exists&&isC(s.data())&&(s.data()['w'+i]??null)===null)await db.doc('games/'+G.ch).patch({['w'+i]:w===1||w===2?w:0,updatedAt:Date.now()});return}
+    if(C)await record(i,G)}).catch(()=>{seen.delete(gid)});
+  if(code===G.ch){clearTimeout(tm);tm=setTimeout(()=>{if($('pager').hidden&&playing===gid&&!vw){playing=null;open()}},2500)}}}
+{const og=APP.go.bind(APP);APP.go=function(v){og(v);if(!$('pager').hidden){playing=null;document.body.classList.remove('chp1')}}}
+window.CHP={open,join(c){open().then(()=>{if(code===c)return;un?.();un=null;code=null;C=null;view('start');join(c)})},
+  // un code de championnat entré dans la case d'une partie ordinaire
+  async probe(c,no){try{const s=await db.doc('games/'+c).get();if(s.exists&&isC(s.data())){window.CHP.join(c);return}}catch(e){}no()}};
+for(const id of Object.values(APP.menus)){const r=document.querySelector('#'+id+' .menu .joinrow');if(!r)continue;const b=document.createElement('button');b.className='chbtn';b.innerHTML=TROPHY+'<span><b>Championnat</b><small></small></span>';r.after(b)}
+label();APP.clones();
+(async()=>{code=ls.get(K)||null;if(code&&db){await ident();try{const s=await ref().get();if(s.exists&&isC(s.data())){C=s.data();label()}}catch(e){}}})();
+}
 </script>
 </body>
 </html>
