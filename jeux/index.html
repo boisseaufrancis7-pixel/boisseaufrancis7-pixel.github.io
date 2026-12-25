@@ -510,7 +510,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v89</div>
+  <div id="ver" aria-hidden="true">v90</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -551,10 +551,13 @@ details li{margin:6px 0;color:#f0e4d4}
           <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
         </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
         <ul class="mbody rules">
-          <li>16 pièces, toutes différentes : grande ou petite, pâle ou foncée, ronde ou carrée, trouée ou pleine.</li>
+          <li>16 pièces, toutes différentes : grande ou petite, pâle ou foncée, ronde ou carrée, trouée ou pleine. Elles servent aux deux joueurs.</li>
           <li>Tu ne choisis jamais ta propre pièce : c'est ton adversaire qui te la donne.</li>
-          <li>Tu la places sur une case libre, puis tu choisis la pièce que l'autre devra jouer.</li>
-          <li>Aligne 4 pièces qui ont au moins un point commun, en ligne, en colonne ou en diagonale : Quarto !</li>
+          <li>Celui qui commence ne place rien : il choisit seulement la première pièce que l'autre devra jouer.</li>
+          <li>Ensuite, à ton tour, tu places la pièce reçue sur une case libre, puis tu choisis la pièce que l'autre devra jouer. Une pièce placée ne bouge plus.</li>
+          <li>Aligne 4 pièces qui ont au moins un point commun, en ligne, en colonne ou en diagonale : Quarto ! Celui qui place la 4e pièce gagne, peu importe qui a placé les autres.</li>
+          <li>Si le plateau est plein sans alignement, la partie est nulle.</li>
+          <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
         </ul>
       </details>
     </div>
@@ -598,10 +601,13 @@ details li{margin:6px 0;color:#f0e4d4}
           <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
         </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
         <ul class="mbody rules">
-          <li>Chacun a 15 billes. Ensemble, vous construisez une pyramide de 30 billes sur le plateau.</li>
-          <li>À ton tour, pose une bille de ta réserve sur un emplacement libre et stable, ou monte une de tes billes libres d'un étage ou plus.</li>
-          <li>Tu formes un carré de 4 billes de ta couleur ? Reprends 1 ou 2 de tes billes libres dans ta réserve.</li>
-          <li>Celui qui pose la bille du sommet gagne. Si tu n'as plus de bille à jouer, tu perds : économise tes billes !</li>
+          <li>Chacun a 15 billes. Ensemble, vous construisez une pyramide de 30 billes, sur 4 étages.</li>
+          <li>À ton tour, pose une bille de ta réserve, ou monte une de tes billes d'un étage ou plus.</li>
+          <li>Une bille se pose sur un trou libre du plateau, ou sur un carré de 4 billes, peu importe leur couleur.</li>
+          <li>Une bille est libre quand il n'y a aucune bille par-dessus. Tu peux monter seulement une bille libre, et jamais sur un carré dont elle fait partie.</li>
+          <li>Tu formes un carré de 4 billes de ta couleur, en posant ou en montant, à n'importe quel étage ? Reprends 1 ou 2 de tes billes libres dans ta réserve. Tu peux même reprendre celle que tu viens de jouer.</li>
+          <li>Celui qui pose la bille du sommet gagne. Si tu ne peux plus poser ni monter de bille, tu perds : économise tes billes !</li>
+          <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
         </ul>
       </details>
     </div>
@@ -645,11 +651,15 @@ details li{margin:6px 0;color:#f0e4d4}
             <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
           </span><span class="mt"><b>Règles du jeu</b><small>Version maison</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
-            <li>Amène ton pion de l'autre côté du plateau avant ton adversaire.</li>
-            <li>À ton tour, tu as 2 actions, et chacune coûte 1 : avancer d'une case, poser une nouvelle barricade, ou déplacer une de tes barricades déjà posées. Tu peux déplacer une seule barricade par tour, et ce tour-là, ton pion doit aussi avancer.</li>
-            <li>Tu peux déplacer seulement tes propres barricades, au maximum 5 fois pour toute la partie (le compteur ⇄ près de ton nom). Une barricade posée ou déplacée à ton tour précédent ne peut pas être déplacée tout de suite.</li>
-            <li>Chacun a 10 barricades. Une barricade bloque deux cases. On ne peut jamais enfermer complètement un pion : il doit toujours lui rester un chemin.</li>
-            <li>On ne saute pas par-dessus l'autre pion : si tu arrives sur sa case, tu le manges et il retourne à sa case de départ.</li>
+            <li>Amène ton pion de l'autre côté du plateau avant ton adversaire. Dès que ton pion touche la dernière rangée, tu gagnes.</li>
+            <li>À ton tour, tu as 2 actions, et chacune coûte 1 : avancer ton pion d'une case, poser une nouvelle barricade, ou déplacer une de tes barricades. Tu peux faire deux fois la même (deux pas, ou deux nouvelles barricades), mais déplacer une seule barricade par tour.</li>
+            <li>Après une seule action, tu peux toucher Terminer pour finir ton tour.</li>
+            <li>Le pion va en avant, en arrière ou de côté, jamais en diagonale, et il ne traverse pas les barricades.</li>
+            <li>Chacun a 10 barricades. Une barricade bloque deux cases. Deux barricades ne peuvent ni se croiser ni se chevaucher.</li>
+            <li>On ne peut jamais enfermer complètement un pion : il doit toujours lui rester un chemin.</li>
+            <li>Si tu déplaces une barricade, ton pion doit aussi avancer pendant ce tour-là. Tu déplaces seulement tes propres barricades, au maximum 5 fois pour toute la partie (le compteur ⇄ près de ton nom). Une barricade posée ou déplacée à ton tour précédent ne peut pas être déplacée tout de suite.</li>
+            <li>On ne saute pas par-dessus l'autre pion : si tu arrives sur sa case, tu le manges et il retourne à sa case de départ. Manger termine ton tour, même s'il te restait une action.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -694,9 +704,11 @@ details li{margin:6px 0;color:#f0e4d4}
           <ul class="mbody rules">
             <li>25 cubes sur une grille de 5 sur 5. L'un joue les ronds, l'autre les croix.</li>
             <li>À ton tour, prends un cube sur le bord : vierge ou à ton symbole, jamais à celui de l'autre. Il prend ton symbole.</li>
-            <li>Remets-le au bout de sa rangée ou de sa colonne, à un autre endroit que d'où il vient : toute la ligne glisse d'une case.</li>
-            <li>Aligne 5 cubes à ton symbole pour gagner. Mais si ta poussée aligne aussi 5 cubes de l'adversaire, c'est lui qui gagne.</li>
+            <li>Remets-le à un bout de sa rangée ou de sa colonne, mais jamais à l'endroit d'où il vient : les cubes glissent d'une case pour remplir le trou.</li>
+            <li>Aligne 5 cubes à ton symbole, en rangée, en colonne ou en diagonale, pour gagner.</li>
+            <li>Attention : si ta poussée aligne 5 cubes de l'adversaire, c'est lui qui gagne, même si tu en alignes 5 aussi.</li>
             <li>Après 100 coups chacun sans gagnant, la partie est nulle.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -739,11 +751,13 @@ details li{margin:6px 0;color:#f0e4d4}
             <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
-            <li>Chacun a 7 étoiles. Forme un carré parfait avec 4 étoiles de ta couleur, droit ou en losange, le long des lignes du plateau.</li>
-            <li>À ton tour, une seule action : poser une étoile sur un emplacement libre, ou faire glisser une de tes étoiles d'une case le long d'une ligne.</li>
-            <li>En glissant, tu peux pousser une autre étoile d'une case si la place derrière elle est libre. Poussée hors du plateau, elle retourne à son propriétaire.</li>
+            <li>Chacun a 7 étoiles. Forme un carré parfait avec 4 étoiles de ta couleur, une à chaque coin. Il peut être droit ou en losange, petit ou grand.</li>
+            <li>À ton tour, une seule action : poser une étoile de ta réserve sur un emplacement libre, ou faire glisser une de tes étoiles d'une case, dans n'importe quelle direction, diagonales comprises.</li>
+            <li>En glissant, tu peux pousser une étoile, la tienne ou celle de l'autre, d'une case si la place derrière elle est libre. Poussée hors du plateau, elle retourne dans la réserve de son propriétaire, qui peut la rejouer.</li>
             <li>On ne pousse jamais deux étoiles d'un coup, et on ne peut pas annuler le coup précédent par le mouvement inverse.</li>
-            <li>Si ton coup forme un carré pour l'adversaire, c'est lui qui gagne. Après 100 coups chacun sans carré, la partie est nulle.</li>
+            <li>Si ton coup forme un carré pour l'adversaire, c'est lui qui gagne, même si tu en formes un aussi.</li>
+            <li>Après 100 coups chacun sans carré, la partie est nulle.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -787,10 +801,11 @@ details li{margin:6px 0;color:#f0e4d4}
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
             <li>Chacun a 8 pièces : 2 sphères, 2 cylindres, 2 cubes et 2 cônes. Le plateau a 4 zones de 4 cases.</li>
-            <li>À ton tour, pose une de tes pièces sur une case vide.</li>
-            <li>Interdit de poser une forme dans une ligne, une colonne ou une zone où l'adversaire a déjà posé cette même forme.</li>
+            <li>À ton tour, pose une de tes pièces sur une case vide. Une pièce posée ne bouge plus.</li>
+            <li>Interdit de poser une forme dans une ligne, une colonne ou une zone où l'adversaire a déjà posé cette même forme. Par contre, tu peux répéter ta propre forme.</li>
             <li>Le premier qui pose la 4e forme différente d'une ligne, d'une colonne ou d'une zone gagne, peu importe à qui sont les autres pièces.</li>
             <li>Si tu ne peux plus poser aucune pièce à ton tour, tu perds.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -835,11 +850,13 @@ details li{margin:6px 0;color:#f0e4d4}
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
             <li>Au départ, 2 galets orange (neutres) sont empilés dans chaque coin. Chacun a 8 galets de sa couleur.</li>
-            <li>À ton tour, pose un de tes galets sur une pile (un galet seul compte comme une pile). Jamais sur une case vide.</li>
-            <li>Prends ensuite toute cette pile et égraine-la : un galet par case, en commençant par celui du bas, en partant d'une case voisine.</li>
-            <li>Chaque galet va sur une case voisine de la précédente, sans diagonale. Tu peux tourner, mais pas revenir sur la case que tu viens de quitter.</li>
+            <li>À ton tour, pose un de tes galets sur une pile, peu importe sa couleur (un galet seul compte comme une pile). Jamais sur une case vide.</li>
+            <li>Prends ensuite toute cette pile et égraine-la : un galet par case, en commençant par celui du bas, en partant d'une case voisine. Ton galet est donc déposé en dernier.</li>
+            <li>Chaque galet va sur une case voisine de la précédente, vide ou non, sans diagonale. Tu peux tourner et repasser plus tard au même endroit, mais pas revenir tout de suite sur la case que tu viens de quitter.</li>
             <li>Le premier qui aligne 4 galets visibles de sa couleur (au sommet de leur pile) en ligne, en colonne ou en diagonale gagne. Une pile de 4 ne compte pas.</li>
-            <li>Si tous les galets sont posés sans alignement, c'est une égalité.</li>
+            <li>Attention : si ton coup aligne 4 galets de l'adversaire, c'est lui qui gagne, sauf si tu en alignes 4 aussi.</li>
+            <li>Si tous les galets sont joués sans alignement, la partie est nulle.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -884,11 +901,13 @@ details li{margin:6px 0;color:#f0e4d4}
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
             <li>Plateau de 10 × 10 cases, la ville. Chacun a 14 bâtiments (47 cases en tout), plus une cathédrale neutre.</li>
-            <li>Le joueur clair pose d'abord la cathédrale où il veut. Ensuite le joueur foncé commence, et on pose un bâtiment à tour de rôle. On peut tourner un bâtiment, mais pas le retourner.</li>
-            <li>Si tes bâtiments ferment une zone, seuls ou avec les murs de la ville, elle devient ton territoire : l'adversaire ne peut plus y jouer. Les coins qui se touchent en diagonale ne ferment pas. La cathédrale ne sert jamais de mur.</li>
-            <li>Si la zone fermée contient un seul bâtiment adverse (ou la cathédrale), il est capturé : le bâtiment retourne à son propriétaire, la cathédrale disparaît. S'il y en a deux ou plus, rien n'est fermé.</li>
+            <li>Le joueur clair pose d'abord la cathédrale où il veut. Ensuite le joueur foncé commence, et on pose un bâtiment à tour de rôle sur des cases vides. On peut tourner un bâtiment, mais pas le retourner. Une fois posé, il ne bouge plus.</li>
+            <li>Si tes bâtiments ferment une zone, seuls ou avec les murs de la ville, elle devient ton territoire : l'adversaire ne peut plus y jouer, mais toi oui. Les coins qui se touchent en diagonale ne ferment pas. La cathédrale ne sert jamais de mur.</li>
+            <li>Si la zone fermée contient un seul bâtiment adverse (ou la cathédrale), il est capturé : le bâtiment retourne à son propriétaire, qui peut le rejouer ailleurs, et la cathédrale disparaît. S'il y en a deux ou plus, rien n'est fermé.</li>
             <li>Personne ne peut prendre de territoire avec son premier bâtiment.</li>
-            <li>Si tu ne peux plus rien poser, tu passes. Quand personne ne peut jouer, celui à qui il reste le moins de cases gagne.</li>
+            <li>Si tu ne peux plus rien poser, ton tour passe, et l'autre continue tant qu'il peut.</li>
+            <li>Quand personne ne peut jouer, on compte les cases des bâtiments qui restent à chacun : celui qui en a le moins gagne. À égalité, la partie est nulle.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -933,10 +952,11 @@ details li{margin:6px 0;color:#f0e4d4}
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
             <li>Chacun a 5 pièces. Elles doivent traverser le plateau, faire demi-tour au bord opposé, puis revenir à leur départ.</li>
-            <li>À ton tour, tu déplaces une seule pièce, tout droit, du nombre de cases indiqué par les points gravés à son départ (1, 2 ou 3). Au retour, sa vitesse est celle des points du bord où elle a fait demi-tour.</li>
+            <li>À ton tour, tu déplaces une seule pièce, tout droit, du nombre de cases indiqué par les points gravés à son départ (1, 2 ou 3). Au retour, sa vitesse est celle des points du bord où elle a fait demi-tour : une pièce lente à l'aller (1) est rapide au retour (3), et l'inverse.</li>
             <li>En arrivant au bord opposé, la pièce fait demi-tour et s'arrête, même s'il lui restait des cases.</li>
-            <li>Si ta pièce passe par-dessus des pièces adverses, elle s'arrête juste après elles. Les pièces sautées retournent à leur départ, ou au bord du demi-tour si elles revenaient déjà.</li>
-            <li>Le premier qui ramène 4 de ses 5 pièces gagne.</li>
+            <li>Si ta pièce passe par-dessus des pièces adverses, elle s'arrête juste après elles, même s'il lui restait des cases. Les pièces sautées retournent à leur départ, ou au bord du demi-tour si elles revenaient déjà.</li>
+            <li>Une pièce qui a fini son aller-retour ne joue plus. Le premier qui ramène 4 de ses 5 pièces gagne.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -980,11 +1000,14 @@ details li{margin:6px 0;color:#f0e4d4}
             <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
-            <li>Chacun a 12 gobelets de 4 grosseurs, rangés hors du plateau en 3 piles. On prend toujours le gobelet du dessus d'une pile.</li>
-            <li>À ton tour, soit tu mets en jeu un nouveau gobelet sur une case vide, soit tu déplaces un de tes gobelets déjà sur le plateau.</li>
-            <li>Un gobelet plus gros peut gober (couvrir) n'importe quel plus petit, le tien ou celui de l'adversaire. La pièce gobée est cachée jusqu'à ce qu'on déplace celle du dessus.</li>
-            <li>Un nouveau gobelet va toujours sur une case vide, sauf si l'adversaire a 3 gobelets alignés : tu peux alors gober directement un de ces trois-là avec une pièce de ta réserve.</li>
-            <li>Le premier qui aligne 4 gobelets visibles de sa couleur, en ligne, en colonne ou en diagonale, gagne. Attention : si tu soulèves un gobelet et que ça révèle un alignement adverse, c'est l'adversaire qui gagne, à moins que ton gobelet aille couvrir une pièce de cet alignement.</li>
+            <li>Chacun a 12 gobelets de 4 grosseurs, rangés hors du plateau en 3 piles, le plus gros par-dessus. On prend toujours le gobelet du dessus d'une pile.</li>
+            <li>À ton tour, soit tu mets en jeu un nouveau gobelet, soit tu déplaces un de tes gobelets visibles déjà sur le plateau. Il peut aller sur n'importe quelle case vide, même loin.</li>
+            <li>Un gobelet déplacé peut gober (couvrir) n'importe quel plus petit, le tien ou celui de l'adversaire. La pièce gobée est cachée jusqu'à ce qu'on déplace celle du dessus.</li>
+            <li>Un nouveau gobelet va toujours sur une case vide, sauf si l'adversaire a 3 gobelets alignés : tu peux alors gober directement un de ces trois-là avec une pièce plus grosse de ta réserve.</li>
+            <li>Le premier qui aligne 4 gobelets visibles de sa couleur, peu importe leur grosseur, en ligne, en colonne ou en diagonale, gagne.</li>
+            <li>Attention : si tu soulèves un gobelet et que ça révèle un alignement adverse, c'est l'adversaire qui gagne, à moins que ton gobelet aille couvrir une pièce de cet alignement.</li>
+            <li>Si tu ne peux plus rien jouer à ton tour, tu perds.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -1031,12 +1054,15 @@ details li{margin:6px 0;color:#f0e4d4}
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
             <li>Le jeu des Vikings, sur 11 sur 11. Le roi est au centre avec ses 12 défenseurs ; les 24 attaquants partent des bords. Les attaquants commencent.</li>
-            <li>Chaque pièce avance en ligne droite, d'autant de cases qu'elle veut, sans sauter par-dessus les autres (comme une tour aux échecs).</li>
+            <li>Chaque pièce, le roi aussi, avance en ligne droite, d'autant de cases qu'elle veut, sans sauter par-dessus les autres (comme une tour aux échecs).</li>
             <li>Seul le roi peut s'arrêter sur le trône (au centre) et sur les quatre coins. Les autres pièces peuvent traverser le trône quand il est vide.</li>
-            <li>On capture une pièce en la prenant en sandwich entre deux des siennes, sur une ligne. Les coins, et le trône quand il est vide, comptent comme une pièce ennemie. Le roi peut aider à capturer.</li>
-            <li>Mur de boucliers : une rangée de 2 pièces ou plus collée au bord est prise d'un coup si on la bloque aux deux bouts (un coin peut servir de bout) et que chaque pièce a un ennemi juste devant elle. Le roi n'est jamais pris ainsi.</li>
-            <li>Les défenseurs gagnent si le roi atteint un coin, ou s'il tient un fort imprenable sur le bord (il peut encore bouger et aucune de ses pièces ne peut être prise). Les attaquants gagnent s'ils entourent le roi des 4 côtés (ou de 3 côtés contre le trône ; jamais sur le bord), ou s'ils encerclent tous les défenseurs.</li>
+            <li>On capture une pièce en la prenant en sandwich entre deux des siennes, en ligne ou en colonne. Un seul coup peut en capturer plusieurs. Les coins, et le trône quand il est vide, comptent comme une pièce ennemie. Le roi peut aider à capturer.</li>
+            <li>Une pièce qui va elle-même se placer entre deux ennemis n'est pas prise.</li>
+            <li>Mur de boucliers : une rangée de 2 pièces ou plus collée au bord est prise d'un coup si on la bloque aux deux bouts (un coin peut servir de bout) et que chaque pièce a un ennemi juste devant elle. Il faut finir en plaçant la pièce d'un bout. Le roi n'est jamais pris ainsi.</li>
+            <li>Les défenseurs gagnent si le roi atteint un coin, ou s'il tient un fort imprenable sur le bord (il peut encore bouger et aucune des pièces qui l'entourent ne peut être prise).</li>
+            <li>Les attaquants gagnent s'ils entourent le roi des 4 côtés (ou de 3 côtés contre le trône ; jamais sur le bord), ou s'ils encerclent tous les défenseurs.</li>
             <li>Celui qui ne peut plus bouger perd. Une même position répétée 3 fois fait perdre les défenseurs. Après 150 coups chacun, la partie est nulle.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -1079,12 +1105,16 @@ details li{margin:6px 0;color:#f0e4d4}
             <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
-            <li>Le jeu des pharaons. Chacun a 5 pions sur un parcours de 30 cases en S : de gauche à droite, puis de droite à gauche, puis de gauche à droite.</li>
+            <li>Le jeu des pharaons. Chacun a 5 pions, placés en alternance sur les 10 premières cases d'un parcours de 30 cases en S : de gauche à droite, puis de droite à gauche, puis de gauche à droite.</li>
             <li>On lance 4 bâtonnets : le nombre de faces claires donne le déplacement (1 à 4), et aucune face claire donne 5. Un 1, un 4 ou un 5 fait rejouer.</li>
-            <li>Touche un de tes pions pour l'avancer. Si tu arrives sur un pion adverse seul, vous échangez vos places. Deux pions adverses côte à côte sont protégés, et trois à la suite bloquent le passage.</li>
-            <li>Chaque pion doit s'arrêter sur la case 26 (la beauté). De là, un 5 le fait sortir. La case 27 (l'eau) renvoie le pion à la case 15.</li>
-            <li>Sur les cases 28, 29 et 30, il faut exactement 3, 2 ou 1 pour sortir. Les cases 26, 28, 29 et 30 sont protégées.</li>
-            <li>Si aucun coup n'est possible, ton tour passe. Le premier à sortir ses 5 pions gagne.</li>
+            <li>Touche un de tes pions pour l'avancer du nombre exact. On ne recule pas, et on ne s'arrête pas sur son propre pion. On peut passer par-dessus les autres pions.</li>
+            <li>Si tu arrives sur un pion adverse seul, vous échangez vos places. Deux pions adverses côte à côte sont protégés : tu ne peux pas t'arrêter dessus. Trois à la suite bloquent le passage.</li>
+            <li>Chaque pion doit s'arrêter sur la case 26 (la beauté) avant d'aller plus loin. De là, un 5 le fait sortir, un 2, un 3 ou un 4 le mène à la case 28, 29 ou 30, et un 1 le fait tomber à l'eau.</li>
+            <li>La case 27 (l'eau) renvoie le pion à la case 15. Si elle est prise, il va à la première case libre avant.</li>
+            <li>Sur les cases 28, 29 et 30, il faut exactement 3, 2 ou 1 pour sortir. Les cases 26, 28, 29 et 30 sont protégées : personne ne peut t'y prendre ta place.</li>
+            <li>Si un coup est possible, tu dois le jouer. Si aucun n'est possible, ton tour passe (mais un 1, un 4 ou un 5 te fait quand même relancer).</li>
+            <li>Le premier à sortir ses 5 pions gagne. Après 600 déplacements au total, la partie est nulle.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
         </details>
       </div>
@@ -1127,11 +1157,17 @@ details li{margin:6px 0;color:#f0e4d4}
             <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
-            <li>Une planche de 16 rangées de 3 trous roule sur un berceau arrondi. Chacun a ses billes : ivoire contre noyer, ou bois blanc contre bois brun avec leur poids gravé (1, 2 ou 3).</li>
-            <li>À ton tour, tu choisis : planter une bille dans un des 6 trous du centre, <b>ou</b> lancer le dé (1 à 3) et faire tous les pas, partagés entre tes billes si tu veux. Chaque bille ne bouge qu'une fois par tour.</li>
-            <li>On avance en avant, en arrière ou de côté, jamais en diagonale, et on peut tourner en chemin. On peut sauter une file de billes adverses (ça compte pour 1 pas), jamais ses propres billes.</li>
+            <li>Une planche de 16 rangées de 3 trous roule sur un berceau arrondi. Chacun a 12 billes, bois blanc contre bois brun, avec leur poids gravé : 4 billes de poids 1, 4 de poids 2 et 4 de poids 3.</li>
+            <li>À ton tour, tu choisis : planter une bille dans un trou libre parmi les 6 du centre, <b>ou</b> lancer le dé (1 à 3). Pour lancer le dé, il te faut au moins une bille sur la planche.</li>
+            <li>Avec le dé, tu dois faire tous les pas, partagés entre tes billes si tu veux. Chaque bille ne bouge qu'une fois par tour. Si tu ne peux pas tout faire, tu en fais le plus possible. Si aucune bille ne peut bouger, ton tour passe.</li>
+            <li>On avance en avant, en arrière ou de côté, jamais en diagonale, et on peut tourner en chemin, sans repasser par le même trou.</li>
+            <li>On peut sauter une file de billes adverses (ça compte pour 1 pas) si le trou juste après est libre. On ne saute jamais ses propres billes.</li>
             <li>Personne n'a son bout : le premier qui a 4 billes dans la même zone foncée d'un bout (6 trous) gagne.</li>
-            <li>Plus une bille est loin du pivot et lourde, plus la planche penche. Plus la planche est chargée, plus elle est nerveuse. Si la planche touche la table pendant ton coup, même pendant que ta bille roule, tu perds.</li>
+            <li>Plus une bille est loin du pivot et lourde, plus la planche penche. Plus la planche est chargée, plus elle est nerveuse : la même bille la fait pencher davantage.</li>
+            <li>La jauge de couleur montre l'équilibre : vert, tout va bien ; rouge, la planche est près de la table. Dans le rouge, tu n'as pas encore perdu : tout dépend du poids et de la place de la prochaine bille.</li>
+            <li>Si la planche touche la table pendant ton coup, même pendant que ta bille roule, tu perds.</li>
+            <li>Après 250 tours chacun sans gagnant, la partie est nulle.</li>
+            <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
                       </ul>
         </details>
       </div>
