@@ -280,6 +280,12 @@ body.chp1 [id$="rematch"]{display:none!important}
       const sub={cb};L.subs.add(sub);if(L.snap)setTimeout(()=>cb(L.snap),0);return()=>L.subs.delete(sub)},
     async get(){const body={structuredQuery:{from:[{collectionId:coll}],limit:Math.min(lim||25,25)}};const r=await req(`${BASE}:runQuery?${KEY}`,{method:'POST',body:JSON.stringify(body)});const docs=(r||[]).filter(x=>x.document).map(x=>new Snap(x.document.name.split('/').pop(),fromDoc(x.document)));return{docs,empty:!docs.length,size:docs.length}}}}
   const db=BASE?{doc:docRef,collection:c=>query(c,null,null),settings(){},enableNetwork:async()=>{}}:null;
+  // toutes les parties d'une personne (pour les statistiques), 25 à la fois
+  if(db)db.mine=async(coll,id)=>{const out=new Map();for(const p of['p1','p2']){let last=null;for(let i=0;i<20;i++){
+    const q={from:[{collectionId:coll}],where:{fieldFilter:{field:{fieldPath:p+'.id'},op:'EQUAL',value:{stringValue:id}}},orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],limit:25};
+    if(last)q.startAt={values:[{referenceValue:last}],before:false};
+    const r=(await req(`${BASE}:runQuery?${KEY}`,{method:'POST',body:JSON.stringify({structuredQuery:q})},2)||[]).filter(x=>x.document);
+    for(const x of r)out.set(x.document.name.split('/').pop(),fromDoc(x.document));if(r.length<25)break;last=r[r.length-1].document.name}}return[...out]};
   window.__db=db;
   // quand on revient au menu d'un autre jeu, rafraîchir sa liste tout de suite
   window.__refreshLists=()=>{for(const k in lists){clearTimeout(lists[k].timer);lists[k].run()}};
@@ -525,7 +531,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v92</div>
+  <div id="ver" aria-hidden="true">v93</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1632,7 +1638,7 @@ $('tray').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!
 $('acts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='give'&&pendP>=0)commit(doPick(G,pendP));
   if(id==='put'&&pendC>=0)commit(doPlace(G,pendC));
-  if(id==='rematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)});
+  if(id==='rematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)});
 });
 
 /* ---------- navigation ---------- */
@@ -2017,7 +2023,7 @@ $('ybd').addEventListener('click',e=>{
 $('yacts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='yput'&&pend>=0)commit(applyMove(G,selA,pend));
   if(id==='ytake'&&rem.length)commit(applyRemove(G,rem));
-  if(id==='yrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)});
+  if(id==='yrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)});
 });
 
 /* ---------- menu ---------- */
@@ -2411,7 +2417,7 @@ $('rctl').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');i
 $('racts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='rok'&&pend&&pend.ok){if(pend.t==='w')commit(act(G,{t:'w',r:pend.r,c:pend.c,o:pend.o}));else commit(act(G,{t:'m',i:selW,r:pend.r,c:pend.c,o:pend.o}))}
   if(id==='rend')commit(act(G,{t:'end'}));
-  if(id==='rrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+  if(id==='rrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
@@ -2661,7 +2667,7 @@ $('xbd').addEventListener('click',e=>{if(!myTurn()||busy)return;
   const c=e.target.closest('[data-i]');if(!c)return;const i=+c.dataset.i;
   if(c.dataset.no){const st=$('xstatus').querySelector('span');if(st)st.textContent=isBorder(i)?'Ce cube est à l\'adversaire : prends-en un autre.':'Prends un cube sur le bord du plateau.';return}
   sel=sel===i?-1:i;render()});
-$('xacts').addEventListener('click',e=>{if(e.target.id==='xrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('xacts').addEventListener('click',e=>{if(e.target.id==='xrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 $('xrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
@@ -2933,7 +2939,7 @@ $('kbd').addEventListener('click',e=>{if(!myTurn()||busy)return;const p=G.turn;
   sel=-1;if(pend===i){commit(apply(G,{place:i}));return}pend=i;render()});
 $('kacts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='kput'&&pend>=0)commit(apply(G,{place:pend}));
-  if(id==='krematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+  if(id==='krematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 $('krs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -3164,7 +3170,7 @@ $('nboard').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if
   if(pick<0){const st=$('nstatus').querySelector('span');if(st)st.textContent='Choisis d\'abord une forme en bas.';return}
   if(!legal(G.b,G.hand,G.turn,pick,i)){const st=$('nstatus').querySelector('span');if(st)st.textContent=G.b[i]?'Cette case est prise.':'Interdit : l\'adversaire a déjà cette forme dans la ligne, la colonne ou la zone.';return}
   commit(apply(G,{s:pick,i}))});
-$('nacts').addEventListener('click',e=>{if(e.target.id==='nrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('nacts').addEventListener('click',e=>{if(e.target.id==='nrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 $('nrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -3443,7 +3449,7 @@ let dragging=false;
 $('wbd').addEventListener('pointerdown',e=>{if(!myTurn())return;dragging=true;try{$('wbd').setPointerCapture(e.pointerId)}catch(_){}act(hitCell(e))});
 $('wbd').addEventListener('pointermove',e=>{if(!dragging||!pend||!pend.hand.length)return;const i=hitCell(e);if(i>=0&&targets().has(i))act(i)});
 addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
-$('wacts').addEventListener('click',e=>{if(e.target.id==='wundo'){pend=null;render()}else if(e.target.id==='wrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('wacts').addEventListener('click',e=>{if(e.target.id==='wundo'){pend=null;render()}else if(e.target.id==='wrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 $('wrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);clearTimeout(animT);anim=null;const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -3734,7 +3740,7 @@ $('cttray').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if
 function rot(){if(!sel)return;sel.o=(sel.o+1)%oriOf(sel.i,G.turn===G.light).length;clampSel();render()}
 $('ctacts').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id==='ctrot')rot();else if(id==='ctput'&&sel&&myTurn()&&legal(G,G.turn,sel))commit(apply(G,sel));
-  else if(id==='ctrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+  else if(id==='ctrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 function hit(e){const m=$('ctbd').getScreenCTM();if(!m)return null;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const c=Math.floor(pt.x/40),r=Math.floor((pt.y+6)/40);if(r<0||r>9||c<0||c>9)return null;const v=VX(r*10+c);return[(v/10)|0,v%10]}
 let drag=null;
 $('ctbd').addEventListener('pointerdown',e=>{if(!sel||!myTurn())return;const h=hit(e);if(!h)return;const gc=ghostCells();const onG=gc.some(([r,c])=>r===h[0]&&c===h[1]);
@@ -4021,7 +4027,7 @@ $('sbd').addEventListener('pointerdown',e=>{if(e.button>0)return;sqDown={x:e.cli
 $('sbd').addEventListener('pointerup',e=>{const d=sqDown;sqDown=null;if(!d||!G||!myTurn())return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||Date.now()-d.t>900)return;
   const k=sqPick(e);if(k<0)return;if(sel===k){commit(move(G,k));return}sel=k;render()});
 $('sbd').addEventListener('pointercancel',()=>{sqDown=null});
-$('sacts').addEventListener('click',e=>{if(e.target.id==='srematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('sacts').addEventListener('click',e=>{if(e.target.id==='srematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 $('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -4446,7 +4452,7 @@ $('hfbd').addEventListener('click',e=>{if(!myTurn()||busy)return;
     say(here>=0&&(isCorner(here)||here===CEN)?'Seul le roi peut s\'arrêter sur cette case.':'Une pièce avance en ligne droite, sans sauter par-dessus les autres.');return}
   const[op,od]=near(true);if(op>=0&&od<K*.75){sel=op;render();return}
   const[xp,xd]=near(false);if(xp>=0&&xd<K*.6)say('C\'est une pièce de l\'adversaire.');});
-$('hfacts').addEventListener('click',e=>{if(e.target.id==='hfrematch'){const att=3-G.att;commit({...G,...fresh(att,G.tc||0,att)})}});
+$('hfacts').addEventListener('click',e=>{if(e.target.id==='hfrematch'){const att=3-G.att;commit({...G,rnd:(G.rnd|0)+1,...fresh(att,G.tc||0,att)})}});
 $('hfrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
@@ -4798,7 +4804,7 @@ $('bcbd').addEventListener('click',e=>{if(!myTurn()||busy||ANIM)return;const hh=
   const ks=reach(G,selB,G.left).get(r*COLS+c);if(!ks){say(`Impossible d'aller là avec ${G.left} pas ou moins.`);return}
   const okk=[...ks].filter(k=>okStep(G,selB,r,c,k));if(!okk.length){say(`Tu dois jouer tous tes pas (${G.left}) : avec ce coup, il en resterait que tu ne pourrais pas jouer.`);return}
   const k=okk.includes(G.left)?G.left:Math.max(...okk);const i0=selB;selB=-1;commit(step(G,i0,r,c,k))});
-$('bcacts').addEventListener('click',e=>{if(e.target.id==='bcrematch'){selT=selB=-1;commit({...G,...fresh(3-(G.starter||1),G.tc||0,G.var,G.sens),last:null})}});
+$('bcacts').addEventListener('click',e=>{if(e.target.id==='bcrematch'){selT=selB=-1;commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0,G.var,G.sens),last:null})}});
 $('bcrsBtn').onclick=()=>{if(G&&G.status==='playing')$('bcask').hidden=false};$('bcaskNo').onclick=()=>{$('bcask').hidden=true};
 $('bcask').addEventListener('click',e=>{if(e.target.id==='bcask')$('bcask').hidden=true});
 $('bcaskYes').addEventListener('click',()=>{$('bcask').hidden=true;if(!G||G.status!=='playing')return;
@@ -5083,7 +5089,7 @@ $('gbbd').addEventListener('pointerup',e=>{const d=gbDown;gbDown=null;if(!d||!G|
     const t=top(G.b[i]);say(!t?'':sel.f==='r'?'Une pièce de la réserve va sur une case vide, sauf pour gober un alignement de trois.':'Ce gobelet n\'est pas plus gros que celui-là.');return}
   if(own(top(G.b[i]))===p){sel={f:'b',from:i};render()}});
 $('gbbd').addEventListener('pointercancel',()=>{gbDown=null});
-$('gbacts').addEventListener('click',e=>{if(e.target.id==='gbrematch')commit({...G,...fresh(3-(G.starter||1),G.tc||0)})});
+$('gbacts').addEventListener('click',e=>{if(e.target.id==='gbrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
 $('gbrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -5272,16 +5278,31 @@ let D=load();for(const k of['ai','online','opp','local'])D[k]=D[k]||{};D.tour=D.
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 const add=(o,k)=>{o[k]=(o[k]||0)+1};
 const T=()=>({w:0,l:0,d:0});
+// en ligne : chaque téléphone compte pour lui-même, une fois par partie et par revanche (rien n'est marqué dans la partie partagée)
+function online(kind,G,side,gid){if(!side||!gid||!G.p1||!G.p2)return false;const key=kind+':'+gid+(G.rnd?':'+G.rnd:'');if(D.seen.includes(key))return false;
+  D.seen.push(key);if(D.seen.length>5000)D.seen=D.seen.slice(-5000);
+  const r=G.winner===side?'w':G.winner===3-side?'l':'d';add(D.online[kind]=D.online[kind]||T(),r);
+  const on=String(G['p'+(3-side)]?.name||'?').trim().slice(0,20)||'?';add(D.opp[on]=D.opp[on]||T(),r);return true}
 window.STAT=function(kind,G,mode,side,gid){try{
-  if(!G||G.status!=='done'||G.st||!GN[kind])return;
-  if(mode==='ai'){if(G.trn){G.st=1;return}G.st=1;const lv=Math.min(7,Math.max(0,G.lvl|0));const r=G.winner===1?'w':G.winner===2?'l':'d';
+  if(!G||!GN[kind])return;
+  // partie en ligne commencée : on retient son code, au cas où elle finirait pendant que l'app est fermée
+  if(mode==='online'&&G.status==='playing'&&side&&gid){D.open=D.open||{};if(D.open[gid]!==kind){D.open[gid]=kind;const k=Object.keys(D.open);if(k.length>60)delete D.open[k[0]];save()}return}
+  if(G.status!=='done')return;
+  if(mode==='online'){const o=D.open&&gid in D.open;if(o)delete D.open[gid];if(online(kind,G,side,gid)||o)save();return}
+  if(G.vu)return;G.vu=1;
+  if(mode==='ai'){if(G.trn)return;const lv=Math.min(7,Math.max(0,G.lvl|0));const r=G.winner===1?'w':G.winner===2?'l':'d';
     const a=(D.ai[kind]=D.ai[kind]||{});add(a[lv]=a[lv]||T(),r);save();return}
-  if(mode==='local'){G.st=1;const r=G.winner===1?'p1':G.winner===2?'p2':'d';add(D.local[kind]=D.local[kind]||{p1:0,p2:0,d:0},r);save();return}
-  if(mode==='online'){if(!side||!gid)return;const key=kind+':'+gid;if(D.seen.includes(key)){G.st=1;return}G.st=1;
-    D.seen.push(key);if(D.seen.length>400)D.seen=D.seen.slice(-400);
-    const r=G.winner===side?'w':G.winner?'l':'d';add(D.online[kind]=D.online[kind]||T(),r);
-    const on=String(G['p'+(3-side)]?.name||'?').trim().slice(0,20)||'?';add(D.opp[on]=D.opp[on]||T(),r);save()}
+  if(mode==='local'){const r=G.winner===1?'p1':G.winner===2?'p2':'d';add(D.local[kind]=D.local[kind]||{p1:0,p2:0,d:0},r);save()}
 }catch(e){}};
+// en ouvrant les Statistiques : ajoute les parties en ligne finies pendant que l'app était fermée
+let caught=false;async function catchUp(){const db=window.__db;if(caught||!db)return;caught=true;let n=0,id;
+  const one=(kind,gid,G)=>{if(G&&GN[kind]&&G.status==='done'&&online(kind,G,G.p1?.id===id?1:G.p2?.id===id?2:0,gid))n++};
+  try{id=await(await window.claude.use('user')).id()}catch(e){return}
+  for(const[gid,kind]of Object.entries(D.open||{}))try{const s=await db.doc((kind==='pylos'||kind==='quoridor'?kind:'games')+'/'+gid).get(),G=s.exists?s.data():null;
+    if(!G||G.status==='done'){one(kind,gid,G);delete D.open[gid];save()}}catch(e){caught=false}
+  // les plus anciennes, si le serveur permet de lire la liste des parties
+  try{for(const c of['games','pylos','quoridor'])for(const[gid,G]of await db.mine(c,id))one(c!=='games'?c:G?.kind||(Array.isArray(G?.board)?'quarto':''),gid,G)}catch(e){}
+  if(n){save();if(!$('trn').hidden&&$('trbox').dataset.v==='stats')show()}}
 window.STATT=function(S){try{if(!S||S.counted)return;S.counted=1;const r=T(),blk=[T(),T(),T(),T()];
   S.list.forEach((m,i)=>{if(m.r){r[m.r]++;blk[i/5|0][m.r]++}});D.tour.push({at:Date.now(),name:S.name,tc:S.tc|0,...r,blk});if(D.tour.length>200)D.tour=D.tour.slice(-200);save()}catch(e){}};
 const sum=o=>{const t=T();for(const v of Object.values(o||{})){t.w+=v.w||0;t.l+=v.l||0;t.d+=v.d||0}return t};
@@ -5315,7 +5336,7 @@ function show(){const box=$('trbox');box.dataset.v='stats';
   box.innerHTML=`<p class="trkick">Statistiques</p><div class="sttabs">${['Tournois','Libre','Adversaire réel'].map((n,i)=>`<button data-s="t${i}" aria-pressed="${i===tab}">${n}</button>`).join('')}</div><div class="stbody">${body()}</div><button class="ghost" data-s="close">Retour au menu</button>`;
   $('trn').hidden=false;box.scrollTop=0}
 document.addEventListener('click',e=>{
-  if(e.target.closest('.statbtn')){D=load();for(const k of['ai','online','opp','local'])D[k]=D[k]||{};D.tour=D.tour||[];D.seen=D.seen||[];show();return}
+  if(e.target.closest('.statbtn')){D=load();for(const k of['ai','online','opp','local'])D[k]=D[k]||{};D.tour=D.tour||[];D.seen=D.seen||[];show();catchUp();return}
   const b=e.target.closest('#trn [data-s]');if(!b)return;const a=b.dataset.s;
   if(a==='close'){$('trn').hidden=true}else if(a[0]==='t'){tab=+a.slice(1);show()}});
 {const lab=()=>{let i=0;try{i=Math.min(3,Math.max(0,parseInt(localStorage.getItem('quarto.tc')??'0')||0))}catch(e){}const t=['sans limite','3 min','5 min','10 min'][i];document.querySelectorAll('#pager button[id$="create"]').forEach(b=>{b.textContent='Créer une partie · '+t})};(window.__tcDraw=window.__tcDraw||[]).push(lab);lab()}
