@@ -166,6 +166,34 @@ body.quixo input,body.quixo .code{background:#1f101e}
 .resign button{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--mute);font-size:14px;min-height:40px;padding:0 16px}.resign button[data-r=yes]{background:#a8262d;border:0;color:#fff}
 #game .boardwrap{padding-top:10%}
 .fsbtn{margin-left:auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:rgba(0,0,0,.22);display:grid;place-items:center;flex:none}.fsbtn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* menus : tout tient dans un seul écran ; les règles s'ouvrent dans une page par-dessus */
+html body.withtabs .wrap{padding-bottom:64px}
+#pager{align-items:flex-start}
+#pager>*{box-sizing:border-box;min-height:calc(100vh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100svh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+#pager .brand{box-sizing:border-box;flex:none;height:clamp(78px,12.4svh,112px);padding:8px 0 0}
+#pager .brand>[class$=logo]{width:auto;height:100%;flex:none}
+#pager .brand>[class$=logo] :is(svg,img){display:block;width:auto!important;height:100%!important;max-width:132px;object-fit:contain}
+#pager .playbox{flex:none;margin-top:10px;padding:12px 14px 14px;gap:8px}
+#pager .playbox .lbl{line-height:1.25}
+#pager .playbox .tcs button{min-height:clamp(38px,5.6svh,48px);padding:0 4px;line-height:1.1}
+#pager .playbox .lv button{min-height:clamp(38px,5.9svh,50px)}
+#pager .playbox .go.big{min-height:clamp(46px,7svh,58px);padding-block:0}
+#pager .playbox .hfside{margin-bottom:0}
+#pager .menu{flex:1 1 auto;margin-top:10px;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}
+#pager .menu>.mbtn,#pager .menu>details>summary{box-sizing:border-box;min-height:58px;padding:4px 8px;gap:4px}
+#pager .menu>details:not(:last-child):not([open])>summary{height:100%}
+#pager .menu .ic svg{width:clamp(24px,4.3svh,34px);height:clamp(24px,4.3svh,34px)}
+#pager .menu>details:last-child>summary{min-height:50px;padding:6px 16px}
+#hflobby .menu{gap:7px}#hflobby .menu .ic svg{width:clamp(22px,3.4svh,32px);height:clamp(22px,3.4svh,32px)}#hflobby .menu>.mbtn,#hflobby .menu>details>summary{min-height:44px;padding:2px 8px;gap:2px}#hflobby .menu>details:last-child>summary{min-height:44px;gap:10px}#hflobby .menu .mt small{margin-top:0}
+#hflobby:has(#hfresume:not([hidden])) .menu small{display:none}#hflobby:has(#hfresume:not([hidden])) .playbox{gap:6px}
+@media (max-height:710px){#hflobby .menu small{display:none}#hflobby .playbox{gap:6px}}
+#rulepg{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#rulepg .rh{flex:none;display:flex;align-items:center;gap:12px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+#rulepg .rh h2{flex:1;margin:0;font-size:21px;line-height:1.2}#rulepg .rh h2 small{display:block;font-size:13px;font-weight:600;color:#e2c07a;margin-bottom:2px}
+#rulepg .rx{width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;background:var(--panel2);display:grid;place-items:center;flex:none}#rulepg .rx svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+#rulepg .rb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#rulepg .mbody{box-sizing:border-box;max-width:560px;margin:0 auto;padding:16px 16px 28px}
+#rulepg ul{box-sizing:border-box;max-width:560px;margin:0 auto;padding:12px 18px 28px 36px}#rulepg li{margin:0 0 13px;color:#f7efe2;line-height:1.45}#rulepg li::marker{color:#e2c07a}
 /* championnat */
 .chbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#8a5a33,#6b4222);box-shadow:0 3px 0 #3f2512,inset 0 0 0 1px rgba(236,205,140,.45);color:#fff}
 .chbtn svg{width:30px;height:30px;flex:none;fill:none;stroke:#ecd08c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -510,7 +538,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v90</div>
+  <div id="ver" aria-hidden="true">v91</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1690,7 +1718,7 @@ function openAI(lvl,saved){mode='ai';gid=null;pendP=pendC=-1;
 window.QRT={net(w,tc){return fresh(w,tc)},online(id){openOnline(id)},open(l,s,t,nm,tci){window.__tcF=tci|0;try{openAI(l,s)}finally{window.__tcF=null}if(t&&G&&G.trn!==t){G.trn=t;G.p1={...(G.p1||{}),name:nm||G.p1?.name||'Joueur'};render()}}};
 document.addEventListener('change',e=>{if(e.target.id==='lvlSel'&&mode==='ai'){G={...G,lvl:+e.target.value};store.set('quarto.lvl',e.target.value);render()}});
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('tcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');const o=$('tcInfo');if(o)o.textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('tcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');const o=$('tcInfo');if(o)o.textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 drawTc();
 $('tcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 // tic-tac des chronos
@@ -2070,7 +2098,7 @@ $('yacts').addEventListener('click',e=>{const id=e.target.id;
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('pylos.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ytcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ytcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ytcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ytcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('yLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ytcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('yLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('pylos.lvl',String(pickLv));drawLv()}});
@@ -2463,7 +2491,7 @@ $('racts').addEventListener('click',e=>{const id=e.target.id;
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quoridor.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('rtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('rtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('rtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('rtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('rLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('rtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('rLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quoridor.lvl',String(pickLv));drawLv()}});
@@ -2716,7 +2744,7 @@ $('xrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quixo.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('xtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('xtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('xtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('xtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('xLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('xtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('xLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quixo.lvl',String(pickLv));drawLv()}});
@@ -2988,7 +3016,7 @@ $('krs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qomet.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ktcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ktcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ktcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ktcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('kLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ktcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('kLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qomet.lvl',String(pickLv));drawLv()}});
@@ -3219,7 +3247,7 @@ $('nrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quantik.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ntcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ntcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('ntcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('ntcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('nLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ntcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('nLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quantik.lvl',String(pickLv));drawLv()}});
@@ -3498,7 +3526,7 @@ $('wrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('qawale.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('wtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('wtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('wtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('wtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('wLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('wtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('wLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qawale.lvl',String(pickLv));drawLv()}});
@@ -3797,7 +3825,7 @@ $('ctrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('cathedral.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('cttcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('cttcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('cttcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('cttcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('ctLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('cttcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('ctLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('cathedral.lvl',String(pickLv));drawLv()}});
@@ -4076,7 +4104,7 @@ $('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('squadro.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('stcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('stcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('stcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('stcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('stcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('sLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('squadro.lvl',String(pickLv));drawLv()}});
@@ -4502,7 +4530,7 @@ $('hfrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('hnefatafl.lvl')??'2')||0));
 let pickSide=store.get('hnefatafl.side')==='att'?'att':'def';
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('hftcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('hftcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('hftcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('hftcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('hfLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 function drawSide(){$('hfside').innerHTML=[['def','Défenseurs (le roi)'],['att','Attaquants']].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===pickSide}">${n}</button>`).join('')}
 $('hftcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
@@ -4827,7 +4855,7 @@ $('sers').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('senet.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('setcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('setcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('setcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('setcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('seLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('setcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('seLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('senet.lvl',String(pickLv));drawLv()}});
@@ -5176,7 +5204,7 @@ $('bcaskYes').addEventListener('click',()=>{$('bcask').hidden=true;if(!G||G.stat
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('bascule.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('bctcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('bctcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('bctcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('bctcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('bcLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('bctcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('bcLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('bascule.lvl',String(pickLv));drawLv()}});
@@ -5460,7 +5488,7 @@ $('gbrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
 let pickLv=Math.min(7,Math.max(0,parseInt(store.get('gobblet.lvl')??'2')||0));
-function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('gbtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('gbtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi plus haut)'}
+function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));$('gbtcs').innerHTML=TCN.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===pickTc}">${n}</button>`).join('');$('gbtcInfo').textContent='Temps de partie : '+TCN[pickTc].toLowerCase()+' (choisi dans le menu)'}
 function drawLv(){$('gbLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('gbtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('gbLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('gobblet.lvl',String(pickLv));drawLv()}});
@@ -5713,7 +5741,7 @@ let code=null,C=null,un=null,meId=null,vw='',busy=false,ask=false,note='',tm=0,p
 let wait=-1,beat=0,seen0='',playing=null;// wait : partie minutée où j'attends que l'autre soit prêt
 const ref=()=>db.doc('games/'+code);
 const ident=async()=>{if(!meId){const u=await window.claude.use('user');meId=await u.id()}return meId};
-const myName=()=>{const m=document.querySelector('#'+APP.menus[APP.cur]+' input[maxlength="20"]');return((m&&m.value.trim())||ls.get('quarto.name')||'').slice(0,20)};
+const myName=()=>{const m=document.querySelector('#rulepg input[maxlength="20"],#'+APP.menus[APP.cur]+' input[maxlength="20"]');return((m&&m.value.trim())||ls.get('quarto.name')||'').slice(0,20)};
 const side=()=>C?.p1?.id===meId?1:C?.p2?.id===meId?2:0;
 const nm=k=>C['p'+k]?.name||(k===side()?'Toi':'Adversaire');
 const who=i=>((C.first-1+i)%2)+1;// qui commence l'affrontement i : chacun son tour
@@ -5813,6 +5841,26 @@ window.CHP={open,join(c){open().then(()=>{if(code===c)return;un?.();un=null;code
 for(const id of Object.values(APP.menus)){const r=document.querySelector('#'+id+' .menu .joinrow');if(!r)continue;const b=document.createElement('button');b.className='chbtn';b.innerHTML=TROPHY+'<span><b>Championnat</b><small></small></span>';r.after(b)}
 label();APP.clones();
 (async()=>{code=ls.get(K)||null;if(code&&db){await ident();try{const s=await ref().get();if(s.exists&&isC(s.data())){C=s.data();label()}}catch(e){}}})();
+}
+</script>
+<script>
+{// « Règles du jeu » et « En ligne » : une page par-dessus le menu (✕ ou le bouton Retour du téléphone pour fermer)
+const pager=document.getElementById('pager');let pg=null,from=null,back=null;
+const shut=()=>{if(!pg)return;back?.();back=null;pg.remove();pg=null;from?.focus?.({preventScroll:true})};
+const close=()=>{if(pg&&history.state?.page)history.back();else shut()};
+addEventListener('popstate',shut);
+pager.addEventListener('click',e=>{const s=e.target.closest('.menu>details>summary');if(!s)return;e.preventDefault();if(pg)return;
+  const d=s.parentNode,m=s.closest('#pager>*'),rules=d.querySelector('ul.rules'),t=s.querySelector('b').textContent;from=s;
+  pg=document.createElement('div');pg.id='rulepg';pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-label',t);
+  pg.innerHTML='<div class="rh"><h2><small></small></h2><button class="rx" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rb"></div>';
+  pg.querySelector('small').textContent=t;pg.querySelector('h2').append(m.querySelector('h1').textContent);const rb=pg.querySelector('.rb');
+  if(rules){const u=document.createElement('ul');u.innerHTML=rules.innerHTML;rb.append(u)}
+  else{const b=d.querySelector('.mbody');rb.append(b);back=()=>d.append(b)}// le vrai formulaire est déplacé, puis remis à sa place
+  document.body.append(pg);pg.querySelector('.rx').onclick=close;pg.querySelector('.rx').focus({preventScroll:true});history.pushState({page:1},'')});
+document.addEventListener('keydown',e=>{if(!pg)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft'||e.key==='ArrowRight')e.stopImmediatePropagation()},true);
+// une partie s'ouvre : la page se ferme toute seule
+const go=APP.go.bind(APP);APP.go=function(v){if(pg){shut();if(history.state?.page)history.back()}go(v)};
+if(history.state?.page)history.replaceState(null,'');
 }
 </script>
 </body>
