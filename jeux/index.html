@@ -222,6 +222,19 @@ html body.withtabs .wrap{padding-bottom:64px}
 .chl.long li{height:25px}.chend{font-size:21px!important;margin-top:2px!important}.chmid svg{width:44px;fill:none;stroke:#f0cf7a;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .chw{color:#ffd9a8}.trbox.ch .chj{background:#3f72ad;color:#fff}.trbox.ch .trlink{margin-top:2px;padding:4px}
 body.chp1 [id$="rematch"]{display:none!important}
+.chseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trbox.ch :is(.chseg,.chgs,.chrow) button{min-height:0;margin:0;padding:0 3px;border-radius:10px;background:#3f72ad;color:#fff;font-weight:600;font-size:13px;line-height:1.1;width:100%;box-shadow:none}
+.trbox.ch :is(.chseg,.chgs,.chrow) button[aria-pressed=true]{background:#5a92d4;box-shadow:0 0 0 2.5px #fff}
+.trbox.ch .chseg button{height:42px;font-size:15px}
+.chlb{display:flex;justify-content:space-between;align-items:center;margin:11px 0 6px;font-size:13px;font-weight:600;color:#eadac0;min-height:20px}
+.trbox.ch .chlb button{width:auto;min-height:0;margin:-6px 0;padding:6px 4px;background:none;box-shadow:none;color:#f0cf7a;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.chgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.chgs div{display:flex;gap:5px;min-width:0}.chgs div:last-child{grid-column:1/-1}
+.trbox.ch .chgs button{height:38px}.chgs.two{grid-template-columns:1fr 1fr;gap:7px 10px}
+.trbox.ch .chgs.two button{height:36px;flex:1;min-width:0}
+.trbox.ch .chgs .cht{flex:0 0 52px;background:linear-gradient(#f0dcb0,#d8b479);color:#3f240e;font-size:12.5px;font-weight:700}
+.chhint{margin:8px 0 0;font-size:12px;color:#dcc8a6}
+.chrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.trbox.ch .chrow button{height:38px}
+.trbox.ch[data-v2=make] .go.big{margin-top:14px}.chl small{font-size:11px;color:#e6cfa6;opacity:.85}
 </style>
 <script src="config.js"></script>
 <script>
@@ -531,7 +544,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v94</div>
+  <div id="ver" aria-hidden="true">v95</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -6205,12 +6218,12 @@ APP.clones();
 
 </script>
 <script>
-{// Championnat en ligne : 13 affrontements (un par jeu) contre la même personne, avec un seul code
+{// Championnat en ligne contre la même personne, avec un seul code : jeux, manches et temps au choix
 const GN={quarto:'Quarto',pylos:'Pylos',quoridor:'Quoridor',quixo:'Quixo',qomet:'Qomet',quantik:'Quantik',qawale:'Qawale',cathedral:'Cathédrale',squadro:'Squadro',gobblet:'Gobblet',hnefatafl:'Hnefatafl',bascule:'Bascule',mosaique:'Mosaïque'};
 const MOD={quarto:'QRT',pylos:'PYL',quoridor:'QRD',quixo:'QXO',qomet:'QMT',quantik:'QNT',qawale:'QWL',cathedral:'CTH',squadro:'SQD',gobblet:'GBT',hnefatafl:'HFT',bascule:'BSC',mosaique:'MSQ'};
 const FELT={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#5a2a24',bascule:'#4b2232',mosaique:'#47507f'};
 const TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.6 2.6 0 0 0 3 3.8M17 6h2.5a2.6 2.6 0 0 1-3 3.8M12 13.5v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z"/></svg>';
-const NEW=13,MORE=7,TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'],K='champ',ABC='ABCDEFGHJKMNPQRSTUVWXYZ';
+const MORE=7,TC=[0,180,300,600],TCN=['Sans limite','3 min','5 min','10 min'],K='champ',ABC='ABCDEFGHJKMNPQRSTUVWXYZ';
 const $=id=>document.getElementById(id),db=window.__db;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
@@ -6218,15 +6231,22 @@ const coll=g=>g==='pylos'||g==='quoridor'?g:'games';
 const mk=()=>Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join('');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const isC=d=>!!d&&d.kind==='champ'&&Array.isArray(d.order)&&d.order.length>MORE&&d.order.every(g=>GN[g]||g==='senet')&&Array.isArray(d.codes)&&d.codes.length===d.order.length;
-let code=null,C=null,un=null,meId=null,vw='',busy=false,ask=false,note='',tm=0,pickT=Math.min(3,Math.max(0,parseInt(ls.get('champ.tc')??'0')||0));
+let code=null,C=null,un=null,meId=null,vw='',busy=false,ask=false,note='',tm=0;
 let wait=-1,beat=0,seen0='',playing=null;// wait : partie minutée où j'attends que l'autre soit prêt
 const ref=()=>db.doc('games/'+code);
+// réglages du prochain championnat : m = 0 simple, 1 sur mesure ; g = jeux choisis ; n = manches par jeu ; t = temps commun ; ts = temps de chaque jeu
+const ALL=Object.keys(GN),RN=[1,3,5],TCS=['∞','3 min','5 min','10 min'],okT=t=>TC[t]!=null?t:0;
+const S=(()=>{let o={};try{o=JSON.parse(ls.get('champ.set')||'{}')||{}}catch(e){}const g=Array.isArray(o.g)?ALL.filter(x=>o.g.includes(x)):ALL.slice(),t=okT(o.t??(parseInt(ls.get('champ.tc'))||0));
+  return{m:o.m?1:0,g:g.length?g:ALL.slice(),n:RN.includes(o.n)?o.n:1,t,ts:Object.fromEntries(ALL.map(x=>[x,okT(o.ts?.[x]??t)]))}})();
+const keepS=()=>ls.set('champ.set',JSON.stringify(S)),timeOf=g=>TC[S.m?S.ts[g]:S.t];
+const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+const tcOf=i=>(C.tcs?C.tcs[i]:C.tc)|0,RND=()=>C.n||1;// temps de l'affrontement i ; manches par jeu
 const ident=async()=>{if(!meId){const u=await window.claude.use('user');meId=await u.id()}return meId};
 const myName=()=>{const m=document.querySelector('#rulepg input[maxlength="20"],#'+APP.menus[APP.cur]+' input[maxlength="20"]');return((m&&m.value.trim())||ls.get('quarto.name')||'').slice(0,20)};
 const side=()=>C?.p1?.id===meId?1:C?.p2?.id===meId?2:0;
 const nm=k=>C['p'+k]?.name||(k===side()?'Toi':'Adversaire');
 const who=i=>((C.first-1+i)%2)+1;// qui commence l'affrontement i : chacun son tour
-const NN=()=>C?C.order.length-MORE:NEW;// un championnat commencé avant garde sa longueur
+const NN=()=>C?C.order.length-MORE:0;// un championnat commencé avant garde sa longueur
 const res=i=>C['w'+i]??(GN[C.order[i]]?null:-1);// 1 ou 2 = gagnant, 0 = nulle, -1 = jeu retiré de l'app (sauté)
 const num=i=>{let n=0;for(let k=0;k<=i&&k<NN();k++)if(res(k)!==-1)n++;return n};
 const pts=n=>{const p={1:0,2:0};for(let i=0;i<n;i++){const r=res(i);if(r===0){p[1]+=.5;p[2]+=.5}else if(r>0)p[r]++}return p};
@@ -6236,21 +6256,30 @@ const f=x=>x===.5?'½':x%1?Math.floor(x)+'½':String(x);
 const save=()=>ls.set(K,code);
 function track(){un?.();un=null;if(!code||!db)return;
   un=ref().onSnapshot(s=>{if(!s.exists){if(vw){C=null;note='Championnat introuvable. Vérifie le code.';code=null;save();un?.();un=null;view('start')}return}
-    const d=s.data();if(!isC(d))return;C=d;label();if(wait>=0)ready();if(vw&&vw!=='start')view()})}
+    const d=s.data();if(!isC(d))return;C=d;label();if(wait>=0)ready();if(vw&&vw!=='start'&&vw!=='make')view()})}
 const top=mid=>{const s=side()||1,o=3-s,p=pts(played());return`<div class="chsc"><div class="chp"><div class="chm a">${f(p[s])}</div><span>${esc(nm(s))}</span></div><div class="chmid">${mid}</div><div class="chp"><div class="chm b">${f(p[o])}</div><span>${esc(nm(o))}</span></div></div>`};
-function list(i){const s=side()||1,n=Math.max(NN(),played(),i+1);let h='';
-  for(let k=0;k<n;k++){const r=res(k);if(r===-1)continue;const a=r===null?'':r===0?'½':r===s?'1':'0',b=r===null?'':r===0?'½':r===s?'0':'1';
-    h+=`<li class="${r!==null?'ok':k===i?'cur':''}" style="--f:${FELT[C.order[k]]||'#9a7a3e'}"><em class="${a==='1'?'v':''}">${a}</em><span class="chg"><i></i>${GN[C.order[k]]||'Senet'}</span><em class="${b==='1'?'v':''}">${b}</em></li>`}
-  return`<ul class="chl${n>NN()?' long':''}">${h}</ul>`}
+function list(i){const s=side()||1,n=Math.max(NN(),played(),i+1),q=RND(),mix=C.tcs&&new Set(C.tcs).size>1;let h='';
+  for(let k=0;k<n;){const z=k<NN()?q:1,g=C.order[k];let a=0,b=0,c=0,gone=0;// une ligne par jeu : les manches s'additionnent
+    for(let j=k;j<k+z;j++){const r=res(j);if(r===-1)gone++;else if(r!==null){c++;if(r===0){a+=.5;b+=.5}else r===s?a++:b++}}
+    const on=i>=k&&i<k+z,ok=c+gone===z;
+    if(gone<z)h+=`<li class="${ok?'ok':on?'cur':''}" style="--f:${FELT[g]||'#9a7a3e'}"><em class="${ok&&a>b?'v':''}">${c?f(a):''}</em><span class="chg"><i></i>${GN[g]||'Senet'}${mix?`<small>${TCS[okT(TC.indexOf(tcOf(k)))]}</small>`:''}</span><em class="${ok&&b>a?'v':''}">${c?f(b):''}</em></li>`;k+=z}
+  return`<ul class="chl${h.split('<li').length>14?' long':''}">${h}</ul>`}
 const quit=()=>ask?`<div class="trask">Quitter ce championnat ? Le code ${esc(code)} permet d'y revenir.<div><button class="go" data-ch="yes">Oui</button><button class="ghost" data-ch="no">Non</button></div></div>`:`<button class="ghost" data-ch="close">Retour au menu</button><button class="trlink" data-ch="ask">Quitter ce championnat</button>`;
 function view(v){const box=$('trbox');clearTimeout(tm);
   if(!v)v=!code||!C?(code?'load':'start'):!C.p2?'code':cur()<0?'end':'board';
   const msg=note?`<p class="chn chw">${esc(note)}</p>`:'';let h='';
-  if(v==='start')h=`<p class="trkick">Championnat en ligne</p><h2>13 affrontements</h2><p class="trtxt">Un par jeu, dans un ordre tiré au hasard.</p>
-    <p class="lbl" style="text-align:left;margin:0 0 6px">Temps de partie</p><div class="tcs">${TCN.map((n,i)=>`<button data-cht="${i}" aria-pressed="${i===pickT}">${n}</button>`).join('')}</div>
-    <button class="go big" data-ch="new" ${busy||!db?'disabled':''}>Créer le championnat</button><div class="chsep">ou</div>
+  if(v==='start')h=`<p class="trkick">Championnat en ligne</p><h2>Contre un adversaire</h2><p class="trtxt">Choisis tes jeux, puis donne le code.</p>
+    <button class="go big" data-ch="make" ${busy||!db?'disabled':''}>Créer un championnat</button><div class="chsep">ou</div>
     <div class="joinrow"><input id="chcode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters" autocomplete="off" aria-label="Code du championnat" value="${esc($('chcode')?.value||'')}"><button class="chj" data-ch="join" ${busy||!db?'disabled':''}>Rejoindre</button></div>${msg}
     <button class="ghost" style="margin-top:16px" data-ch="close">Retour au menu</button>`;
+  else if(v==='make'){const n=S.g.length,all=n===ALL.length,o=(k,i,x,t)=>`<button data-chs="${k}" data-v="${i}" aria-pressed="${x}">${t}</button>`;
+    h=`<div class="chseg">${o('m',0,!S.m,'Simple')}${o('m',1,!!S.m,'Sur mesure')}</div>
+    <p class="chlb"><span>Jeux</span><button data-chs="all">${all?'Aucun':'Tous'}</button></p>
+    <div class="chgs${S.m?' two':''}">${ALL.map(g=>{const on=S.g.includes(g),t=S.ts[g];return`<div>${o('g',g,on,GN[g])}${S.m&&on?`<button class="cht" data-chs="ts" data-v="${g}" aria-label="Temps pour ${GN[g]} : ${TCN[t]}">${TCS[t]}</button>`:''}</div>`}).join('')}</div>
+    ${S.m?'<p class="chhint">Touche un temps pour le changer · ∞ = sans limite</p>':''}
+    <p class="chlb"><span>Manches par jeu</span></p><div class="chrow">${RN.map(x=>o('n',x,x===S.n,x)).join('')}</div>
+    ${S.m?'':`<p class="chlb"><span>Temps par partie</span></p><div class="chrow">${TCN.map((x,i)=>o('t',i,i===S.t,x)).join('')}</div>`}${msg}
+    <button class="go big" data-ch="new" ${busy||!db||!n?'disabled':''}>${n?`Créer · ${pl(n*S.n,'partie')}`:'Choisis au moins un jeu'}</button><button class="ghost" data-ch="back">Retour</button>`}
   else if(v==='load')h=`<p class="trkick">Championnat</p><h2>${esc(code)}</h2><p class="trtxt">Chargement… Si ça dure, vérifie ta connexion.</p>${quit()}`;
   else if(v==='code')h=`<p class="trkick">Championnat en ligne</p><h2>Donne ce code</h2><div class="chcode">${[...code].map(c=>`<b>${c}</b>`).join('')}</div><p class="trtxt">Ton adversaire touche Championnat, puis entre le code. On attend son arrivée.</p>${quit()}`;
   else{const i=cur(),end=i<0,s=side();
@@ -6258,20 +6287,21 @@ function view(v){const box=$('trbox');clearTimeout(tm);
       h=`<p class="trkick" style="margin:0">Championnat terminé</p><h2 class="chend">${w?(C['p'+w].name?esc(C['p'+w].name)+' gagne !':w===s?'Tu gagnes !':'Ton adversaire gagne !'):'Égalité'}</h2>${top(TROPHY)}${list(-1)}<button class="go big" data-ch="again">Nouveau championnat</button><button class="ghost" data-ch="close">Retour au menu</button>`}
     else{const g=C.order[i],m=g==='mosaique'?'en même temps':who(i)===s?'tu commences':esc(nm(who(i)))+' commence';
       h=`<p class="trkick" style="margin:0">Championnat · ${esc(code)}</p>${top(i<NN()?`<b>${num(i)}</b>sur ${num(NN()-1)}`:'<b>+1</b>départage')}${list(i)}
-      ${msg||`<p class="chn">${wait===i?`On attend que <b>${esc(nm(3-s))}</b> soit prêt…`:`Prochain : <b>${GN[g]}</b> · ${m}`}</p>`}${ask?'':`<button class="go big" data-ch="play" ${busy||wait===i?'disabled':''}>${wait===i?'Prêt':'Jouer'}</button>`}${quit()}`}}
+      ${msg||`<p class="chn">${wait===i?`On attend que <b>${esc(nm(3-s))}</b> soit prêt…`:`Prochain : <b>${GN[g]}</b>${RND()>1&&i<NN()?` · manche ${i%RND()+1} sur ${RND()}`:''} · ${m}`}</p>`}${ask?'':`<button class="go big" data-ch="play" ${busy||wait===i?'disabled':''}>${wait===i?'Prêt':'Jouer'}</button>`}${quit()}`}}
   // ne pas redessiner sous le doigt si rien n'a changé
-  if(vw!==v||box.__ch!==h||!box.classList.contains('ch')){box.className='trbox ch w';box.__ch=h;box.dataset.v='champ';const foc=document.activeElement===$('chcode')&&$('chcode');box.innerHTML=h;if(foc)$('chcode')?.focus()}
+  if(vw!==v||box.__ch!==h||!box.classList.contains('ch')){box.className='trbox ch w';box.__ch=h;box.dataset.v='champ';box.dataset.v2=v;const foc=document.activeElement===$('chcode')&&$('chcode');box.innerHTML=h;if(foc)$('chcode')?.focus()}
   vw=v;$('trn').hidden=false;$('trn').setAttribute('aria-label','Championnat')}
 function hide(){vw='';ask=false;note='';stopWait();const b=$('trbox');b.className='trbox';b.__ch=null;b.innerHTML='';$('trn').hidden=true;$('trn').setAttribute('aria-label','Tournoi')}
 async function open(){note='';ask=false;if(!db){view('start');return}
   await ident();if(!code)code=ls.get(K)||null;if(code&&!un)track();view();sync()}
 const fail=e=>{note=/permission/.test(String(e&&e.code))?'Le serveur refuse d\'enregistrer. Vérifie les règles Firebase.':'Connexion impossible pour l\'instant. Réessaie.'};
-async function run(fn){if(busy||!db)return;busy=true;note='';if(vw)view(vw==='start'?'start':undefined);try{await fn()}catch(e){fail(e)}busy=false;if(vw)view(code&&C?undefined:vw)}
+async function run(fn){if(busy||!db)return;busy=true;note='';if(vw)view(vw==='start'||vw==='make'?vw:undefined);try{await fn()}catch(e){fail(e)}busy=false;if(vw)view(code&&C?undefined:vw)}
 const create=()=>run(async()=>{const id=await ident();
   const free=async c=>{const r=await Promise.all(['games','pylos','quoridor'].map(k=>db.doc(k+'/'+c).get()));return r.every(s=>!s.exists)};
-  const uniq=new Set();while(uniq.size<NEW+MORE+1)uniq.add(mk());const cs=[...uniq];if(!(await free(cs[0])))throw 0;
-  const gs=Object.keys(GN),order=shuffle(gs.slice()),x=shuffle(gs.filter(g=>g!==order[NEW-1])).slice(0,MORE),now=Date.now();
-  const d={kind:'champ',p1:{id,name:myName()},p2:null,order:[...order,...x],codes:cs.slice(1),first:1+(Math.random()*2|0),tc:TC[pickT],status:'open',created:now,updatedAt:now};
+  if(!S.g.length)return;const gs=S.g.slice(),order=shuffle(gs.slice()).flatMap(g=>Array(S.n).fill(g));
+  for(let k=0,x=[];k<MORE;k++){if(!x.length)x=shuffle(gs.slice());let j=x.findIndex(g=>g!==order[order.length-1]);order.push(x.splice(Math.max(0,j),1)[0])}// départage : parmi les jeux choisis
+  const uniq=new Set();while(uniq.size<order.length+1)uniq.add(mk());const cs=[...uniq];if(!(await free(cs[0])))throw 0;
+  const now=Date.now(),tcs=order.map(timeOf),d={kind:'champ',p1:{id,name:myName()},p2:null,order,codes:cs.slice(1),first:1+(Math.random()*2|0),n:S.n,tcs,tc:tcs.every(t=>t===tcs[0])?tcs[0]:0,status:'open',created:now,updatedAt:now};
   await db.doc('games/'+cs[0]).create(d);code=cs[0];C=d;save();label();track()});
 const join=c=>run(async()=>{const id=await ident();c=(c||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){note='Le code a 4 lettres.';return}
   const r=db.doc('games/'+c),s=await r.get(),d=s.exists?s.data():null;if(!isC(d)){note=d?'Ce code est une partie, pas un championnat.':'Aucun championnat avec ce code.';return}
@@ -6280,7 +6310,7 @@ const join=c=>run(async()=>{const id=await ident();c=(c||'').trim().toUpperCase(
   code=c;C=d;save();label();track()});
 // ouvre l'affrontement ; la partie est créée une seule fois, même si les deux touchent Jouer en même temps
 async function enter(i){const g=C.order[i],mod=window[MOD[g]],k=coll(g);let r=db.doc(k+'/'+C.codes[i]),s=await r.get();
-  if(!s.exists){const w=who(i),d={...mod.net(w,C.tc|0),p1:{...C.p1,name:nmDoc(1)},p2:{...C.p2,name:nmDoc(2)},ch:code,chi:i,created:Date.now(),updatedAt:Date.now()};
+  if(!s.exists){const w=who(i),d={...mod.net(w,tcOf(i)),p1:{...C.p1,name:nmDoc(1)},p2:{...C.p2,name:nmDoc(2)},ch:code,chi:i,created:Date.now(),updatedAt:Date.now()};
     try{await r.create(d);s=null}catch(e){if(!/^http-4/.test(e&&e.code||''))throw e;s=await r.get()}}
   if(s&&s.data()?.ch!==code){// code déjà pris par une vieille partie : on en choisit un autre
     const cs=C.codes.slice();cs[i]=mk();await ref().patch({codes:cs});C.codes=cs;return enter(i)}
@@ -6291,7 +6321,7 @@ async function record(i,G){const w=G.winner===1||G.winner===2?G.winner:0;if(res(
 // une partie finie pendant que l'app était fermée
 async function sync(){try{if(!C||!C.p2)return;const i=cur();if(i<0)return;const s=await db.doc(coll(C.order[i])+'/'+C.codes[i]).get();const d=s.exists&&s.data();if(d&&d.ch===code&&d.status==='done'){await record(i,d);if(vw)view()}}catch(e){}}
 const play=()=>run(async()=>{const i=cur();if(i<0)return;
-  if(C.tc){const s=await db.doc(coll(C.order[i])+'/'+C.codes[i]).get();if(!s.exists||s.data()?.ch!==code){startWait(i);return}}
+  if(tcOf(i)){const s=await db.doc(coll(C.order[i])+'/'+C.codes[i]).get();if(!s.exists||s.data()?.ch!==code){startWait(i);return}}
   await enter(i)});
 // parties minutées : on attend que les deux soient là, pour que le temps ne coule pas pour rien
 const pulse=async()=>{try{await ref().patch({['r'+side()]:wait+'-'+Date.now()})}catch(e){}};
@@ -6300,15 +6330,17 @@ function stopWait(){wait=-1;clearInterval(beat)}
 let going=false;async function ready(){const i=wait;if(going)return;if(i!==cur()){stopWait();return}
   const o=String(C['r'+(3-side())]||'');if(o===seen0||!o.startsWith(i+'-'))return;
   going=true;try{await pulse();if(wait===i){stopWait();await enter(i)}}catch(e){fail(e);if(vw)view()}going=false}
-function label(){const t=!C?'13 jeux, un seul code':!C.p2?'Code '+code:cur()<0?'Terminé : le bilan':`En cours : ${num(Math.min(played(),NN()-1))} sur ${num(NN()-1)}`;document.querySelectorAll('.chbtn small').forEach(e=>e.textContent=t)}
+function label(){const t=!C?'Choisis tes jeux':!C.p2?'Code '+code:cur()<0?'Terminé : le bilan':`En cours : ${num(Math.min(played(),NN()-1))} sur ${num(NN()-1)}`;document.querySelectorAll('.chbtn small').forEach(e=>e.textContent=t)}
 document.addEventListener('click',e=>{
   if(e.target.closest('.chbtn')){open();return}
-  const t=e.target.closest('#trn [data-cht]');if(t){pickT=+t.dataset.cht;ls.set('champ.tc',String(pickT));view('start');return}
+  const t=e.target.closest('#trn [data-chs]');if(t){const k=t.dataset.chs,v=t.dataset.v;
+    if(k==='all')S.g=S.g.length===ALL.length?[]:ALL.slice();else if(k==='g')S.g=ALL.filter(x=>(x===v)!==S.g.includes(x));else if(k==='ts')S.ts[v]=(S.ts[v]+1)%TC.length;
+    else{S[k]=+v;if(k==='t')for(const g of ALL)S.ts[g]=+v}keepS();note='';view('make');return}
   const b=e.target.closest('#trn [data-ch]');if(!b)return;const a=b.dataset.ch;
-  if(a==='new')create();else if(a==='join')join($('chcode').value);else if(a==='play')play();
+  if(a==='new')create();else if(a==='make'){note='';view('make')}else if(a==='back'){note='';view('start')}else if(a==='join')join($('chcode').value);else if(a==='play')play();
   else if(a==='close'){hide();if($('pager').hidden)APP.home()}
   else if(a==='ask'){ask=true;view()}else if(a==='no'){ask=false;view()}
-  else if(a==='yes'||a==='again'){un?.();un=null;code=null;C=null;save();ask=false;stopWait();label();if(a==='again')view('start');else{hide();if($('pager').hidden)APP.home()}}});
+  else if(a==='yes'||a==='again'){un?.();un=null;code=null;C=null;save();ask=false;stopWait();label();if(a==='again')view('make');else{hide();if($('pager').hidden)APP.home()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='chcode')join(e.target.value)});
 // chaque jeu annonce son état ici : on note le résultat et on montre le tableau
 const seen=new Set();
