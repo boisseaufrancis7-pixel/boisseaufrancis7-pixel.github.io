@@ -544,7 +544,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v95</div>
+  <div id="ver" aria-hidden="true">v96</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -5246,7 +5246,7 @@ function aiScript(b0,t,lvl=0,r=Math.random){const L=AI[Math.max(0,Math.min(7,lvl
   return out}
 
 /* ---------- course en ligne (machine d'états expliquée dans ONLINE.md) ---------- */
-const NET={GET:1500,FAST:400,SEND:1800,BEAT:3000,IDLE:4000,FRESH:10000,ABS:20000,LOOK:8000,COUNT:3000,GAP:4000,ROUNDS:35};
+const NET={GET:1500,FAST:400,LIVEGET:600,SEND:1800,LIVESEND:1000,BEAT:3000,IDLE:4000,FRESH:10000,ABS:20000,LOOK:8000,COUNT:3000,GAP:4000,ROUNDS:35};
 const pack=b=>b.join(''),unpack=s=>[...String(s||'')].map(Number);
 const hash=x=>{let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const mark=d=>hash([d.rnd|0,d.tc|0,pack(d.b0),pack(d.t)].join('/'));// les deux téléphones doivent voir la même manche
@@ -5272,7 +5272,7 @@ function raceOpen(code,doc,myId,now,saved){
     if(from&&LIVE.includes(from.ph)){L.ph=from.ph;L.t0=from.t0;L.el=from.el;L.b=unpack(from.b);L.dirty=true;if(sv&&sv.want)L.want=sv.want;L.lookAt=-1e15;L.quiet=NET.LOOK}
     else if(doc.p2)L.ph='here'}
   raceSee(L,doc,now);return L}
-function newRound(L,d,now){Object.assign(L,{rnd:d.rnd|0,seed:d.seed,b0:d.b0,t:d.t,tc:d.tc|0,b:d.b0.slice(),t0:0,el:0,k:0,ackK:0,sent:-1e15,sentB:'',dirty:true,opp:null,based:false,freshAt:-1e15,quiet:0,gone:0,docAt:now,getAt:-1e15,lookAt:now,lastOp:'',v:null,want:null,put:null,check:false})}
+function newRound(L,d,now){Object.assign(L,{rnd:d.rnd|0,seed:d.seed,b0:d.b0,t:d.t,tc:d.tc|0,b:d.b0.slice(),t0:0,el:0,k:0,ackK:0,sent:-1e15,sentB:'',last:null,dirty:true,opp:null,based:false,freshAt:-1e15,quiet:0,gone:0,docAt:now,getAt:-1e15,lookAt:now,lastOp:'',v:null,want:null,put:null,check:false})}
 const elapsed=(L,now)=>L.ph==='play'?(L.el=Math.max(L.el,now-L.t0,0)):L.el;
 const raceSave=L=>({code:L.code,rnd:L.rnd,seed:L.seed,ph:L.ph,t0:L.t0,el:L.el,b:pack(L.b),k:L.k,want:L.want});
 function setPh(L,p){L.ph=p;L.dirty=true;L.gone=0}
@@ -5282,8 +5282,9 @@ function raceSee(L,d,now){const rnd=d.rnd|0;if(rnd<L.rnd)return;L.me=side(d,L.id
   if(rnd>L.rnd){newRound(L,d,now);L.ph=!L.me?'view':L.again===rnd?'here':'ask';L.again=0}
   L.doc=d;const gap=Math.min(Math.max(0,now-L.docAt),NET.GAP);L.docAt=now;
   if(!L.me){L.ph='view';if(isDone(d))L.v=fromDoc(d);return}
-  if(isDone(d)){if(!L.v)adopt(L,fromDoc(d));if(L.put&&L.put.fin===rnd)L.put=null;return}
-  if(L.ph==='end'){if(!L.put&&!L.again)L.put=doneOf(L,now);return}
+  const lateOpp=()=>{const o=d['s'+(3-L.me)];if(o&&o.r===rnd&&o.id===(d['p'+(3-L.me)]||{}).id&&(!L.opp||o.k>L.opp.k))L.opp=o};// course finie : on montre quand même sa vraie dernière grille
+  if(isDone(d)){if(!L.v)adopt(L,fromDoc(d));lateOpp();if(L.put&&L.put.fin===rnd)L.put=null;return}
+  if(L.ph==='end'){lateOpp();if(!L.put&&!L.again)L.put=doneOf(L,now);return}
   if(d.status==='done'&&!L.put)L.put={status:'playing',winner:-1,reason:''};// vieille écriture de la manche d'avant arrivée en retard
   if(L.ph==='wait'&&d.p2){L.ph='here';L.dirty=true}
   const o=d['s'+(3-L.me)],oid=(d['p'+(3-L.me)]||{}).id,s=o&&o.r===rnd&&o.id===oid?o:null,mine=d['s'+L.me];
@@ -5307,7 +5308,7 @@ function decide(L,now){if(!LIVE.includes(L.ph))return null;const o=L.opp,me=L.me
   return null}
 const fromDoc=d=>({r:d.rnd|0,g:d.seed,winner:d.winner,reason:d.reason,e1:d.e1??-1,e2:d.e2??-1,n1:d.n1??-1,n2:d.n2??-1});
 const doneOf=(L,now)=>({status:'done',winner:L.v.winner,reason:L.v.reason,fin:L.rnd,e1:L.v.e1,e2:L.v.e2,n1:L.v.n1,n2:L.v.n2,updatedAt:now});
-function adopt(L,v){L.v=v;L.ph='end';L.want=null;L.check=false;L.put=null}
+function adopt(L,v){if(LIVE.includes(L.ph))L.last=L.ph;L.v=v;L.ph='end';L.want=null;L.check=false;L.put=null}
 
 /* gestes du joueur */
 function raceSlide(L,i,now){raceTick(L,now);if(L.ph!=='play'||now<L.t0||L.want||L.v)return null;const s=slide(L.b,i);if(!s)return null;L.b=s.b;
@@ -5318,13 +5319,14 @@ function raceAgain(L){if(L.ph==='ask'){setPh(L,'here');return true}
   if(L.ph!=='end'||L.again||L.rnd+1>=NET.ROUNDS)return false;L.again=L.rnd+1;L.put=nextRound(L.doc);return true}
 
 /* La prochaine requête à faire, une seule à la fois ; null = rien pour l'instant. Puis raceIn(L,io,réponse,erreur,maintenant). */
-function raceNext(L,now){const vid=verdictId(L.code,L.rnd),V=vid&&'games/'+vid,G='games/'+L.code,due=now-L.getAt>=((L.ph==='here'||L.ph==='armed')&&now-L.freshAt<NET.FRESH?NET.FAST:NET.GET);// presque au départ : on lit plus souvent, pour partir ensemble
+function raceNext(L,now){const vid=verdictId(L.code,L.rnd),V=vid&&'games/'+vid,G='games/'+L.code,due=now-L.getAt>=((L.ph==='here'||L.ph==='armed')&&now-L.freshAt<NET.FRESH?NET.FAST:L.ph==='play'&&now-L.freshAt<NET.FRESH?NET.LIVEGET:NET.GET);// presque au départ : on lit plus souvent, pour partir ensemble
   if(L.check)return{op:'get',path:V,what:'v'};
   if(L.want&&!L.v)return{op:'create',path:V,data:L.want,what:'v'};
   if(L.put)return{op:'patch',path:G,data:L.put,what:'main'};
+  if(L.v&&L.me&&L.last&&pack(L.b)!==L.sentB){L.k++;return{op:'patch',path:G,data:{['s'+L.me]:{r:L.rnd,id:L.id,k:L.k,ph:L.last,h:mark(L.doc),t0:L.t0,el:L.el,n:matched(L.b,L.t),b:pack(L.b)}},what:'s'}}// derniers coups, pour que l'autre voie ma vraie grille
   if(due&&L.lastOp==='s')return{op:'get',path:G,what:'doc'};
   if(L.me&&!L.v&&['here','armed',...LIVE].includes(L.ph)){const w=now-L.sent,pre=L.ph==='here'||L.ph==='armed',quietPre=now-L.freshAt>NET.FRESH;
-    if(L.dirty||(pre&&w>=(quietPre&&L.k>30?NET.IDLE:NET.SEND))||(L.ph==='play'&&(w>=NET.BEAT||(w>=NET.SEND&&pack(L.b)!==L.sentB)))){
+    if(L.dirty||(pre&&w>=(quietPre&&L.k>30?NET.IDLE:NET.SEND))||(L.ph==='play'&&(w>=NET.BEAT||(w>=NET.LIVESEND&&pack(L.b)!==L.sentB)))){
       const el=elapsed(L,now);L.k++;
       return{op:'patch',path:G,data:{['s'+L.me]:{r:L.rnd,id:L.id,k:L.k,ph:L.ph,h:mark(L.doc),t0:L.t0,el,n:matched(L.b,L.t),b:pack(L.b)}},what:'s'}}}
   if(!L.v&&LIVE.includes(L.ph)&&L.quiet>=NET.LOOK&&now-L.lookAt>=NET.LOOK&&!(L.opp&&['fin','out'].includes(L.opp.ph)))return{op:'get',path:V,what:'v'};
