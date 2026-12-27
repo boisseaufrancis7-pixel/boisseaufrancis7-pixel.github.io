@@ -418,7 +418,7 @@ body.bascule input,body.bascule .code{background:#2a1019}
 .bcot{display:flex;flex-direction:column;gap:2px}.bcot span{display:inline-flex;align-items:center;gap:2px}.bcot i{font-style:normal;font-weight:700}
 .bcoppR{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.bcoppR .lvsel{width:var(--bccw,66px);margin:0;padding:5px 1px 5px 5px;font-size:12px}.bcoppR .clk{min-width:0;padding:5px 8px}
 #bcgame .stage{padding-top:var(--bctop,0px)}#bcgame.bcnarrow .bcL #bcback{padding:7px 6px;font-size:12.5px}#bcgame.bcnarrow .bcoppR .lvsel{font-size:11px;padding:4px 0 4px 4px}#bcgame.bcnarrow .bcnm{font-size:10.5px}#bcgame.bctiny .bcL #bcback{padding:6px 3px;font-size:11.5px;letter-spacing:-.2px}#bcgame.bctiny .bcoppR .lvsel{appearance:none;-webkit-appearance:none;background-image:none;text-align:center;padding:4px 0;font-size:11px}#bcgame.bctiny .bcnm{font-size:10px}#bcgame.bctiny .bcoppR .clk{padding:4px 5px;font-size:15px}#bcgame.bctiny .bcrsbtn{width:38px}
-#bcgame .resign{display:none}.bcrsbtn{flex:none;width:40px;padding:0!important;display:flex;align-items:center;justify-content:center}.bcrsbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#abask .bcaskin button{white-space:nowrap;padding:0 8px;font-size:15px!important}#abask .bcaskin button.go{flex:1.8}.gview .resign{display:none}.gview .toprow>.pbar{min-width:0}@media (max-width:480px){.gview:not(#bcgame) .toprow{gap:6px}.gview:not(#bcgame) .toprow>[id$=back]{padding:0 7px;font-size:12.5px;flex:none}.gview:not(#bcgame) .toprow>.bcrsbtn{width:36px}.gview:not(#bcgame) .toprow>.pbar{gap:6px}.gview:not(#bcgame) .toprow .av{width:32px;height:34px;flex:none}.gview:not(#bcgame) .toprow .pname{flex:1;min-width:0}.gview:not(#bcgame) .toprow .nmrow{gap:4px}.gview:not(#bcgame) .toprow .clk{min-width:0;padding:6px;font-size:15px;flex:none}.gview:not(#bcgame) .toprow .turn{padding-left:7px;padding-right:7px;font-size:12px;flex:none}.gview:not(#bcgame) .toprow .lvsel{max-width:100%;font-size:12px;padding-left:7px;padding-right:18px;background-position:right 6px center;margin-top:3px}.gview:not(#bcgame) .toprow .turn:has(~ .clk){display:none}#kugame .toprow .kupt{font-size:11px;gap:1px;flex-direction:column;align-items:center;line-height:1}#kugame .toprow .kupt b{font-size:19px}#kugame.gview.gview .toprow .lvsel{font-size:11.5px;padding-left:2px;padding-right:13px;background-position:right 2px center}}.bcrsbtn{flex:none;width:40px;padding:0!important;display:flex;align-items:center;justify-content:center}.bcrsbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bcask{position:fixed;inset:0;z-index:50;background:rgba(10,3,6,.55);display:flex;align-items:center;justify-content:center;padding:20px}.bcaskin{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:300px;width:100%;display:grid;gap:8px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}.bcaskin b{font-size:18px}.bcaskin span{opacity:.8;font-size:14px}.bcaskin div{display:flex;gap:8px;margin-top:6px}.bcaskin div button{flex:1}.bcrsb{min-height:34px;padding:0 10px;font-size:12px;background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--mute);box-shadow:none}.bcrsq{display:flex;align-items:center;gap:6px}.bcrsq small{font-weight:700}.bcrsq button{min-height:34px;padding:0 10px;font-size:12.5px}
 #bcgame .rc{font-size:11px;flex:none}#bcgame .pname{min-width:0;flex:1;overflow:hidden}#bcgame .pname .lvsel{max-width:100%}#bcgame .toprow .clk,#bcgame .toprow .turn,#bcgame .toprow .av{flex:none}#bcgame .pname small{font-size:11px}#bcgame .toprow .pbar{min-width:0}#bcgame .toprow{gap:8px}#bcgame .pbar{gap:8px}#bcback,.bcrsbtn{padding:0 10px;font-size:13px;min-height:40px}#bcgame .av{width:36px;height:36px;display:flex;align-items:center;justify-content:center}#bcgame .clk{min-width:58px;padding:6px 8px}
 .bcrow{order:5;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:6px 10px;margin-top:6px}
@@ -553,7 +553,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v97</div>
+  <div id="ver" aria-hidden="true">v98</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -6201,6 +6201,18 @@ KUL.lobby();
 (async()=>{const u=await window.claude?.use?.('user');if(u){try{const id=await u.id();if(id)me.id=id}catch(e){}}
   db=await window.claude?.use?.('db')||null;if(!db){renderList();$('kucreate').disabled=true;$('kujoin').disabled=true;return}
   db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('kulobby').hidden)renderList()},()=>{$('kugames').innerHTML='<p class="muted">Impossible de charger les parties.</p>'})})();
+}
+</script>
+<script>
+{// Abandonner : le même drapeau en haut à droite dans tous les jeux, avec la même question que dans Bascule
+const d=document.createElement('div');d.className='bcask';d.id='abask';d.hidden=true;d.innerHTML='<div class="bcaskin"><b>Êtes-vous sûr ?</b><span>Tu vas abandonner la partie.</span><div><button data-ab="no">Non</button><button class="go" data-ab="yes">Oui, j\'abandonne</button></div></div>';document.body.append(d);let cur=null;
+const ferme=()=>{d.hidden=true;cur=null};
+for(const m of document.querySelectorAll('.gview')){const rs=m.querySelector('.resign'),t=m.querySelector('.toprow');if(!rs||!t||m.id==='bcgame')continue;
+  const b=document.getElementById('bcrsBtn').cloneNode(true);b.id=rs.id+'Btn';b.hidden=true;t.append(b);
+  const maj=()=>{b.hidden=!rs.firstElementChild;if(b.hidden&&cur===rs)ferme()};new MutationObserver(maj).observe(rs,{childList:true});maj();
+  b.onclick=()=>{if(rs.firstElementChild){cur=rs;d.hidden=false}}}
+d.addEventListener('click',e=>{const a=e.target.dataset.ab;if(a==='yes'&&cur){const rs=cur;ferme();rs.querySelector('[data-r=ask]')?.click();rs.querySelector('[data-r=yes]')?.click()}else if(a==='no'||e.target===d)ferme()});
+const og=APP.go.bind(APP);APP.go=function(v){ferme();return og(v)};
 }
 </script>
 <script>addEventListener('load',()=>setTimeout(()=>{try{APP.raster()}catch(e){}},250))</script>
