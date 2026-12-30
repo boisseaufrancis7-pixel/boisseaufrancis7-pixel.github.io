@@ -418,6 +418,8 @@ body.bascule input,body.bascule .code{background:#2a1019}
 .bcot{display:flex;flex-direction:column;gap:2px}.bcot span{display:inline-flex;align-items:center;gap:2px}.bcot i{font-style:normal;font-weight:700}
 .bcoppR{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.bcoppR .lvsel{width:var(--bccw,66px);margin:0;padding:5px 1px 5px 5px;font-size:12px}.bcoppR .clk{min-width:0;padding:5px 8px}
 #bcgame .stage{padding-top:var(--bctop,0px)}#bcgame.bcnarrow .bcL #bcback{padding:7px 6px;font-size:12.5px}#bcgame.bcnarrow .bcoppR .lvsel{font-size:11px;padding:4px 0 4px 4px}#bcgame.bcnarrow .bcnm{font-size:10.5px}#bcgame.bctiny .bcL #bcback{padding:6px 3px;font-size:11.5px;letter-spacing:-.2px}#bcgame.bctiny .bcoppR .lvsel{appearance:none;-webkit-appearance:none;background-image:none;text-align:center;padding:4px 0;font-size:11px}#bcgame.bctiny .bcnm{font-size:10px}#bcgame.bctiny .bcoppR .clk{padding:4px 5px;font-size:15px}#bcgame.bctiny .bcrsbtn{width:38px}
+/* l'écran est rempli : le vide du bas est réparti autour du plateau */.sp{flex:none;height:calc(var(--v,0px)*var(--k))}
+.gview.plein .side>.pbar .av{width:46px!important;height:46px!important;min-width:46px}.gview.plein .side>.pbar .nmt,.gview.plein .side>.pbar .pname b{font-size:20px}.gview.plein .side>.pbar .pname small{font-size:15px}.gview.plein .side>.pbar .turn{font-size:16px;padding:8px 14px}.gview.plein .dock{padding-top:10px;padding-bottom:10px;min-height:112px!important}#wgame.plein .dock{min-height:142px!important;flex-wrap:wrap;align-content:center}#wgame.plein .dock .status{flex:1 1 100%}#wgame.plein .dock .acts{flex:1 1 100%}#wgame.plein .dock .acts button{width:100%;min-height:42px}#ctgame.rempli:not(.plein) .dock{min-height:104px}.gview.plein .dock .msg b{font-size:18px;line-height:1.2}.gview.plein .dock .msg span{font-size:15px;line-height:1.3}.gview.plein .dock button{font-size:15px;padding-left:12px;padding-right:12px}
 #abask .bcaskin button{white-space:nowrap;padding:0 8px;font-size:15px!important}#abask .bcaskin button.go{flex:1.8}.gview .resign{display:none}.gview .toprow>.pbar{min-width:0}@media (max-width:480px){.gview:not(#bcgame) .toprow{gap:6px}.gview:not(#bcgame) .toprow>[id$=back]{padding:0 7px;font-size:12.5px;flex:none}.gview:not(#bcgame) .toprow>.bcrsbtn{width:36px}.gview:not(#bcgame) .toprow>.pbar{gap:6px}.gview:not(#bcgame) .toprow .av{width:32px;height:34px;flex:none}.gview:not(#bcgame) .toprow .pname{flex:1;min-width:0}.gview:not(#bcgame) .toprow .nmrow{gap:4px}.gview:not(#bcgame) .toprow .clk{min-width:0;padding:6px;font-size:15px;flex:none}.gview:not(#bcgame) .toprow .turn{padding-left:7px;padding-right:7px;font-size:12px;flex:none}.gview:not(#bcgame) .toprow .lvsel{max-width:100%;font-size:12px;padding-left:7px;padding-right:18px;background-position:right 6px center;margin-top:3px}.gview:not(#bcgame) .toprow .turn:has(~ .clk){display:none}#kugame .toprow .kupt{font-size:11px;gap:1px;flex-direction:column;align-items:center;line-height:1}#kugame .toprow .kupt b{font-size:19px}#kugame.gview.gview .toprow .lvsel{font-size:11.5px;padding-left:2px;padding-right:13px;background-position:right 2px center}}.bcrsbtn{flex:none;width:40px;padding:0!important;display:flex;align-items:center;justify-content:center}.bcrsbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bcask{position:fixed;inset:0;z-index:50;background:rgba(10,3,6,.55);display:flex;align-items:center;justify-content:center;padding:20px}.bcaskin{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:300px;width:100%;display:grid;gap:8px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}.bcaskin b{font-size:18px}.bcaskin span{opacity:.8;font-size:14px}.bcaskin div{display:flex;gap:8px;margin-top:6px}.bcaskin div button{flex:1}.bcrsb{min-height:34px;padding:0 10px;font-size:12px;background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--mute);box-shadow:none}.bcrsq{display:flex;align-items:center;gap:6px}.bcrsq small{font-weight:700}.bcrsq button{min-height:34px;padding:0 10px;font-size:12.5px}
 #bcgame .rc{font-size:11px;flex:none}#bcgame .pname{min-width:0;flex:1;overflow:hidden}#bcgame .pname .lvsel{max-width:100%}#bcgame .toprow .clk,#bcgame .toprow .turn,#bcgame .toprow .av{flex:none}#bcgame .pname small{font-size:11px}#bcgame .toprow .pbar{min-width:0}#bcgame .toprow{gap:8px}#bcgame .pbar{gap:8px}#bcback,.bcrsbtn{padding:0 10px;font-size:13px;min-height:40px}#bcgame .av{width:36px;height:36px;display:flex;align-items:center;justify-content:center}#bcgame .clk{min-width:58px;padding:6px 8px}
@@ -553,7 +555,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v98</div>
+  <div id="ver" aria-hidden="true">v99</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1712,7 +1714,7 @@ const side=()=>mode==='local'?G.turn:mode==='ai'?1:(G.p1?.id===me.id?1:G.p2?.id=
 const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn===1:G['p'+G.turn]?.id===me.id));
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 
-async function commit(n){
+async function commit(n){n=window.JOUE?window.JOUE(G,n):n;
   pendP=-1;pendC=-1;
   n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
@@ -1787,7 +1789,7 @@ $('tray').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!
 $('acts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='give'&&pendP>=0)commit(doPick(G,pendP));
   if(id==='put'&&pendC>=0)commit(doPlace(G,pendC));
-  if(id==='rematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)});
+  if(id==='rematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)});
 });
 
 /* ---------- navigation ---------- */
@@ -1817,7 +1819,7 @@ let pickLv=Math.min(7,Math.max(0,parseInt(store.get('quarto.lvl')??'2')||0));
 function drawLv(){$('aiLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 drawLv();
 $('aiLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quarto.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('quarto.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.board.some(x=>x>=0)?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('quarto.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.board.some(x=>x>=0))?g:null}catch(e){return null}}
 function drawResume(){$('resume').hidden=!savedAI()}
 $('play').onclick=()=>openAI(pickLv);
 $('resume').onclick=()=>{const g=savedAI();if(g)openAI(g.lvl|0,g)};
@@ -2037,7 +2039,7 @@ const shadow=(x,y,r=46,k=0)=>`<ellipse cx="${x+6+k*4}" cy="${y+9+k*6}" rx="${r*(
 const RK=k=>46*(1+k*.04);
 const mini=c=>`<svg viewBox="-50 -50 100 100" aria-hidden="true">${ball(c,44)}</svg>`;
 
-async function commit(n){
+async function commit(n){n=window.JOUE?window.JOUE(G,n):n;
   selA=-1;pend=-1;rem=[];n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
   G=n;render();
@@ -2172,7 +2174,7 @@ $('ybd').addEventListener('click',e=>{
 $('yacts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='yput'&&pend>=0)commit(applyMove(G,selA,pend));
   if(id==='ytake'&&rem.length)commit(applyRemove(G,rem));
-  if(id==='yrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)});
+  if(id==='yrematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)});
 });
 
 /* ---------- menu ---------- */
@@ -2182,7 +2184,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('yLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ytcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('yLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('pylos.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('pylos.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.pos.some(x=>x)?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('pylos.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.pos.some(x=>x))?g:null}catch(e){return null}}
 {const d=50,P=(X,Z,Y)=>[(X-Z)*.87,(X+Z)*.42-Y];
   const pt=a=>a.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
   const c=[[-22,-22],[222,-22],[222,222],[-22,222]].map(([X,Z])=>P(X,Z,0));
@@ -2413,7 +2415,7 @@ const pawnSvg=(c,x,y)=>{const b=y+13,L=c===1;const edge=L?'#5e3a14':'#140700',to
 const miniPawn=c=>`<svg viewBox="-26 -42 52 62" aria-hidden="true">${pawnSvg(c,0,0)}</svg>`;
 const wallRect=(r,c,o,cls='',extra='')=>{const x=o==='h'?c*50:c*50+40,y=o==='h'?r*50+40:r*50,w=o==='h'?90:10,h=o==='h'?10:90;return`<g class="${cls}" ${extra}><rect x="${x+2}" y="${y+3}" width="${w}" height="${h}" rx="3" fill="rgba(0,0,0,.35)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><rect x="${x+1.5}" y="${y+1.5}" width="${o==='h'?w-3:3}" height="${o==='h'?3:h-3}" rx="1.5" fill="rgba(255,255,255,.25)"/></g>`};
 
-async function commit(n){pend=null;selW=-1;n=clockify(G,n);
+async function commit(n){n=window.JOUE?window.JOUE(G,n):n;pend=null;selW=-1;n=clockify(G,n);
   if(mode!=='online'){G=n;if(G.status==='playing')tool='p';render();maybeAI();return}
   G=n;tool='p';render();
   db.doc('quoridor/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));}
@@ -2566,7 +2568,7 @@ $('rctl').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');i
 $('racts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='rok'&&pend&&pend.ok){if(pend.t==='w')commit(act(G,{t:'w',r:pend.r,c:pend.c,o:pend.o}));else commit(act(G,{t:'m',i:selW,r:pend.r,c:pend.c,o:pend.o}))}
   if(id==='rend')commit(act(G,{t:'end'}));
-  if(id==='rrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+  if(id==='rrematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 
 /* ---------- menu ---------- */
 let pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0));(window.__tcDraw=window.__tcDraw||[]).push(()=>drawTc());const tcv=()=>window.__tcF!=null?TC[window.__tcF]:TC[pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??'0')||0))];
@@ -2575,7 +2577,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('rLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('rtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('rLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quoridor.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('quoridor.ai')||'null');return g&&valid(g)&&g.status==='playing'&&(g.wl.length||g.pa[1][0]!==8||g.pa[2][0]!==0)?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('quoridor.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||(g.wl.length||g.pa[1][0]!==8||g.pa[2][0]!==0))?g:null}catch(e){return null}}
 // logo : tout le plateau vu de biais, partie en cours
 {const T=.66,P=(X,Z,Y=0)=>{const k=1-(480-Z)/520*.2;return[(X-220)*k,Z*T*k-Y*k,k]};
  const poly=pts=>pts.map(([X,Z,Y])=>P(X,Z,Y).slice(0,2).map(v=>v.toFixed(1)).join(',')).join(' ');
@@ -2742,7 +2744,7 @@ function cube(x,y,v,cls='',extra=''){
 <rect x="${x}" y="${y}" width="84" height="84" rx="13" fill="url(#gCube)"/><rect x="${x+1.5}" y="${y+1.5}" width="81" height="81" rx="12" fill="none" stroke="rgba(255,250,235,.45)" stroke-width="2"/>${sym(v,x+42,y+42)}</g>`}
 const miniCube=v=>`<svg viewBox="-4 -4 96 104" aria-hidden="true">${cube(0,0,v)}</svg>`;
 
-async function commit(n){sel=-1;n=clockify(G,n);
+async function commit(n){n=window.JOUE?window.JOUE(G,n):n;sel=-1;n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
   G=n;render();
   db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
@@ -2816,7 +2818,7 @@ $('xbd').addEventListener('click',e=>{if(!myTurn()||busy)return;
   const c=e.target.closest('[data-i]');if(!c)return;const i=+c.dataset.i;
   if(c.dataset.no){const st=$('xstatus').querySelector('span');if(st)st.textContent=isBorder(i)?'Ce cube est à l\'adversaire : prends-en un autre.':'Prends un cube sur le bord du plateau.';return}
   sel=sel===i?-1:i;render()});
-$('xacts').addEventListener('click',e=>{if(e.target.id==='xrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+$('xacts').addEventListener('click',e=>{if(e.target.id==='xrematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 $('xrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
@@ -2828,7 +2830,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('xLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('xtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('xLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quixo.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('quixo.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('quixo.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>0)?g:null}catch(e){return null}}
 // logo : plateau rond vu de biais
 {const T=.62,P=(X,Z,Y=0)=>{const k=1-(470-Z)/520*.18;return[(X-226)*k,Z*T*k-Y*k]};
  const pt=a=>a.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ');
@@ -3007,7 +3009,7 @@ function star(p,cx,cy,s=1,extra=''){const L=p===1,R=40*s,r=18*s;
 ${facets}<polygon points="${starPts(cx,cy,R,r)}" fill="none" stroke="${L?'#9a6a34':'#120600'}" stroke-width="${1.4*s}" stroke-linejoin="round"/></g>`}
 const miniStar=p=>`<svg viewBox="-46 -46 92 98" aria-hidden="true">${star(p,0,0)}</svg>`;
 
-async function commit(n){sel=-1;pend=-1;n=clockify(G,n);
+async function commit(n){n=window.JOUE?window.JOUE(G,n):n;sel=-1;pend=-1;n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
   G=n;render();
   db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
@@ -3088,7 +3090,7 @@ $('kbd').addEventListener('click',e=>{if(!myTurn()||busy)return;const p=G.turn;
   sel=-1;if(pend===i){commit(apply(G,{place:i}));return}pend=i;render()});
 $('kacts').addEventListener('click',e=>{const id=e.target.id;
   if(id==='kput'&&pend>=0)commit(apply(G,{place:pend}));
-  if(id==='krematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+  if(id==='krematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 $('krs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -3100,7 +3102,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('kLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ktcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('kLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qomet.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('qomet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('qomet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>0)?g:null}catch(e){return null}}
 // logo : plateau vu de biais avec quelques étoiles
 {const T=.62,P=(X,Z,Y=0)=>{const k=1-(470-Z)/540*.18;return[(X-200)*k,Z*T*k-Y*k,k]};
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
@@ -3261,7 +3263,7 @@ function qpiece(p,s,cls=''){const L=p===1;const c=L?{f:'#f6dcaa',s:'#d9ac68',e:'
   else g+=`<path d="M30 16L52 70A22 7.5 0 0 1 8 70Z" fill="${c.s}" stroke="${c.e}" stroke-width="1"/><path d="M30 16L18 73A22 7.5 0 0 0 30 77.5Z" fill="${c.f}" opacity=".85"/><path d="M30 16L24 40" stroke="${c.h}" stroke-width="2" opacity=".6"/>`;
   return `<svg viewBox="0 0 60 84" class="${cls}" aria-hidden="true">${g}</svg>`}
 
-async function commit(n){pick=-1;n=clockify(G,n);
+async function commit(n){n=window.JOUE?window.JOUE(G,n):n;pick=-1;n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
   G=n;render();
   db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
@@ -3319,7 +3321,7 @@ $('nboard').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if
   if(pick<0){const st=$('nstatus').querySelector('span');if(st)st.textContent='Choisis d\'abord une forme en bas.';return}
   if(!legal(G.b,G.hand,G.turn,pick,i)){const st=$('nstatus').querySelector('span');if(st)st.textContent=G.b[i]?'Cette case est prise.':'Interdit : l\'adversaire a déjà cette forme dans la ligne, la colonne ou la zone.';return}
   commit(apply(G,{s:pick,i}))});
-$('nacts').addEventListener('click',e=>{if(e.target.id==='nrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+$('nacts').addEventListener('click',e=>{if(e.target.id==='nrematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 $('nrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -3331,7 +3333,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('nLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('ntcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('nLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('quantik.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('quantik.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.b.some(x=>x)?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('quantik.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.b.some(x=>x))?g:null}catch(e){return null}}
 // logo : plateau 4 zones vu de biais, avec les 4 formes
 {const T=.62,P=(X,Z,Y=0)=>{const k=1-(440-Z)/500*.18;return[(X-200)*k,Z*T*k-Y*k,k]};
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
@@ -3513,7 +3515,7 @@ function peb(c,x,y,s=1,v=0,shadow=true){const d=BLOB[v%6];return `<g transform="
 const OFF=n=>n>1?Math.min(9.5,58/(n-1)):0;
 function stackSvg(st,x,y,h=58,seed=0,dropTop=false){const n=st.length;if(!n)return'';const off=n>1?Math.min(9.5,h/(n-1)):0;let g='';for(let k=0;k<n;k++){const one=peb(st[k],x,y-k*off,1,seed+k*5+(st.charCodeAt(k)),k===0);g+=dropTop&&k===n-1?`<g class="wdrop">${one}</g>`:one}return g}
 
-function commit(n){pend=null;n=clockify(G,n);
+function commit(n){n=window.JOUE?window.JOUE(G,n):n;pend=null;n=clockify(G,n);
   G=n;render();
   if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
   else maybeAI()}
@@ -3598,7 +3600,7 @@ let dragging=false;
 $('wbd').addEventListener('pointerdown',e=>{if(!myTurn())return;dragging=true;try{$('wbd').setPointerCapture(e.pointerId)}catch(_){}act(hitCell(e))});
 $('wbd').addEventListener('pointermove',e=>{if(!dragging||!pend||!pend.hand.length)return;const i=hitCell(e);if(i>=0&&targets().has(i))act(i)});
 addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
-$('wacts').addEventListener('click',e=>{if(e.target.id==='wundo'){pend=null;render()}else if(e.target.id==='wrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+$('wacts').addEventListener('click',e=>{if(e.target.id==='wundo'){pend=null;render()}else if(e.target.id==='wrematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 $('wrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);clearTimeout(animT);anim=null;const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -3610,7 +3612,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('wLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('wtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('wLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('qawale.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('qawale.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('qawale.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>0)?g:null}catch(e){return null}}
 // logo : plateau de biais avec des piles de galets
 {const T=.58,P=(X,Z)=>{const k=1-(440-Z)/520*.2;return[(X-200)*k,Z*T*k,k]};
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
@@ -3788,7 +3790,7 @@ const col=k=>k===G.light?'clair':'foncé';
 const COL={L:{top:'#ddd1b5',side:'#a89878',edge:'#5f5440',hi:'rgba(255,255,245,.6)',trim:'rgba(150,118,66,.8)',win:'rgba(48,36,24,.8)',tile:.55},D:{top:'#3b3431',side:'#221d1a',edge:'#0c0907',hi:'rgba(255,230,200,.16)',trim:'rgba(205,166,96,.75)',win:'rgba(242,182,92,.85)',tile:.9},C:{top:'#8f9297',side:'#5b5e63',edge:'#2f3236',hi:'rgba(255,255,255,.45)',trim:'rgba(218,184,112,.9)',win:'rgba(242,190,100,.9)',tile:.6}};
 const colOf=v=>v===29?COL.C:(own(v)===G.light?COL.L:COL.D);
 
-function commit(n){sel=null;n=clockify(G,n);G=n;render();
+function commit(n){n=window.JOUE?window.JOUE(G,n):n;sel=null;n=clockify(G,n);G=n;render();
   if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
   else maybeAI()}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
@@ -3889,7 +3891,7 @@ $('cttray').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if
 function rot(){if(!sel)return;sel.o=(sel.o+1)%oriOf(sel.i,G.turn===G.light).length;clampSel();render()}
 $('ctacts').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id==='ctrot')rot();else if(id==='ctput'&&sel&&myTurn()&&legal(G,G.turn,sel))commit(apply(G,sel));
-  else if(id==='ctrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+  else if(id==='ctrematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 function hit(e){const m=$('ctbd').getScreenCTM();if(!m)return null;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const c=Math.floor(pt.x/40),r=Math.floor((pt.y+6)/40);if(r<0||r>9||c<0||c>9)return null;const v=VX(r*10+c);return[(v/10)|0,v%10]}
 let drag=null;
 $('ctbd').addEventListener('pointerdown',e=>{if(!sel||!myTurn())return;const h=hit(e);if(!h)return;const gc=ghostCells();const onG=gc.some(([r,c])=>r===h[0]&&c===h[1]);
@@ -3909,7 +3911,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('ctLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('cttcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('ctLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('cathedral.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>1?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('cathedral.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>1)?g:null}catch(e){return null}}
 // logo : la ville vue de biais
 {const T=.56,P=(X,Z)=>{const k=1-(400-Z)/480*.2;return[(X-200)*k,Z*T*k,k]};
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
@@ -4078,7 +4080,7 @@ const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn==
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 const home=(G,p)=>arr(G,p).filter(v=>v===12).length;
 
-function commit(n){sel=-1;n=clockify(G,n);G=n;render();
+function commit(n){n=window.JOUE?window.JOUE(G,n):n;sel=-1;n=clockify(G,n);G=n;render();
   if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
   else maybeAI()}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
@@ -4176,7 +4178,7 @@ $('sbd').addEventListener('pointerdown',e=>{if(e.button>0)return;sqDown={x:e.cli
 $('sbd').addEventListener('pointerup',e=>{const d=sqDown;sqDown=null;if(!d||!G||!myTurn())return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||Date.now()-d.t>900)return;
   const k=sqPick(e);if(k<0)return;if(sel===k){commit(move(G,k));return}sel=k;render()});
 $('sbd').addEventListener('pointercancel',()=>{sqDown=null});
-$('sacts').addEventListener('click',e=>{if(e.target.id==='srematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+$('sacts').addEventListener('click',e=>{if(e.target.id==='srematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 $('srs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -4188,7 +4190,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('sLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('stcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('sLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('squadro.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('squadro.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>0)?g:null}catch(e){return null}}
 // logo : le vrai plateau en miniature, vu de biais
 {const W=7*S,M=34,O=-M-12,T=W+2*M+24,P=(r,c)=>[c*S+S/2,r*S+S/2];
  let f=`<rect x="${O}" y="${O}" width="${T}" height="${T}" rx="26" fill="url(#gSqFrame2)"/><rect x="${O+1}" y="${O+1}" width="${T-2}" height="${T-2}" rx="25" fill="none" stroke="rgba(255,230,190,.3)" stroke-width="2"/>
@@ -4519,7 +4521,7 @@ const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn==
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 const RN=k=>roleP(G,k)===1?'Attaquants':'Défenseurs';
 
-async function commit(n){sel=-1;n=clockify(G,n);
+async function commit(n){n=window.JOUE?window.JOUE(G,n):n;sel=-1;n=clockify(G,n);
   if(mode!=='online'){G=n;render();maybeAI();return}
   G=n;render();
   db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'))}
@@ -4601,7 +4603,7 @@ $('hfbd').addEventListener('click',e=>{if(!myTurn()||busy)return;
     say(here>=0&&(isCorner(here)||here===CEN)?'Seul le roi peut s\'arrêter sur cette case.':'Une pièce avance en ligne droite, sans sauter par-dessus les autres.');return}
   const[op,od]=near(true);if(op>=0&&od<K*.75){sel=op;render();return}
   const[xp,xd]=near(false);if(xp>=0&&xd<K*.6)say('C\'est une pièce de l\'adversaire.');});
-$('hfacts').addEventListener('click',e=>{if(e.target.id==='hfrematch'){const att=3-G.att;commit({...G,rnd:(G.rnd|0)+1,...fresh(att,G.tc||0,att)})}});
+$('hfacts').addEventListener('click',e=>{if(e.target.id==='hfrematch'){const att=3-G.att;commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(att,G.tc||0,att)})}});
 $('hfrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
@@ -4616,7 +4618,7 @@ function drawSide(){$('hfside').innerHTML=[['def','Défenseurs (le roi)'],['att'
 $('hftcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('hfLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('hnefatafl.lvl',String(pickLv));drawLv()}});
 $('hfside').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){pickSide=b.dataset.s;store.set('hnefatafl.side',pickSide);drawSide()}});
-function savedAI(){try{const g=JSON.parse(store.get('hnefatafl.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('hnefatafl.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>0)?g:null}catch(e){return null}}
 $('hfLogo').innerHTML=`<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="24" fill="url(#hfOakD)"/><rect x="4" y="4" width="112" height="112" rx="24" fill="url(#hfGr)"/>
  <rect x="11" y="11" width="98" height="98" rx="18" fill="none" stroke="#1e0f05" stroke-width="1.6"/>${braid(24,17,72,true)}${braid(24,103,72,true)}
  <g transform="translate(38 98) scale(.62)">${viking('a',false,-1)}</g><g transform="translate(84 98) scale(.62)">${viking('d',true,1)}</g><g transform="translate(61 104) scale(.72)">${viking('k',true,1)}</g></svg>`;
@@ -4869,7 +4871,7 @@ const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn==
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 const WOOD=k=>k===1?'Ivoire':'Noyer';
 
-function commit(n){n=clockify(G,n);const before=G;G=n;
+function commit(n){n=window.JOUE?window.JOUE(G,n):n;n=clockify(G,n);const before=G;G=n;
   if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
   render(before);if(mode!=='online')maybeAI()}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2||ANIM)return;
@@ -4953,7 +4955,7 @@ $('bcbd').addEventListener('click',e=>{if(!myTurn()||busy||ANIM)return;const hh=
   const ks=reach(G,selB,G.left).get(r*COLS+c);if(!ks){say(`Impossible d'aller là avec ${G.left} pas ou moins.`);return}
   const okk=[...ks].filter(k=>okStep(G,selB,r,c,k));if(!okk.length){say(`Tu dois jouer tous tes pas (${G.left}) : avec ce coup, il en resterait que tu ne pourrais pas jouer.`);return}
   const k=okk.includes(G.left)?G.left:Math.max(...okk);const i0=selB;selB=-1;commit(step(G,i0,r,c,k))});
-$('bcacts').addEventListener('click',e=>{if(e.target.id==='bcrematch'){selT=selB=-1;commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0,G.var,G.sens),last:null})}});
+$('bcacts').addEventListener('click',e=>{if(e.target.id==='bcrematch'){selT=selB=-1;commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0,G.var,G.sens),last:null})}});
 $('bcrsBtn').onclick=()=>{if(G&&G.status==='playing')$('bcask').hidden=false};$('bcaskNo').onclick=()=>{$('bcask').hidden=true};
 $('bcask').addEventListener('click',e=>{if(e.target.id==='bcask')$('bcask').hidden=true});
 $('bcaskYes').addEventListener('click',()=>{$('bcask').hidden=true;if(!G||G.status!=='playing')return;
@@ -4966,7 +4968,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('bcLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('bctcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('bcLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('bascule.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('bascule.ai')||'null');return g&&valid(g)&&g.status==='playing'&&(g.ply>0||g.bs.length)?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('bascule.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||(g.ply>0||g.bs.length))?g:null}catch(e){return null}}
 $('bcLogo').innerHTML=`<svg viewBox="0 0 120 120"><defs><radialGradient id="bcSbg" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#6a2f45"/><stop offset="1" stop-color="#2e111c"/></radialGradient>
 <linearGradient id="bcSgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58a"/><stop offset=".5" stop-color="#c9963f"/><stop offset="1" stop-color="#9a6e26"/></linearGradient>
 <linearGradient id="bcSpk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e6c4"/><stop offset=".5" stop-color="#e2bf86"/><stop offset="1" stop-color="#a8793f"/></linearGradient>
@@ -5707,7 +5709,7 @@ function tick(){if(!playing())return;const t=now();G.el+=Math.max(0,Math.min(200
 function finish(w,why){if(G.status!=='playing')return;G.status='done';G.winner=w;G.reason=why;ask=false;save()}
 const start=()=>{goAt=now()+3000;last=goAt};
 const validAI=g=>{try{return!!g&&g.kind===RR.KIND&&RR.goodBoard(g.b)&&RR.goodBoard(g.o)&&RR.goodTarget(g.t)&&Array.isArray(g.sc)&&g.sc.every(m=>Array.isArray(m)&&m[0]>=0&&m[0]<25&&m[1]>=0)&&g.k>=0&&g.at>=0&&g.el>=0&&g.lvl>=0&&g.lvl<8&&TC.includes(g.tc)}catch(e){return false}};
-function savedAI(){try{const g=JSON.parse(store.get('mosaique.ai')||'null');return validAI(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('mosaique.ai')||'null');return validAI(g)&&g.status==='playing'&&!g.tc&&g.ply>0?g:null}catch(e){return null}}
 function openAI(lvl,saved){leave();mode='ai';store.set('mosaique.lvl',String(lvl));
   if(saved&&validAI(saved))G=saved;
   else{const f=RR.fresh(1,tcv());G={kind:RR.KIND,t:f.t,b:f.b0,o:f.b0.slice(),sc:RR.aiScript(f.b0,f.t,lvl).map(m=>[m.i,m.ms]),k:0,at:0,el:0,ply:0,tc:f.tc,lvl,status:'playing',winner:-1,reason:'',p1:{name:myName()},p2:{name:'Adversaire'}}}
@@ -5759,7 +5761,7 @@ function draw(full){if(!mode||$('rrgame').hidden)return;
   $('rrflag').disabled=!(live||V.phase==='out')||(mode==='online'&&!L.me);
   foot(V);
   if(mode==='ai'){window.TRN?.seen(G);window.STAT?.(RR.KIND,G,'ai',1,null)}
-  else{const d=L.doc,R=V.R;window.STAT?.(RR.KIND,R?{...d,rnd:L.rnd,status:'done',winner:R.winner}:{...d,status:d.p2?'playing':'waiting',winner:-1},'online',L.me,gid)}}
+  else{const d=L.doc,R=V.R;window.STAT?.(RR.KIND,R?{...d,rnd:L.rnd,status:'done',winner:R.winner,reason:R.reason}:{...d,status:d.p2?'playing':'waiting',winner:-1},'online',L.me,gid)}}
 function clock(V){const lim=V.tc*1000;text('rrclk',fmt(V.tc?Math.ceil((lim-V.ms)/1000)*1000:V.ms));$('rrclk').classList.toggle('low',V.tc>0&&V.phase==='play'&&lim-V.ms<20000)}
 function foot(V){const n=V.name;
   if(ask&&(V.phase==='play'||V.phase==='out')){say('Abandonner ?',n+' gagnera.',btn('yes','Oui')+btn('no','Non','no'));return}
@@ -5991,7 +5993,7 @@ const pc=$('kubd'),px=pc.getContext('2d'),couche=$('kuvol'),scene=$('kustage'),f
 let dpr=1,C=40,MX=0,MY=0,R=14,U=1,bx=0,by=0,taille=0,V=null,ver=0,vole=[],tient=null,main=null,rail=null;const MARGE=18;
 const TEINTE={1:'#fff3dc',2:'#1b1614'},railDe=s=>$(s===enBas()?'kurB':'kurA');
 function place(){// la plus grande taille qui laisse tout l'écran visible sans glisser
-  const w=$('kugame').closest('.wrap');pc.style.height='0px';pc.style.margin='0';const T=Math.floor(Math.min(scene.clientWidth,innerHeight-w.getBoundingClientRect().height-1,600));pc.style.margin=-MARGE+'px';pc.style.height=T+2*MARGE+'px';return Math.max(230,T)}
+  const w=$('kugame').closest('.wrap');window.__vide?.($('kugame'));pc.style.height='0px';pc.style.margin='0';const T=Math.floor(Math.min(scene.clientWidth,innerHeight-w.getBoundingClientRect().height-1,600));pc.style.margin=-MARGE+'px';pc.style.height=T+2*MARGE+'px';requestAnimationFrame(()=>window.__plein?.($('kugame')));return Math.max(230,T)}
 function mesure(t){dpr=Math.min(3,Math.max(2,devicePixelRatio||1));U=1/dpr;taille=place();const T=Math.floor(taille*dpr),m=MARGE*dpr;C=Math.floor(T/(Math.max(t.L,t.H)+.16));R=C*.352;MX=m+Math.round((T-t.L*C)/2);MY=m+Math.round((T-t.H*C)/2);
   pc.width=pc.height=fond.width=fond.height=T+2*m;pc.style.width=pc.style.height=T/dpr+2*MARGE+'px';for(const i of['kurA','kurB']){const r=$(i);r.width=T;r.height=Math.round(17*dpr);r.style.width=T/dpr+'px'}situe()}
 const situe=()=>{const b=pc.getBoundingClientRect(),s=scene.getBoundingClientRect();bx=b.left-s.left;by=b.top-s.top};
@@ -6122,7 +6124,7 @@ function etat(){const s=side()||1,mt=myTurn(),win=k=>mode==='local'?nm(k)+' gagn
 function annonce(){if(!G)return;if(mode==='ai')window.TRN?.seen(G);window.STAT?.('kulami',G,mode,mode==='online'?side():mode==='ai'?1:0,gid)}
 function render(){if(!G)return;barres();etat();suis();barres();etat();if(mode==='ai')store.set('kulami.ai',JSON.stringify(G));if(!V?.compte)annonce();
   const key=G.status+G.turn+G.ply;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key}
-function commit(n){note=null;n=clockify(G,n);G=n;render();
+function commit(n){n=window.JOUE?window.JOUE(G,n):n;note=null;n=clockify(G,n);G=n;render();
   if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));else maybeAI()}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;const g0=G,ok=()=>G===g0&&mode==='ai';
   aiTimer=setTimeout(async()=>{if(!ok())return;const[i]=await Promise.all([AI(G),pause(calme?50:550)]);while(ok()&&(!V||!V.pret||vole.length))await pause(40);if(!ok())return;const n=move(G,i);if(!n)return;note=null;G=clockify(G,n);render()},60)}
@@ -6135,7 +6137,7 @@ pc.addEventListener('pointermove',e=>{if(!tient||e.pointerId!==tient.id)return;i
 const lacher=e=>{if(!tient||e.pointerId!==tient.id)return;const o=tient.o,i=o.cell;tient=null;const r=!myTurn()||G.turn!==o.s||e.type==='pointercancel'||i<0?'hors':refus(G,o.s,i);
   if(!r){main=o;commit(move(G,i));if(main){revient(main);main=null}return}revient(o);if(REFUS[r]){note=REFUS[r];etat()}if(r==='autre'||r==='moi')secoue(V.pl[V.g[i]])};
 pc.addEventListener('pointerup',lacher);pc.addEventListener('pointercancel',lacher);
-$('kuacts').addEventListener('click',e=>{if(e.target.id==='kurematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+$('kuacts').addEventListener('click',e=>{if(e.target.id==='kurematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 $('kurs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;if(r!=='yes'){RS_ASK=r==='ask';etat();return}
   RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
 let tr0;addEventListener('resize',()=>{clearTimeout(tr0);tr0=setTimeout(()=>{if(!G||!V||$('kugame').hidden)return;const t=place();pc.style.height=pc.style.width;if(Math.abs(t-taille)>2){const c=V.compte;batis(true).then(()=>{if(c)render()})}},200)});
@@ -6147,7 +6149,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('kuLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('kutcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('kuLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('kulami.lvl',String(pickLv));drawLv();APP.clones()}});
-function savedAI(){try{const g=JSON.parse(store.get('kulami.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('kulami.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>0)?g:null}catch(e){return null}}
 function show(v){APP.go(v==='lobby'?'kulobby':'kugame')}
 function quitte(){clearTimeout(aiTimer);if(V?.compte)annonce();unsubG?.();unsubG=null;efface();G=null;gid=null;mode=null;note=null;RS_ASK=false;prevKey=''}
 function openAI(lvl,saved){quitte();mode='ai';store.set('kulami.lvl',String(lvl));G=saved&&valid(saved)?{...saved,since:Date.now()}:{...fresh(1,tcv()),lvl,p1:{name:myName()},p2:{name:'Adversaire'}};show('game');render();maybeAI()}
@@ -6213,6 +6215,22 @@ for(const m of document.querySelectorAll('.gview')){const rs=m.querySelector('.r
   b.onclick=()=>{if(rs.firstElementChild){cur=rs;d.hidden=false}}}
 d.addEventListener('click',e=>{const a=e.target.dataset.ab;if(a==='yes'&&cur){const rs=cur;ferme();rs.querySelector('[data-r=ask]')?.click();rs.querySelector('[data-r=yes]')?.click()}else if(a==='no'||e.target===d)ferme()});
 const og=APP.go.bind(APP);APP.go=function(v){ferme();return og(v)};
+}
+</script>
+<script>
+{// Écran rempli : la place qui reste sous le jeu est répartie autour du plateau. Fixe pendant la partie : le plateau ne bouge pas quand le message change.
+const EXT=['bcgame','rrgame'],etat=new WeakMap();
+const vide=m=>{m.classList.remove('plein','rempli');m.style.setProperty('--v','0px')};
+const libre=m=>{const w=m.closest('.wrap');return innerHeight-1-Math.ceil(w.getBoundingClientRect().bottom+scrollY)};
+const plein=m=>{const e=etat.get(m);if(!e||m.hidden)return;vide(m);e.v=0;if(getComputedStyle(m.querySelector('.side')).display!=='contents'||innerWidth>innerHeight)return;
+  let f=libre(m);if(f<14)return;m.classList.add('rempli');f=libre(m);if(f<6){m.classList.remove('rempli');return}if(f>=100){m.classList.add('plein');f=libre(m);if(f<14){m.classList.remove('plein');f=libre(m)}}if(!m.classList.contains('plein'))f*=.55;e.v=f;m.style.setProperty('--v',f+'px')};
+const cle=m=>[m.querySelector('.stage'),m.querySelector('.toprow'),m.querySelector('.side>.pbar')].map(x=>Math.round(x?.offsetHeight||0)).join()+[...m.querySelectorAll('.side>[class*=tray]')].map(x=>x.offsetHeight>0)+innerHeight+'x'+innerWidth;
+for(const m of document.querySelectorAll('.gview')){const s=m.querySelector('.side');if(!s||EXT.includes(m.id)||!s.querySelector('.dock'))continue;
+  for(const[o,k]of[[4,.13],[3,.33],[0,.07]]){const d=document.createElement('div');d.className='sp';d.style.cssText='order:'+o+';--k:'+k;s.prepend(d)}
+  {const d=document.createElement('div');d.className='sp';d.style.cssText='order:1;--k:.33';s.querySelector('.toprow').after(d)}
+  const e={v:0,c:''};etat.set(m,e);const vu=()=>{if(m.hidden){e.c='';return}const c=cle(m);if(c!==e.c){plein(m);e.c=cle(m)}else if(e.v>0){const t=libre(m);if(t<0){e.v=Math.max(0,e.v+t*1.2);m.style.setProperty('--v',e.v+'px')}}};
+  const ro=new ResizeObserver(vu);for(const x of[m,...m.querySelectorAll('.stage,.toprow,.side>.pbar,.dock,.side>[class*=tray],.side>[id]')])ro.observe(x);new MutationObserver(vu).observe(m,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>{e.c='';vu()})}
+window.__plein=m=>{const e=etat.get(m);if(e){plein(m);e.c=cle(m)}};window.__vide=vide;
 }
 </script>
 <script>addEventListener('load',()=>setTimeout(()=>{try{APP.raster()}catch(e){}},250))</script>
@@ -6297,7 +6315,7 @@ const myTurn=()=>G&&G.status==='playing'&&(mode==='local'||(mode==='ai'?G.turn==
 const nm=k=>(G['p'+k]?.name)||(mode==='local'?'Joueur '+k:'En attente…');
 const left=(G,k)=>G.res[k].reduce((a,b)=>a+b,0);
 
-function commit(n){sel=null;n=clockify(G,n);G=n;render();
+function commit(n){n=window.JOUE?window.JOUE(G,n):n;sel=null;n=clockify(G,n);G=n;render();
   if(mode==='online')db.doc('games/'+gid).set({...n,updatedAt:Date.now()}).catch(()=>toast('Le coup n\'a pas pu être envoyé. Vérifie ta connexion.'));
   else maybeAI()}
 function maybeAI(){clearTimeout(aiTimer);if(mode!=='ai'||!G||G.status!=='playing'||G.turn!==2)return;
@@ -6410,7 +6428,7 @@ $('gbbd').addEventListener('pointerup',e=>{const d=gbDown;gbDown=null;if(!d||!G|
     const t=top(G.b[i]);say(!t?'':sel.f==='r'?'Une pièce de la réserve va sur une case vide, sauf pour gober un alignement de trois.':'Ce gobelet n\'est pas plus gros que celui-là.');return}
   if(own(top(G.b[i]))===p){sel={f:'b',from:i};render()}});
 $('gbbd').addEventListener('pointercancel',()=>{gbDown=null});
-$('gbacts').addEventListener('click',e=>{if(e.target.id==='gbrematch')commit({...G,rnd:(G.rnd|0)+1,...fresh(3-(G.starter||1),G.tc||0)})});
+$('gbacts').addEventListener('click',e=>{if(e.target.id==='gbrematch')commit({...G,rnd:(G.rnd|0)+1,gav:G.winner,...fresh(3-(G.starter||1),G.tc||0)})});
 $('gbrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;
   if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}
   RS_ASK=false;clearTimeout(aiTimer);const Lz=mode==='online'?side():mode==='ai'?1:G.turn;if(!Lz)return;commit({...G,status:'done',winner:3-Lz,reason:'resign'})});
@@ -6422,7 +6440,7 @@ function drawTc(){pickTc=Math.min(3,Math.max(0,parseInt(store.get('quarto.tc')??
 function drawLv(){$('gbLv').innerHTML=LV.map((n,i)=>`<button data-l="${i}" class="${i===7?'gm':''}" aria-pressed="${i===pickLv}">${n}</button>`).join('')}
 $('gbtcs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pickTc=+b.dataset.t;store.set('quarto.tc',String(pickTc));window.__tcDraw.forEach(f=>f());APP.clones()}});
 $('gbLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){pickLv=+b.dataset.l;store.set('gobblet.lvl',String(pickLv));drawLv()}});
-function savedAI(){try{const g=JSON.parse(store.get('gobblet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&g.ply>0?g:null}catch(e){return null}}
+function savedAI(){try{const g=JSON.parse(store.get('gobblet.ai')||'null');return g&&valid(g)&&g.status==='playing'&&!g.tc&&(g.j1||g.ply>0)?g:null}catch(e){return null}}
 // logo : plateau ivoire vu de biais, avec des gobelets argent et noyer
 {const T=.58,P=(X,Z)=>{const k=1-(400-Z)/460*.2;return[(X-200)*k,Z*T*k,k]};
  const pt=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');const Q=(x0,z0,x1,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
@@ -6600,17 +6618,38 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 const add=(o,k)=>{o[k]=(o[k]||0)+1};
 const T=()=>({w:0,l:0,d:0});
 // en ligne : chaque téléphone compte pour lui-même, une fois par partie et par revanche (rien n'est marqué dans la partie partagée)
-function online(kind,G,side,gid){if(!side||!gid||!G.p1||!G.p2)return false;const key=kind+':'+gid+(G.rnd?':'+G.rnd:'');if(D.seen.includes(key))return false;
+/* Une partie compte si le joueur a joué au moins un coup. j1, j2 : dernière manche où chacun a joué.
+   Contre l'ordi, sans limite de temps, une partie quittée peut être reprise ; elle devient une défaite si on en commence une autre au même jeu.
+   Avec un temps de partie, quitter après un coup est une défaite tout de suite. D.att : la partie commencée de chaque jeu. */
+D.att=D.att||{};
+const bouge=(G,k)=>G['j'+k]===(G.rnd|0)+1;
+function compte(kind,G,mode){
+  if(kind==='mosaique'){if(mode==='ai')return G.ply>0;const p=G.winner===1?2:G.winner===2?1:0,x=p&&G['s'+p];if(!p||G.reason==='solve')return true;return !!x&&x.r===(G.rnd|0)&&String(x.b)!==(G.b0||[]).join('')}
+  if(mode==='ai')return bouge(G,1);if(mode==='local')return bouge(G,1)||bouge(G,2);
+  if(G.reason!=='resign'&&G.reason!=='time')return true;
+  return G.j1==null&&G.j2==null?(G.ply|0)>0:bouge(G,3-G.winner)}
+window.JOUE=(o,n)=>{if(!o||!n)return n;if((n.rnd|0)!==(o.rnd|0))return{...n,gav:compte(o.kind||'',o,'online')?o.winner:-1};
+  if(o.status!=='playing'||n.reason==='resign'||n.reason==='time')return n;return{...n,['j'+o.turn]:(o.rnd|0)+1}};
+function perdue(kind){const a=D.att[kind];if(!a)return;delete D.att[kind];const o=(D.ai[kind]=D.ai[kind]||{});add(o[a.lv]=o[a.lv]||T(),'l');save()}
+function suivi(kind,G){if(!G.trn&&!G.pid){G.pid=Math.random().toString(36).slice(2,10);try{localStorage.setItem(kind+'.ai',JSON.stringify(G))}catch(e){}}
+  const k=G.pid+':'+(G.rnd|0),a=D.att[kind],lv=Math.min(7,Math.max(0,G.lvl|0));if(a&&(G.trn||a.k!==k))perdue(kind);if(G.trn)return;
+  if(G.status==='done'){if(D.att[kind]){delete D.att[kind];save()}}
+  else if(compte(kind,G,'ai')&&(!D.att[kind]||D.att[kind].lv!==lv)){D.att[kind]={k,lv,tc:G.tc|0};save()}}
+const chrono=()=>{for(const g of Object.keys(D.att))if(D.att[g].tc)perdue(g)};chrono();
+{const og=APP.go.bind(APP);APP.go=function(v){if(!Object.values(APP.boards).includes(v))chrono();return og(v)}}
+function online(kind,G,side,gid){if(!side||!gid||!G.p1||!G.p2||!compte(kind,G,'online'))return false;const key=kind+':'+gid+(G.rnd?':'+G.rnd:'');if(D.seen.includes(key))return false;
   D.seen.push(key);if(D.seen.length>5000)D.seen=D.seen.slice(-5000);
   const r=G.winner===side?'w':G.winner===3-side?'l':'d';add(D.online[kind]=D.online[kind]||T(),r);
   const on=String(G['p'+(3-side)]?.name||'?').trim().slice(0,20)||'?';add(D.opp[on]=D.opp[on]||T(),r);return true}
 window.STAT=function(kind,G,mode,side,gid){try{
   if(!G||!GN[kind])return;
+  if(mode==='online'&&(G.rnd|0)>0&&[0,1,2].includes(G.gav)&&online(kind,{...G,rnd:G.rnd-1,winner:G.gav,reason:'fin'},side,gid))save();
   // partie en ligne commencée : on retient son code, au cas où elle finirait pendant que l'app est fermée
   if(mode==='online'&&G.status==='playing'&&side&&gid){D.open=D.open||{};if(D.open[gid]!==kind){D.open[gid]=kind;const k=Object.keys(D.open);if(k.length>60)delete D.open[k[0]];save()}return}
+  if(mode==='ai')suivi(kind,G);
   if(G.status!=='done')return;
   if(mode==='online'){const o=D.open&&gid in D.open;if(o)delete D.open[gid];if(online(kind,G,side,gid)||o)save();return}
-  if(G.vu)return;G.vu=1;
+  const tour=(G.rnd|0)+1;if(G.vu===tour)return;G.vu=tour;if(!compte(kind,G,mode))return;
   if(mode==='ai'){if(G.trn)return;const lv=Math.min(7,Math.max(0,G.lvl|0));const r=G.winner===1?'w':G.winner===2?'l':'d';
     const a=(D.ai[kind]=D.ai[kind]||{});add(a[lv]=a[lv]||T(),r);save();return}
   if(mode==='local'){const r=G.winner===1?'p1':G.winner===2?'p2':'d';add(D.local[kind]=D.local[kind]||{p1:0,p2:0,d:0},r);save()}
