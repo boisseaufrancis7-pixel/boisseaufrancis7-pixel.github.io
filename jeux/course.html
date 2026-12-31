@@ -64,11 +64,11 @@ function posA(a){if(a.v2==null){a.u=VOIE[a.v];a.cl=0;a.pe=0;return}const ici=sep
 /* ---------- course ---------- */
 let etat='menu',T=0,M,L,G=1,cible=0,sec=0,dernier=0,lisse=1/60,dette=0;const P=[],TR=[];// P : particules, TR : traces de pneus
 const pilote=(n,d,u)=>({n,d,u,v:0,ku:0,rot:0,vr:0,rc:0,mou:0,tb:0,pen:0,ct:0,fin:0,cote:0,chocs:0,turbos:0,inv:0,frein:0,lx:null});
-const pointe=q=>[690,765,840][cl(Math.floor(q.d/LC),0,2)]*(q.n?NV.v:1);
+const VDEP=[556,694,833],pointe=q=>NET&&O?VDEP[O.vd]+56*cl(Math.floor(q.d/LC),0,TOURS-1):[690,765,840][cl(Math.floor(q.d/LC),0,2)]*(q.n?NV.v:1);
 /* ---------- départ, et lien avec l'app ----------
    L'app donne la course à jouer (O) : contre l'ordi, ou en ligne avec NET.
    En ligne, chaque téléphone calcule la même route et le même trafic ; seule la position des deux autos voyage. */
-let NET=null,O=null,actif=false,roulant=false,bleu=0,vuT=0,pretOk,recu=null,coups=0;const pretP=new Promise(r=>pretOk=r),app=()=>parent.CRS;
+let NET=null,O=null,actif=false,roulant=false,bleu=0,vuT=0,pretOk,pretNon,recu=null,coups=0;const pretP=new Promise((r,n)=>{pretOk=r;pretNon=n}),app=()=>parent.CRS;
 const reveille=()=>{actif=true;if(!roulant){roulant=true;dernier=performance.now();requestAnimationFrame(boucle)}};
 function place(o){O=o;NET=o.net||null;bleu=NET&&o.cote===2?1:0;TOURS=o.tours;NV=NIVEAUX[o.niv];$('barre').querySelectorAll('.t').forEach(e=>e.remove());for(let i=1;i<TOURS;i++)$('barre').insertAdjacentHTML('afterbegin',`<i class="t" style="left:${100*i/TOURS}%"></i>`);
   $('pmoi').src=SP[bleu?'lui':'moi'][0];$('plui').src=SP[bleu?'moi':'lui'][0];$('n1').textContent='Toi';$('n2').textContent=o.nom||'Adversaire';
@@ -84,8 +84,8 @@ const etatMoi=()=>({g:G,T,d:M.d,u:M.u,v:M.v,w:M.cote,p:M.pen,r:M.rot,b:M.tb,m:M.
 function recoit(o){if(!NET||o.g!==G||recu&&o.T<recu.T)return;const a=recu;recu=o;recu.t=T;recu.du=a&&o.T>a.T?cl((o.u-a.u)/(o.T-a.T),-700,700):0;recu.dv=a&&o.T>a.T+.01?(o.d-a.d)/(o.T-a.T):o.v;
   if(o.c>coups){coups=o.c;if(o.h){const[i,y,x,r]=o.h,q=A[i];if(q){q.vy=y;q.vx=x;q.vr=r;q.haz=4}}copeaux(L,0,36,20,bleu?[.74,.16,.18]:[.2,.42,.7]);fumee(L,6)}}
 // l'auto de l'autre : on prolonge sa dernière position connue, et on corrige en douceur
-function suit(dt){const o=recu;if(!o){return}const age=cl(T-o.T,0,1.6),d=o.d+(o.f?0:cl(o.dv,0,1300)*age),e=d-L.d;L.v=o.v;L.fin=o.f;L.tb=o.b;L.mou=o.m;
-  if(Math.abs(e)>420)L.d=d;else L.d+=(o.f?0:cl(o.dv,0,1300)*dt)+e*(1-Math.exp(-7*dt));
+function suit(dt){const o=recu;if(!o){return}const age=cl(T-o.T,0,1.6),d=o.d+(o.f?0:cl(o.dv,0,1800)*age),e=d-L.d;L.v=o.v;L.fin=o.f;L.tb=o.b;L.mou=o.m;
+  if(Math.abs(e)>420)L.d=d;else L.d+=(o.f?0:cl(o.dv,0,1800)*dt)+e*(1-Math.exp(-7*dt));
   const au=L.u,vu=cl(o.u+o.du*Math.min(age,.16),-BORD,BORD);L.u+=(vu-L.u)*(1-Math.exp(-14*dt));L.cote=sep(L.d)>1?(o.w||Math.sign(L.u)||1):0;if(L.cote)L.u=L.cote>0?Math.max(26,L.u):Math.min(-26,L.u);
   L.pen+=(o.p-L.pen)*(1-Math.exp(-12*dt));let r=o.r-L.rot;L.rot+=r*(1-Math.exp(-14*dt));L.glisse=Math.abs((L.u-au)/dt)>330&&L.v>350;
   const perdu=T-o.t>4&&!o.f&&etat==='course';if(perdu!==suit.p){suit.p=perdu;$('fil').textContent=perdu?'La connexion de '+(O.nom||'l\'autre')+' est lente…':''}}
@@ -155,7 +155,7 @@ function pas(dt){T+=dt;for(const a of A){a.vy*=Math.exp(-2.1*dt);a.vx*=Math.exp(
   if(etat==='arrive'&&T-dit.f>1.7){etat='fin';bilan()}}
 const tps=(t,f)=>{t=Math.max(0,t);return Math.floor(t/60)+':'+(f?(Math.floor(t%60*10)/10).toFixed(1).padStart(4,'0').replace('.',','):String(Math.floor(t%60)).padStart(2,'0'))};
 /* ---------- dessin : tout passe par la carte graphique ---------- */
-const gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})||(()=>{document.querySelector('#debut p').textContent='Ton navigateur ne peut pas afficher ce jeu.'})();
+const gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})||null;if(!gl){pretNon(1);throw Error('pas de 3D')}cv.addEventListener('webglcontextlost',()=>app().perdu());
 const VS=`#version 300 es
 layout(location=0)in vec2 p;layout(location=1)in vec2 t;layout(location=2)in vec4 c;layout(location=3)in vec2 z;uniform vec4 m;uniform vec4 n;uniform vec3 k;out vec2 vt;out vec4 vc;out vec2 w;out float vz;void main(){vec2 d=p-m.xy;w=p;vt=t;vc=c;vz=z.y;float X=d.x*m.z+d.y*m.w,Y=-d.x*m.w+d.y*m.z,D=max(Y*k.x-z.x*k.y+k.z,1.);gl_Position=vec4(X*n.x*k.z,(Y*k.y+z.x*k.x)*n.y*k.z+n.z*D,0.,D);}`;
 const SAI=`uniform vec4 ce;uniform vec3 an;vec3 sai(vec2 w){float a=atan(w.y-ce.y,w.x-ce.x)+.05*sin(w.x*.0047+w.y*.003);vec3 k=exp(60.*(vec3(cos(a-an.x),cos(a-an.y),cos(a-an.z))-1.)+4.);return k/(k.x+k.y+k.z+1e-20);}`;
@@ -256,7 +256,7 @@ let lent=0,vus=0,dernierTour=0;function boucle(t){if(!actif){roulant=false;retur
   // qualité : si le téléphone peine, on dessine un peu moins fin
   if(etat==='course'){vus++;if(br>.0235)lent++;if(vus>=90){if(lent>40&&qual<2){qual++;taille()}vus=lent=0}}
   lisse+=(br-lisse)*.12;dette+=br-lisse;const c=dette*.1;dette-=c;let dt=cl(lisse+c,0,.05);if(NET&&(etat==='course'||etat==='arrive'||etat==='fin'))dt=horloge(dt);
-  if(etat==='course'||etat==='arrive'||etat==='fin'){const n=Math.max(1,Math.ceil(dt*240));for(let i=0;i<n;i++)pas(dt/n);traces(dt);if(NET)NET.envoie(etatMoi());const k=Math.floor(M.d/LC);if(k>dernierTour&&k<TOURS){dernierTour=k;dit(k===TOURS-1?'Dernier tour !':'Tour '+(k+1),1)}else if(k<0||M.d<LC*.5)dernierTour=0}else if(etat==='menu'){T+=dt;M.d+=VT*dt;L.d+=VT*dt;for(const a of A)posA(a)}
+  if(etat==='course'||etat==='arrive'||etat==='fin'){const n=Math.max(1,Math.ceil(dt*240));for(let i=0;i<n;i++)pas(dt/n);traces(dt);if(NET)NET.envoie(etatMoi());const k=Math.floor(M.d/LC);if(k>dernierTour&&k<TOURS){dernierTour=k;dit((k===TOURS-1?'Dernier tour':'Tour '+(k+1))+(NET?' : plus vite !':k===TOURS-1?' !':''),1)}else if(k<0||M.d<LC*.5)dernierTour=0}else if(etat==='menu'){T+=dt;M.d+=VT*dt;L.d+=VT*dt;for(const a of A)posA(a)}
   dessine(dt);if(etat!=='menu')tableau(t)}
 /* ---------- doigt et clavier ---------- */
 let doigt=null;const ech=()=>cam.z/J.clientWidth*1.15;function recale(){if(doigt){doigt.c=cible;doigt.x=doigt.d}}
@@ -265,6 +265,6 @@ addEventListener('pointermove',e=>{if(!doigt||e.pointerId!==doigt.id)return;cons
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(doigt?.id===e.pointerId)doigt=null});
 addEventListener('keydown',e=>{const s=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(s&&etat==='course'){cible=cl(cible+s*33,-BORD,BORD);e.preventDefault()}});
 addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-charge().then(()=>{decor();$('pmoi').src=SP.moi[0];$('plui').src=SP.lui[0];new ResizeObserver(()=>{if(J.clientWidth)taille()}).observe(J);taille();pretOk()});
+charge().then(()=>{decor();$('pmoi').src=SP.moi[0];$('plui').src=SP.lui[0];new ResizeObserver(()=>{if(J.clientWidth)taille()}).observe(J);taille();pretOk()}).catch(pretNon);
 
 </script></body></html>

@@ -411,7 +411,7 @@ body.course input,body.course .code{background:#1c1512}
 .crlogo{width:190px;filter:drop-shadow(0 5px 7px rgba(10,5,2,.55))}.crlogo img{display:block;width:100%}
 #crlobby .menu>details:not(:last-child){grid-column:1/-1}
 .tcs.crs3{grid-template-columns:repeat(3,minmax(0,1fr))}.crs3 small{display:block;font-size:12px;font-weight:400;color:#fff}
-#crgame{position:fixed;inset:0;z-index:40;background:#1c1613;display:grid;place-items:center;margin:0;padding:0;max-width:none;width:auto}#crgame[hidden]{display:none}#crgame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0}#crgame.la iframe{opacity:1}#crload{color:#ead9c0;font-size:16px}
+#crgame{position:fixed;inset:0;z-index:40;background:#1c1613;display:grid;place-items:center;margin:0;padding:0;max-width:none;width:auto}#crgame[hidden]{display:none}#crgame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0}#crgame.la iframe{opacity:1}#crload{color:#ead9c0;font-size:16px;text-align:center;line-height:1.5;padding:0 24px}
 #crsonde{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 body.bascule{--bg:#4b2232;--panel:#2e1420;--panel2:#3a1a28;--line:#6a3a4c;--mute:#f2dfe6;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 90% at 50% 25%,#5e2c40 0%,#4b2232 55%,#321520 100%);background-color:var(--bg)}
 body.bascule input,body.bascule .code{background:#2a1019}
@@ -562,7 +562,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v100</div>
+  <div id="ver" aria-hidden="true">v101</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1291,7 +1291,7 @@ details li{margin:6px 0;color:#f0e4d4}
             <label class="lbl" for="crname">Ton nom</label>
             <input id="crname" maxlength="20" placeholder="Ex. Francis" autocomplete="nicnname">
             <p class="muted" id="crinfo" style="margin:0"></p>
-            <button class="go" id="crnew">Créer une course</button>
+            <p class="lbl" style="margin:4px 0 0">Vitesse de départ</p><div class="tcs crs3" id="crvit"><button data-cv="0">Lente<small>100 km/h</small></button><button data-cv="1">Normale<small>125 km/h</small></button><button data-cv="2">Rapide<small>150 km/h</small></button></div><p class="muted" style="margin:0">Chaque tour va 10 km/h plus vite que celui d'avant.</p><button class="go" id="crnew">Créer une course</button>
             <div class="joinrow"><input id="crcode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters"><button id="crjoin">Rejoindre</button></div>
             <p class="note" id="crnote" hidden></p>
             <p class="lbl" style="margin-top:14px">Tes courses</p>
@@ -1313,6 +1313,7 @@ details li{margin:6px 0;color:#f0e4d4}
             <li>Deux fois par tour, la route se sépare. Le raccourci est plus rapide, mais il est plein de barils qui te ralentissent.</li>
             <li>Si tu dépasses la police, elle part après toi 5 secondes. Si elle te touche, tu ralentis. Sème-la en changeant de voie.</li>
             <li>En ligne, vous roulez en même temps, sur la même route et dans le même trafic. Vos deux autos peuvent se traverser : elles ne se frappent pas.</li>
+            <li>En ligne, celui qui crée la course choisit la vitesse de départ. Ensuite, chaque tour va 10 km/h plus vite.</li>
             <li>Quitter ou abandonner une course commencée compte pour une défaite.</li>
           </ul>
         </details>
@@ -6297,19 +6298,23 @@ let me={id:null},db=null,games=[],G=null,gid=null,mode=null,unsub=null,busy=fals
 {let v=store.get('quarto.id');if(!v){v='l'+Math.random().toString(36).slice(2,12);store.set('quarto.id',v)}me.id=v}
 $('crname').value=store.get('quarto.name')||'';$('crname').addEventListener('input',()=>store.set('quarto.name',$('crname').value.trim()));
 const myName=()=>$('crname').value.trim()||store.get('quarto.name')||'Joueur',pick=(k,d)=>Math.min(2,Math.max(0,parseInt(store.get(k)??d)||0));
-let pd=pick('course.dur',1),pn=pick('course.niv',1);
+let pd=pick('course.dur',1),pn=pick('course.niv',1),pv=pick('course.vit',1);const VK=['100','125','150'];
 function dessine(){document.querySelectorAll('#crdur button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cd===pd));document.querySelectorAll('#crniv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cn===pn));
+  document.querySelectorAll('#crvit button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cv===pv));
   $('crinfo').textContent='Course '+['courte','moyenne','longue'][pd]+' ('+tr(NT[pd])+'), niveau '+ND[pn].toLowerCase()+'. Tu choisis ça dans le menu.'}
 $('crdur').onclick=e=>{const b=e.target.closest('[data-cd]');if(b){pd=+b.dataset.cd;store.set('course.dur',pd);dessine();APP.clones()}};
 $('crniv').onclick=e=>{const b=e.target.closest('[data-cn]');if(b){pn=+b.dataset.cn;store.set('course.niv',pn);dessine();APP.clones()}};
+$('crvit').onclick=e=>{const b=e.target.closest('[data-cv]');if(b){pv=+b.dataset.cv;store.set('course.vit',pv);dessine()}};
 const valid=d=>!!d&&d.kind==='course'&&Number.isSafeInteger(d.g)&&[1,3,5].includes(d.tours)&&d.niv>=0&&d.niv<=2;
 const graine=()=>1+Math.floor(Math.random()*2147483000),suivante=g=>1+((Math.imul(g,1103515245)+12345)>>>1)%2147483000;
 const fresh=()=>({kind:'course',g:graine(),tours:NT[pd],niv:pn,lvl:NL[pn],status:'playing',winner:-1,reason:'',turn:1,starter:1,ply:0,rnd:0,tc:1});
+const vit=()=>[0,1,2].includes(G?.vd)?G.vd:1;
 const side=()=>mode==='ai'?1:G?.p1?.id===me.id?1:G?.p2?.id===me.id?2:0,stat=()=>window.STAT?.('course',G,mode,side(),gid);
 /* le cadre de la course : chargé une seule fois */
 let cadre=null;const sonde=document.createElement('div');sonde.id='crsonde';document.body.append(sonde);
-function course(){return cadre=cadre||new Promise((ok,no)=>{const f=document.createElement('iframe');f.title='Course dans le trafic';f.src='course.html';f.onload=()=>{const C=f.contentWindow.COURSE;if(!C){cadre=null;f.remove();no();return}C.pret.then(()=>{$('crgame').classList.add('la');ok(C)})};f.onerror=()=>{cadre=null;f.remove();no()};$('crgame').append(f)})}
-async function ouvre(fait){APP.go('crgame');$('crload').textContent='Chargement de la course…';try{const C=await course();if($('crgame').hidden)return;const s=getComputedStyle(sonde);C.marges(parseFloat(s.paddingTop)||0,parseFloat(s.paddingBottom)||0);fait(C)}catch(e){$('crload').innerHTML='La course n\'a pas pu se charger.<br><br><button id="crretour">Menu</button>';$('crretour').onclick=()=>CRS.menu()}}
+function course(){return cadre=cadre||new Promise((ok,no)=>{const f=document.createElement('iframe');f.title='Course dans le trafic';f.src='course.html';f.onload=()=>{const C=f.contentWindow.COURSE;if(!C){cadre=null;f.remove();no();return}C.pret.then(()=>{$('crgame').classList.add('la');ok(C)},()=>{cadre=null;f.remove();no()})};f.onerror=()=>{cadre=null;f.remove();no()};$('crgame').append(f)})}
+async function ouvre(fait){APP.go('crgame');$('crload').textContent='Chargement de la course…';try{const C=await course();if($('crgame').hidden)return;const s=getComputedStyle(sonde);C.marges(parseFloat(s.paddingTop)||0,parseFloat(s.paddingBottom)||0);fait(C)}catch(e){panne()}}
+function panne(){if($('crgame').hidden)return;$('crload').innerHTML='Ce téléphone n\'arrive pas à afficher la course.<br>Ferme l\'app et rouvre-la.<br><br><button class="go" id="crretour">Menu</button>';$('crretour').onclick=()=>CRS.menu()}
 function quitte(){lien?.ferme();lien=null;unsub?.();unsub=null;G=null;gid=null;mode=null;joue=montre='';cadre?.then(C=>{if(!G)C.stop()}).catch(()=>{})}
 function solo(rev){const n=rev&&G?{...G,...fresh(),tours:G.tours,niv:G.niv,lvl:G.lvl,rnd:(G.rnd|0)+1,pid:G.pid}:{...fresh(),p1:{name:myName()},p2:{name:'Adversaire'}};mode='ai';G=n;ouvre(C=>{if(G!==n)return;stat();C.lance({g:G.g,tours:G.tours,niv:G.niv})})}
 $('crplay').onclick=()=>{quitte();solo()};
@@ -6349,11 +6354,11 @@ class Lien{
 /* ---------- en ligne ---------- */
 const patch=o=>{G={...G,...o};return db.doc('games/'+gid).patch({...o,updatedAt:Date.now()}).catch(()=>{})};
 function suis(){if(!G)return;stat();const s=side(),id=gid;
-  if(G.status==='waiting'){if(montre!=='attente'){montre='attente';ouvre(C=>{if(gid===id&&G.status==='waiting')C.attente('En attente de ton adversaire','Envoie-lui ce code. Il l\'entre dans Course, En ligne.',id)})}return}
+  if(G.status==='waiting'){if(montre!=='attente'){montre='attente';ouvre(C=>{if(gid===id&&G.status==='waiting')C.attente('En attente de ton adversaire','Envoie-lui ce code. Il l\'entre dans Course, En ligne. Départ à '+VK[vit()]+' km/h.',id)})}return}
   const k=G.g+'';
   if(G.status==='playing'&&joue!==k){joue=k;montre='';if(!s){ouvre(C=>C.attente('Course en cours','Cette course est déjà complète.',''));return}
     const g=G.g,vieux=lien;if(vieux)vieux.fini=true;const l=lien=new Lien(id,s,g,vieux);if(vieux?.pc)vieux.ferme();
-    ouvre(C=>{if(lien!==l)return;C.lance({g,tours:G.tours,niv:G.niv,cote:s,nom:G['p'+(3-s)]?.name||'Adversaire',net:l})});return}
+    ouvre(C=>{if(lien!==l)return;C.lance({g,tours:G.tours,niv:G.niv,vd:vit(),cote:s,nom:G['p'+(3-s)]?.name||'Adversaire',net:l})});return}
   if(G.status==='done'){if(joue===k){if(G.reason==='resign'&&G.winner===s&&montre!=='parti'+k){montre='parti'+k;cadre?.then(C=>C.autreParti())}}
     else if(montre!=='fini'+k){montre='fini'+k;const w=G.winner===s;ouvre(C=>{C.attente(!s?'Course terminée':w?'Tu as gagné cette course':'Tu as perdu cette course','Contre '+(G['p'+(3-(s||1))]?.name||'?')+'.','')})}}}
 function openOnline(id){if(!db)return;quitte();mode='online';gid=id;ouvre(C=>{if(gid===id&&!G)C.attente('Connexion…','Un instant.','')});
@@ -6363,7 +6368,7 @@ function openOnline(id){if(!db)return;quitte();mode='online';gid=id;ouvre(C=>{if
     if(G&&((d.rnd|0)<(G.rnd|0)||(d.rnd|0)===(G.rnd|0)&&G.status==='done'&&d.status!=='done'))return;G=d;suis()})}
 async function create(){if(!db||busy)return;busy=true;$('crnew').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
   try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
-    const now=Date.now();await db.doc('games/'+code).set({...fresh(),status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});openOnline(code)}catch(e){netNote(e)}busy=false;$('crnew').disabled=false}
+    const now=Date.now();await db.doc('games/'+code).set({...fresh(),vd:pv,status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});openOnline(code)}catch(e){netNote(e)}busy=false;$('crnew').disabled=false}
 async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
   try{const ref=db.doc('games/'+code),s=await ref.get();if(!s.exists){toast('Aucune course avec ce code.');return}const d=s.data();
     if(!valid(d)){const no=()=>toast('Ce code est une partie d\'un autre jeu.');window.CHP?window.CHP.probe(code,no):no();return}
@@ -6373,7 +6378,7 @@ function netNote(e){const n=$('crnote');n.hidden=false;n.textContent=e&&/permiss
 let tt;function toast(m){const n=$('crnote');n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}
 function liste(){const el=$('crgames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">Hors ligne : le jeu en ligne revient dès que tu as internet. Tu peux quand même jouer contre l\'ordi.</p>';return}
   const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id),rows=[...open.map(g=>[g,1]),...mine.slice(0,12).map(g=>[g,0])];
-  el.innerHTML=rows.length?rows.map(([{id,d},j])=>{const s=d.p1?.id===me.id?1:2,o=d['p'+(3-s)]?.name||'?',w=d.status==='waiting',f=d.status==='done';return`<div class="g"><span class="dot ${w?'wait':f?'':'on'}"></span><div><b>${esc(j?(d.p1?.name||'Quelqu\'un')+' t\'attend':w?'En attente d\'un adversaire':'Contre '+o)}</b><small>${esc(w?'Code '+id:f?d.winner===s?'Victoire':'Défaite':'En course')}</small></div><button data-j="${j}" data-id="${esc(id)}" class="${j?'go':''}">${j?'Rejoindre':'Ouvrir'}</button></div>`}).join(''):'<p class="muted">Aucune course pour l\'instant. Crée-en une !</p>'}
+  el.innerHTML=rows.length?rows.map(([{id,d},j])=>{const s=d.p1?.id===me.id?1:2,o=d['p'+(3-s)]?.name||'?',w=d.status==='waiting',f=d.status==='done';return`<div class="g"><span class="dot ${w?'wait':f?'':'on'}"></span><div><b>${esc(j?(d.p1?.name||'Quelqu\'un')+' t\'attend':w?'En attente d\'un adversaire':'Contre '+o)}</b><small>${esc(w?'Code '+id+' · '+tr(d.tours)+' · '+VK[d.vd??1]+' km/h':f?d.winner===s?'Victoire':'Défaite':'En course')}</small></div><button data-j="${j}" data-id="${esc(id)}" class="${j?'go':''}">${j?'Rejoindre':'Ouvrir'}</button></div>`}).join(''):'<p class="muted">Aucune course pour l\'instant. Crée-en une !</p>'}
 $('crgames').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)+b.dataset.j?join(b.dataset.id):openOnline(b.dataset.id)});
 
 /* ---------- appelé par la course ---------- */
@@ -6383,6 +6388,8 @@ window.CRS={lobby(){dessine();liste();setTimeout(()=>{if(APP.cur==='course'&&!$(
   fini(g,raison){if(!G)return;const s=side(),o={status:'done',winner:g?s:3-s,reason:raison?'resign':'fin'};if(mode==='ai'){Object.assign(G,o);stat();return}if(!s)return;
     if(g||raison){montre='parti'+G.g;patch(o);stat()}else{const r=G.g;setTimeout(()=>{if(G&&G.g===r&&G.status!=='done'){patch(o);stat()}},6000)}},
   revanche(){if(!G)return;if(mode==='ai'){solo(true);return}if(!side())return;const n={g:suivante(G.g),rnd:(G.rnd|0)+1,status:'playing',winner:-1,reason:''},v=window.JOUE?window.JOUE(G,{...G,...n}):n;if(v.gav!=null)n.gav=v.gav;patch(n);suis()},
+  // la puce graphique a lâché (rare, après une longue pause) : on repart d'un cadre neuf
+  perdu(){cadre=null;$('crgame').classList.remove('la');$('crgame').querySelector('iframe')?.remove();panne()},
   menu(){if(G&&G.status==='playing'&&mode==='online'&&side()&&joue&&G['j'+side()]===(G.rnd|0)+1)patch({status:'done',winner:3-side(),reason:'resign'});quitte();APP.go('crlobby')}};
 dessine();
 (async()=>{const u=await window.claude?.use?.('user');if(u)try{const id=await u.id();if(id)me.id=id}catch(e){}db=await window.claude?.use?.('db')||null;if(!db){$('crnew').disabled=$('crjoin').disabled=true;liste();return}
