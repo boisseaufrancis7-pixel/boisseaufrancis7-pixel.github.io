@@ -72,7 +72,7 @@ let NET=null,O=null,actif=false,roulant=false,bleu=0,vuT=0,pretOk,pretNon,recu=n
 const reveille=()=>{actif=true;if(!roulant){roulant=true;dernier=performance.now();requestAnimationFrame(boucle)}};
 function place(o){O=o;NET=o.net||null;bleu=NET&&o.cote===2?1:0;TOURS=o.tours;NV=NIVEAUX[o.niv];$('barre').querySelectorAll('.t').forEach(e=>e.remove());for(let i=1;i<TOURS;i++)$('barre').insertAdjacentHTML('afterbegin',`<i class="t" style="left:${100*i/TOURS}%"></i>`);
   $('pmoi').src=SP[bleu?'lui':'moi'][0];$('plui').src=SP[bleu?'moi':'lui'][0];$('n1').textContent='Toi';$('n2').textContent=o.nom||'Adversaire';
-  G=o.g;monde(G);T=0;M=pilote(0,-70,bleu?36:-36);L=pilote(1,-70,bleu?-36:36);cible=M.u;L.r=alea(G^77);L.but=36;L.vu=36;L.vis=null;P.length=TR.length=0;sec=0;coups=0;recu=null;vuT=0;dernierTour=0;for(const b of BAR)b.t=0;for(const a of A)posA(a);cam.pret=0;doigt=null;
+  G=o.g;monde(G);T=0;M=pilote(0,-70,bleu?36:-36);L=pilote(1,-70,bleu?-36:36);cible=M.u;L.r=alea(G^77);L.but=36;L.vu=36;L.vis=null;P.length=TR.length=0;sec=0;coups=0;recu=null;HM=[];HL=[];ages=[];ret=.12;vm=0;choc=0;vuT=0;dernierTour=0;for(const b of BAR)b.t=0;for(const a of A)posA(a);cam.pret=0;doigt=null;
   $('fin').hidden=$('dem').hidden=$('pol').hidden=$('attente').hidden=true;$('haut').hidden=false;$('drap').hidden=false;$('fil').textContent='';etat='compte';reveille()}
 const jusqua=t=>new Promise(r=>{const v=()=>{const d=t-NET.heure();d<=0?r():setTimeout(v,Math.min(d,200))};v()});
 async function compte(){const o=O;if(NET){$('fil').textContent='On attend '+(o.nom||'l\'autre')+'…';await NET.depart;if(O!==o)return;$('fil').textContent=''}
@@ -80,14 +80,27 @@ async function compte(){const o=O;if(NET){$('fil').textContent='On attend '+(o.n
   if(NET)await jusqua(NET.t0);if(O!==o||etat!=='compte')return;dit('Go !');etat='course';app().parti()}
 // en ligne : l'horloge de la course suit l'heure du serveur, la même pour les deux
 function horloge(dt){const e=(NET.heure()-NET.t0)/1000-T-dt;if(e>.4){let k=Math.min(e,20);while(k>0){pas(1/120);k-=1/120}return dt}return Math.max(0,dt+cl(e*.08,-.006,.006))}
-const etatMoi=()=>({g:G,T,d:M.d,u:M.u,v:M.v,w:M.cote,p:M.pen,r:M.rot,b:M.tb,m:M.mou,f:M.fin,c:M.chocs,h:M.hit||null});
-function recoit(o){if(!NET||o.g!==G||recu&&o.T<recu.T)return;const a=recu;recu=o;recu.t=T;recu.du=a&&o.T>a.T?cl((o.u-a.u)/(o.T-a.T),-700,700):0;recu.dv=a&&o.T>a.T+.01?(o.d-a.d)/(o.T-a.T):o.v;
-  if(o.c>coups){coups=o.c;if(o.h){const[i,y,x,r]=o.h,q=A[i];if(q){q.vy=y;q.vx=x;q.vr=r;q.haz=4}}copeaux(L,0,36,20,bleu?[.74,.16,.18]:[.2,.42,.7]);fumee(L,6)}}
-// l'auto de l'autre : on prolonge sa dernière position connue, et on corrige en douceur
-function suit(dt){const o=recu;if(!o){return}const age=cl(T-o.T,0,1.6),d=o.d+(o.f?0:cl(o.dv,0,1800)*age),e=d-L.d;L.v=o.v;L.fin=o.f;L.tb=o.b;L.mou=o.m;
-  if(Math.abs(e)>420)L.d=d;else L.d+=(o.f?0:cl(o.dv,0,1800)*dt)+e*(1-Math.exp(-7*dt));
-  const au=L.u,vu=cl(o.u+o.du*Math.min(age,.16),-BORD,BORD);L.u+=(vu-L.u)*(1-Math.exp(-14*dt));L.cote=sep(L.d)>1?(o.w||Math.sign(L.u)||1):0;if(L.cote)L.u=L.cote>0?Math.max(26,L.u):Math.min(-26,L.u);
-  L.pen+=(o.p-L.pen)*(1-Math.exp(-12*dt));let r=o.r-L.rot;L.rot+=r*(1-Math.exp(-14*dt));L.glisse=Math.abs((L.u-au)/dt)>330&&L.v>350;
+/* Chacun envoie sa position, et aussi son trajet récent (HM) : un message perdu ou en retard ne laisse pas de trou. */
+let HM=[],HL=[],ret=.12,ages=[],vm=0,avH=0;const ar=(x,k)=>Math.round(x*k)/k;
+const etatMoi=()=>{const l=HM[HM.length-1];if(!l||T-l[0]>=.05||M.fin&&!l[7]){HM.push([ar(T,1e3),ar(M.d,10),ar(M.u,10),M.cote,ar(M.pen,100),ar(M.rot,100),M.tb>0?1:0,M.fin?1:0]);while(HM.length>40)HM.shift()}
+  return{g:G,T,d:M.d,u:M.u,v:M.v,w:M.cote,p:M.pen,r:M.rot,b:M.tb,m:M.mou,f:M.fin,c:M.chocs,h:M.hit||null,q:HM.slice(NET.ouvert()?-5:-36)}};
+function recoit(o){if(!NET||o.g!==G)return;const n=!recu||o.T>=recu.T;
+  // le trajet reçu complète celui qu'on a déjà
+  const q=(o.q||[]).concat([[o.T,o.d,o.u,o.w,o.p,o.r,o.b>0?1:0,o.f?1:0]]);for(const e of q){let i=HL.length;while(i&&HL[i-1][0]>e[0]+.004)i--;if(i&&Math.abs(HL[i-1][0]-e[0])<=.004)continue;HL.splice(i,0,e)}while(HL.length>160)HL.shift();
+  if(!n)return;if(!recu||o.T>recu.T){ages.push(T-(recu?recu.T:o.T));if(ages.length>14)ages.shift()}recu=o;recu.t=T;
+  if(o.c>coups){coups=o.c;if(o.h){const[i,y,x,r]=o.h,q=A[i];if(q){q.vy=y;q.vx=x;q.vr=r;q.haz=4}}choc=o.T}}
+let choc=0;const melange=(a,b,k)=>a+(b-a)*k;
+/* L'auto de l'autre : on rejoue son vrai trajet avec un petit retard, juste assez pour ne jamais manquer de données.
+   On l'avance ensuite de la distance parcourue pendant ce retard, pour que sa place dans la course reste juste. */
+function suit(dt){const o=recu;if(!o||!HL.length)return;const a_=ages.slice().sort((a,b)=>a-b),but=cl((a_[Math.floor(a_.length*(NET.ouvert()?.72:.93))]||.1)+.025,.07,1.7);ret+=cl(but-ret,-.05*dt,.35*dt);if(T<3&&ret<but)ret=but;
+  const t=T-ret;let i=HL.length;while(i&&HL[i-1][0]>t)i--;const a=HL[Math.max(0,i-1)],b=HL[Math.min(HL.length-1,i)],k=b[0]>a[0]?cl((t-a[0])/(b[0]-a[0]),0,1):0;
+  const vb=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):vm,trou=Math.max(0,t-HL[HL.length-1][0]);if(!vm)vm=vb||o.v;if(!trou)vm+=(cl(vb,0,1800)-vm)*(1-Math.exp(-dt*(ret>.4?4:5)));if(o.f&&trou)vm*=Math.exp(-dt*1.2);
+  // longueur : trajet réel + avance, sans jamais sauter
+  const d=melange(a[1],b[1],k)+Math.min(trou,1.2)*vm+(o.f?0:vm*ret),e=d-L.d;if(Math.abs(e)>1500)L.d=d;else L.d+=Math.max(0,vm+cl(e*(ret>.4?3.2:5),-vm*.45,Math.max(260,vm*.45)))*dt;
+  L.v=o.v;L.fin=o.f;L.tb=b[6]?.2:0;L.mou=o.m;const au=L.u,f=(x,g)=>1-Math.exp(-dt*x),cu=melange(a[2],b[2],k);
+  L.vu_=(L.vu_??L.u);L.vu_+=(cu-L.vu_)*f(26);let u=L.vu_;const s=sep(L.d)>1;L.cote=s?(L.cote||a[3]||Math.sign(u)||1):0;if(L.cote)u=L.cote>0?Math.max(26,u):Math.min(-26,u);const g=(u-L.u)*f(30);L.u+=cl(g,-900*dt,900*dt);
+  L.pen+=(melange(a[4],b[4],k)-L.pen)*f(16);L.rot+=(melange(a[5],b[5],k)-L.rot)*f(18);L.glisse=Math.abs((L.u-au)/dt)>330&&L.v>350;
+  if(choc&&t>=choc){choc=0;copeaux(L,0,36,20,bleu?[.74,.16,.18]:[.2,.42,.7]);fumee(L,6)}
   const perdu=T-o.t>4&&!o.f&&etat==='course';if(perdu!==suit.p){suit.p=perdu;$('fil').textContent=perdu?'La connexion de '+(O.nom||'l\'autre')+' est lente…':''}}
 function bilan(raison){$('drap').hidden=$('dem').hidden=$('pol').hidden=true;$('fil').textContent='';const f=NET?L.fin:L.fin||T+(LC*TOURS-L.d)/740,g=raison?raison==='lui':NET?!L.fin||M.fin<=L.fin:M.fin<=f;
   $('ft').textContent=raison==='moi'?'Tu as abandonné':raison==='lui'?'Tu gagnes !':g?'Tu gagnes !':'Tu perds';const t=x=>x?tps(x,1):'—';$('f1').textContent=t(M.fin);$('f2').textContent=raison?t(L.fin):NET&&!f?'en course…':t(f);
