@@ -407,8 +407,9 @@ body.kulami input,body.kulami .code{background:#0f1e1b}
 #kugame .dock{border-radius:12px;min-height:72px}#kugame .toprow{gap:8px}#kugame .pbar{gap:8px;padding:3px 0}#kuback{padding:0 10px;font-size:13px}#kugame .av{width:34px;height:36px;flex:none;background:none;box-shadow:none;border:0}#kugame .av svg{width:100%;height:100%}#kugame .clk{min-width:54px;padding:6px 7px;flex:none}#kugame .turn{flex:none}
 #kugame .pname{flex:1;min-width:0}.kupt{flex:none;display:flex;align-items:baseline;gap:3px;font-size:12px;color:var(--mute)}.kupt b{font-size:22px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
 body.duel{--bg:#322a2e;--panel:#1f191c;--panel2:#2f262a;--line:#62525a;--mute:#ddd0d2;background:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 80% at 50% 38%,#574249 0%,#322a2e 58%,#1b1618 100%);background-color:var(--bg)}
+body.duel input,body.duel .code{background:#151012}
 .duteam{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.duteam img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;filter:brightness(1.12)}
-#dulobby .menu{grid-template-rows:minmax(0,1fr) auto}#dulobby .menu>details{min-height:84px}#dulobby .menu>details>summary{height:84px}
+#dulobby .menu>details:not(:last-child){grid-column:1/-1}
 .dulogo{width:158px;filter:drop-shadow(0 5px 7px rgba(5,2,2,.6))}.dulogo img{display:block;width:100%}
 #dugame{position:fixed;inset:0;z-index:40;background:#070505;display:grid;place-items:center;margin:0;padding:0;max-width:none;width:auto}#dugame[hidden]{display:none}#dugame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0}#dugame.la iframe{opacity:1}#duload{color:#ead9c0;font-size:16px;text-align:center;line-height:1.5;padding:0 24px}
 body.course{--bg:#41342e;--panel:#2a201b;--panel2:#3b2d26;--line:#6b574b;--mute:#e0d2c2;background:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(ellipse 120% 80% at 50% 42%,#5f4c42 0%,#41342e 60%,#2b211c 100%);background-color:var(--bg)}
@@ -567,7 +568,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v103</div>
+  <div id="ver" aria-hidden="true">v104</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -1332,18 +1333,33 @@ details li{margin:6px 0;color:#f0e4d4}
         <button class="go big kuplay" id="duplay">Jouer contre l'ordi</button>
       </section>
       <div class="menu">
-        <details class="mrow" style="grid-column:1/-1">
+<details class="mrow">
+          <summary><span class="ic">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M11.5 19c.6-3 2.4-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>
+          </span><span class="mt"><b>En ligne</b><small>Chacun son téléphone</small></span><span class="chev">›</span></summary>
+          <div class="mbody">
+            <label class="lbl" for="duname">Ton nom</label>
+            <input id="duname" maxlength="20" placeholder="Ex. Francis" autocomplete="nicnname">
+            <button class="go" id="dunew">Créer une partie</button>
+            <div class="joinrow"><input id="ducode" maxlength="4" placeholder="Code (ex. KTRB)" autocapitalize="characters"><button id="dujoin">Rejoindre</button></div>
+            <p class="note" id="dunote" hidden></p>
+            <p class="lbl" style="margin-top:14px">Tes parties</p>
+            <div class="list" id="dugames"><p class="muted">Connexion…</p></div>
+          </div>
+        </details>
+        <details class="mrow">
           <summary><span class="ic">
             <svg viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5h4.5M8.5 12h7M8.5 15.5h7"/></svg>
           </span><span class="mt"><b>Règles du jeu</b><small>En 30 secondes</small></span><span class="chev">›</span></summary>
           <ul class="mbody rules">
             <li>Tiens ton téléphone à l'horizontale. Choisis ton combattant : chacun a sa force.</li>
-            <li>Trouve l'ordi dans le labyrinthe et élimine-le. Le premier à 3 manches gagne. Le labyrinthe change à chaque manche.</li>
+            <li>Trouve l'autre dans le labyrinthe et élimine-le. Le premier à 3 manches gagne. Le labyrinthe change à chaque manche.</li>
             <li>Pouce gauche : marcher. Pousse au bout pour courir. Pouce droit : viser. Deux petits coups rapides à droite : demi-tour.</li>
             <li>Bouton rouge : attaquer. Bouton avec deux flèches : esquiver. L'autre petit bouton : te pencher, ou te coller au mur s'il y en a un proche.</li>
             <li>Tu portes 3 armes et 1 protection. Au sol, la lueur blanche est faible, la bleue est moyenne et l'orange est très puissante.</li>
             <li>Bouclier : garde le doigt dessus pour bloquer. La veste et l'armure te donnent de la vie en plus.</li>
             <li>Ta vie remonte si tu passes 5 secondes sans être touché.</li>
+            <li>En ligne, crée une partie et donne le code à ton adversaire. Chacun choisit son combattant sur son téléphone, puis touche Prêt. Le mieux est d'être sur un bon wifi.</li>
             <li>Tu peux jouer avec une manette branchée à ton téléphone.</li>
             <li>Quitter une partie commencée compte pour une défaite.</li>
           </ul>
@@ -1611,7 +1627,7 @@ window.APP={
     {const THEMECOL={quarto:'#6f4e35',pylos:'#6e2628',quoridor:'#2f5242',quixo:'#4a2c47',qomet:'#1e2a48',quantik:'#33373b',qawale:'#164a4f',cathedral:'#45472b',squadro:'#6e5418',gobblet:'#7a3a1e',hnefatafl:'#5a2a24',bascule:'#4b2232',mosaique:'#47507f',kulami:'#25403c',course:'#41342e',duel:'#322a2e'}[look]||'#6f4e35';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=THEMECOL;document.documentElement.style.backgroundColor=THEMECOL}
     for(const b of document.querySelectorAll('#dots button'))b.setAttribute('aria-current',b.dataset.g===this.cur?'true':'false');{const d=document.getElementById('dots'),c=d.querySelector('[aria-current=true]');if(c&&!d.hidden){const l=c.offsetLeft-d.clientWidth/2+c.offsetWidth/2;d.scrollTo({left:l,behavior:'smooth'})}}
     try{localStorage.setItem('app.game',this.cur)}catch(e){}
-    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby();if(this.cur==='squadro')window.SQD?.lobby();if(this.cur==='gobblet')window.GBT?.lobby();if(this.cur==='hnefatafl')window.HFT?.lobby();if(this.cur==='bascule')window.BSC?.lobby();if(this.cur==='mosaique')window.MSQ?.lobby();if(this.cur==='kulami')window.KUL?.lobby();if(this.cur==='course')window.CRS?.lobby()}},160);
+    clearTimeout(this._lt);this._lt=setTimeout(()=>{if(!document.getElementById('pager').hidden){window.__refreshLists&&window.__refreshLists();if(this.cur==='pylos')window.PYL?.lobby();if(this.cur==='quoridor')window.QRD?.lobby();if(this.cur==='quixo')window.QXO?.lobby();if(this.cur==='qomet')window.QMT?.lobby();if(this.cur==='quantik')window.QNT?.lobby();if(this.cur==='qawale')window.QWL?.lobby();if(this.cur==='cathedral')window.CTH?.lobby();if(this.cur==='squadro')window.SQD?.lobby();if(this.cur==='gobblet')window.GBT?.lobby();if(this.cur==='hnefatafl')window.HFT?.lobby();if(this.cur==='bascule')window.BSC?.lobby();if(this.cur==='mosaique')window.MSQ?.lobby();if(this.cur==='kulami')window.KUL?.lobby();if(this.cur==='course')window.CRS?.lobby();if(this.cur==='duel')window.DUL?.lobby()}},160);
   },
   home(){this.go(this.menus[this.cur])},
   raster(){const ids=['yLogo','rLogo','xLogo','kLogo','nLogo','wLogo','ctLogo','sLogo','gbLogo','hfLogo','bcLogo','rrLogo'];
@@ -6365,7 +6381,7 @@ class Lien{
     if(u&&!this.t0){this.n++;if(z-t<this.rtt){this.rtt=z-t;this.off=u-(t+z)/2}}else if(!u)this.n++}
   async tour(){while(!this.fini){const direct=this.t0&&this.ouvert()&&Date.now()-this.vu<1800;
       try{if(!direct){if(this.n>=3)this.moi.ok=1;await this.ecris();const o=await this.lis();if(this.fini)return;if(o&&o.g===this.g)await this.recu(o)}}catch(e){}
-      await new Promise(r=>setTimeout(r,direct?500:!this.t0?220:300))}}
+      await new Promise(r=>setTimeout(r,direct?500:!this.t0?220:this.lent?1100:300))}}
   async recu(o){if(o.s)this.passe(o.s);if(this.t0)return;
     try{if(!this.pc&&window.RTCPeerConnection){if(this.cote===1)await this.offre();else if(o.o)await this.repond(o.o)}
       if(this.cote===1&&o.a&&this.pc?.signalingState==='have-local-offer')await this.pc.setRemoteDescription({type:'answer',sdp:o.a})}catch(e){}
@@ -6382,6 +6398,8 @@ class Lien{
   passe(o){if(o.g!==this.g||this.fini)return;this.vu=Date.now();cadre.then(C=>C.recoit(o))}
   envoie(s){this.moi.s=s;delete this.moi.o;delete this.moi.a;const t=performance.now();if(t-this.env<33&&!s.f)return;this.env=t;if(this.ouvert())try{this.canal.send(JSON.stringify(s))}catch(e){}}
   ferme(){this.fini=true;try{this.canal?.close();this.pc?.close()}catch(e){}}}
+
+window.LIEN=Lien;
 
 /* ---------- en ligne ---------- */
 const patch=o=>{G={...G,...o};return db.doc('games/'+gid).patch({...o,updatedAt:Date.now()}).catch(()=>{})};
@@ -6430,19 +6448,66 @@ dessine();
 
 </script>
 <script>
-{// Duel (16e jeu) : combat contre l'ordi dans un labyrinthe. Le jeu lui-même est dans duel.html, ouvert dans un cadre ; ici, le menu et le résultat.
-const $=i=>document.getElementById(i),LV=[1,2,4],sonde=document.getElementById('crsonde');let G=null,cadre=null,no=0;
-const stat=()=>window.STAT?.('duel',G,'ai',1,null);
+{// Duel (16e jeu) : combat dans un labyrinthe, contre l'ordi ou en ligne. Le jeu lui-même est dans duel.html, ouvert dans un cadre ; ici, le menu, la partie en ligne et le résultat.
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),LV=[1,2,4],sonde=document.getElementById('crsonde');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let G=null,cadre=null,no=0,me={id:store.get('quarto.id')},db=null,games=[],gid=null,mode='ai',unsub=null,busy=false,lien=null,joue='',montre='',neuve=false;
+$('duname').value=store.get('quarto.name')||'';$('duname').addEventListener('input',()=>store.set('quarto.name',$('duname').value.trim()));
+const myName=()=>$('duname').value.trim()||store.get('quarto.name')||'Joueur';
+const valid=d=>!!d&&d.kind==='duel'&&Number.isSafeInteger(d.g),graine=()=>1+Math.floor(Math.random()*2147483000),suivante=g=>1+((Math.imul(g,1103515245)+12345)>>>1)%2147483000;
+const side=()=>mode==='ai'?1:G?.p1?.id===me.id?1:G?.p2?.id===me.id?2:0,stat=()=>window.STAT?.('duel',G,mode,side(),mode==='ai'?null:gid);
 function ferme(){no++;cadre?.remove();cadre=null;$('dugame').classList.remove('la')}
+function quitte(){lien?.ferme();lien=null;unsub?.();unsub=null;G=null;gid=null;mode='ai';joue=montre='';neuve=false;ferme()}
 function panne(){if($('dugame').hidden)return;ferme();$('duload').innerHTML='Ce téléphone n\'arrive pas à ouvrir Duel.<br>Vérifie ta connexion, puis réessaie.<br><br><button class="go" id="duretour">Menu</button>';$('duretour').onclick=()=>DUL.menu()}
-$('duplay').onclick=()=>{ferme();const moi=no;APP.go('dugame');$('duload').textContent=navigator.onLine?'Chargement de Duel… La première fois, c\'est un peu plus long.':'Chargement de Duel…';
-  const f=cadre=document.createElement('iframe');f.title='Duel';f.src='duel.html';f.onerror=panne;f.onload=()=>{if(moi!==no)return;const D=f.contentWindow.DUEL;if(!D)return panne();const s=getComputedStyle(sonde);D.marges(parseFloat(s.paddingTop)||0,0,parseFloat(s.paddingBottom)||0,0);$('dugame').classList.add('la')};$('dugame').append(f)};
-/* appelé par le jeu : une partie compte dès le « Go ! » ; la quitter compte pour une défaite */
-window.DUL={parti(n){G={kind:'duel',lvl:LV[n]??2,status:'playing',winner:-1,reason:'',turn:1,starter:1,ply:1,rnd:0,j1:1,tc:1};stat()},
-  fini(g,raison){if(!G||G.status==='done')return;Object.assign(G,{status:'done',winner:g?1:2,reason:raison||'fin'});stat()},
-  quitte(){this.fini(false,'resign')},menu(){this.quitte();ferme();APP.go('dulobby')}};
-}
+function ouvre(fait){ferme();const moi=no;APP.go('dugame');$('duload').textContent=navigator.onLine?'Chargement de Duel… La première fois, c\'est un peu plus long.':'Chargement de Duel…';
+  const f=cadre=document.createElement('iframe');f.title='Duel';f.src='duel.html';f.onerror=panne;f.onload=()=>{if(moi!==no)return;const D=f.contentWindow.DUEL;if(!D)return panne();const s=getComputedStyle(sonde);D.marges(parseFloat(s.paddingTop)||0,0,parseFloat(s.paddingBottom)||0,0);$('dugame').classList.add('la');if(fait)D.pret.then(()=>{if(moi===no)fait(D)})};$('dugame').append(f)}
+const jeu=()=>cadre?.contentWindow?.DUEL;
+$('duplay').onclick=()=>{quitte();ouvre()};
 
+/* ---------- en ligne ---------- le lien est le même que dans Course */
+class LienD extends window.LIEN{passe(o){if(o.g!==this.g||this.fini)return;this.vu=Date.now();jeu()?.recoit(o)}}
+const patch=o=>{G={...G,...o};return db.doc('games/'+gid).patch({...o,updatedAt:Date.now()}).catch(()=>{})};
+const nomAutre=()=>G['p'+(3-(side()||1))]?.name||'Adversaire',commence=()=>G&&G['j'+side()]===(G.rnd|0)+1;
+function suis(){const D=jeu();if(!G||!D?.relie)return;stat();const s=side();
+  if(G.status==='waiting'){if(montre!=='attente'){montre='attente';D.salon(gid,'Envoie ce code à ton adversaire. Il l\'entre dans Duel, En ligne.')}return}
+  const k=G.g+'';
+  if(G.status==='playing'&&joue!==k){joue=k;montre='';if(!s){D.salon('','Cette partie est déjà complète.');return}
+    const g=G.g,vieux=lien;if(vieux)vieux.fini=true;const l=lien=new LienD(gid,s,g,vieux);if(vieux?.pc)vieux.ferme();D.relie({g,cote:s,nom:nomAutre(),lien:l});return}
+  if(G.status==='done'){if(joue===k){if(G.reason==='resign'&&montre!=='parti'+k){montre='parti'+k;D.autreParti(G.winner===s)}}
+    else if(montre!=='fini'+k){montre='fini'+k;D.salon('',!s?'Cette partie est terminée.':(G.winner===s?'Tu as gagné cette partie':'Tu as perdu cette partie')+' contre '+nomAutre()+'.',!!s)}}}
+function openOnline(id){if(!db)return;const n=neuve;quitte();mode='online';gid=id;let un=true;ouvre(D=>{if(gid!==id)return;if(G)suis();else D.salon('','Connexion…')});
+  unsub=db.doc('games/'+id).onSnapshot(s=>{if(gid!==id)return;const d=s.exists?s.data():null;if(!valid(d)){jeu()?.salon?.('','Partie introuvable. Vérifie le code.');return}
+    if(G&&((d.rnd|0)<(G.rnd|0)||(d.rnd|0)===(G.rnd|0)&&G.status==='done'&&d.status!=='done'))return;G=d;
+    // on revient dans une partie en cours (app fermée puis rouverte) : les deux téléphones repartent ensemble, au début
+    if(un&&!n&&G.status==='playing'&&side())patch({g:suivante(G.g)});un=false;suis()})}
+async function create(){if(!db||busy)return;busy=true;$('dunew').disabled=true;const A='ABCDEFGHJKMNPQRSTUVWXYZ';let code='';
+  try{for(let k=0;k<6;k++){code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+code).get();if(!s.exists)break}
+    const now=Date.now();await db.doc('games/'+code).set({kind:'duel',g:graine(),lvl:2,winner:-1,reason:'',turn:1,starter:1,ply:0,rnd:0,tc:1,status:'waiting',p1:{id:me.id,name:myName()},p2:null,created:now,updatedAt:now});neuve=true;openOnline(code)}catch(e){netNote(e)}busy=false;$('dunew').disabled=false}
+async function join(code){code=(code||'').trim().toUpperCase();if(!db||!/^[A-Z]{4}$/.test(code)){toast('Le code a 4 lettres.');return}
+  try{const ref=db.doc('games/'+code),s=await ref.get();if(!s.exists){toast('Aucune partie avec ce code.');return}const d=s.data();
+    if(!valid(d)){const no=()=>toast('Ce code est une partie d\'un autre jeu.');window.CHP?window.CHP.probe(code,no):no();return}
+    if(d.p1?.id!==me.id&&!d.p2){await ref.update({p2:{id:me.id,name:myName()},status:'playing',updatedAt:Date.now()});neuve=true}openOnline(code)}catch(e){netNote(e)}}
+$('dunew').onclick=create;$('dujoin').onclick=()=>join($('ducode').value);$('ducode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('ducode').value)});
+function netNote(e){const n=$('dunote');n.hidden=false;n.textContent=e&&/permission|denied/i.test(String(e.code||e.message))?'Le serveur refuse d\'enregistrer la partie.':'Impossible de joindre le serveur pour l\'instant.'}
+let tt;function toast(m){const n=$('dunote');n.hidden=false;n.textContent=m;clearTimeout(tt);tt=setTimeout(()=>n.hidden=true,4000)}
+function liste(){const el=$('dugames');if(!db||!navigator.onLine){el.innerHTML='<p class="muted">Hors ligne : le jeu en ligne revient dès que tu as internet. Tu peux quand même jouer contre l\'ordi.</p>';return}
+  const mine=games.filter(g=>g.d.p1?.id===me.id||g.d.p2?.id===me.id),open=games.filter(g=>g.d.status==='waiting'&&g.d.p1?.id!==me.id),rows=[...open.map(g=>[g,1]),...mine.slice(0,12).map(g=>[g,0])];
+  el.innerHTML=rows.length?rows.map(([{id,d},j])=>{const s=d.p1?.id===me.id?1:2,o=d['p'+(3-s)]?.name||'?',w=d.status==='waiting',f=d.status==='done';return`<div class="g"><span class="dot ${w?'wait':f?'':'on'}"></span><div><b>${esc(j?(d.p1?.name||'Quelqu\'un')+' t\'attend':w?'En attente d\'un adversaire':'Contre '+o)}</b><small>${esc(w?'Code '+id:f?d.winner===s?'Victoire':'Défaite':'En cours')}</small></div><button data-j="${j}" data-id="${esc(id)}" class="${j?'go':''}">${j?'Rejoindre':'Ouvrir'}</button></div>`}).join(''):'<p class="muted">Aucune partie pour l\'instant. Crée-en une !</p>'}
+$('dugames').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)+b.dataset.j?join(b.dataset.id):openOnline(b.dataset.id)});
+
+/* appelé par le jeu : une partie compte dès le premier « Go ! » ; la quitter compte pour une défaite */
+window.DUL={lobby:liste,online:openOnline,
+  parti(n){if(mode==='ai'){G={kind:'duel',lvl:LV[n]??2,status:'playing',winner:-1,reason:'',turn:1,starter:1,ply:1,rnd:0,j1:1,tc:1};stat()}else if(G&&side()){patch({['j'+side()]:(G.rnd|0)+1});stat()}},
+  fini(g,raison){if(!G||G.status==='done')return;const s=side(),o={status:'done',winner:g?s:3-s,reason:raison||'fin'};if(mode==='ai'){Object.assign(G,o);stat();return}if(!s)return;
+    if(g){patch(o);stat()}else{const r=G.g;setTimeout(()=>{if(G&&G.g===r&&G.status!=='done'){patch(o);stat()}},6000)}},
+  // l'autre ne donne plus de nouvelles : si moi j'ai encore internet et que la partie court toujours, elle est gagnée
+  async absent(){const r=G?.g,id=gid;try{const d=(await db.doc('games/'+id).get()).data();if(gid!==id||!G||G.g!==r||d.g!==r)return;if(d.status==='playing')patch({status:'done',winner:side(),reason:'resign'});else G=d;suis()}catch(e){lien&&setTimeout(()=>{if(gid===id&&G?.g===r&&G.status==='playing')DUL.absent()},8000)}},
+  revanche(){if(!G||mode==='ai'||!side()||G.status==='playing'&&!commence())return;const n={g:suivante(G.g),rnd:(G.rnd|0)+1,status:'playing',winner:-1,reason:''},v=window.JOUE?window.JOUE(G,{...G,...n}):n;if(v.gav!=null)n.gav=v.gav;patch(n);suis()},
+  quitte(){if(mode==='ai')this.fini(false,'resign')},
+  menu(){if(mode==='ai')this.quitte();else if(G&&side()&&G.status==='playing'&&commence())patch({status:'done',winner:3-side(),reason:'resign'}),stat();quitte();APP.go('dulobby')}};
+(async()=>{const u=await window.claude?.use?.('user');if(u)try{const id=await u.id();if(id)me.id=id}catch(e){}db=await window.claude?.use?.('db')||null;if(!db){$('dunew').disabled=$('dujoin').disabled=true;liste();return}
+  db.collection('games').orderBy('updatedAt','desc').limit(60).onSnapshot(s=>{games=s.docs.filter(d=>valid(d.data())).map(d=>({id:d.id,d:d.data()}));if(!$('dulobby').hidden)liste()},()=>{})})();
+}
 </script>
 <script>addEventListener('load',()=>setTimeout(()=>{try{APP.raster()}catch(e){}},250))</script>
 <script>
