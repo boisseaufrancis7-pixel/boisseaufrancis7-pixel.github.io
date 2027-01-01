@@ -568,7 +568,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v105</div>
+  <div id="ver" aria-hidden="true">v106</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -6474,7 +6474,29 @@ const jeu=()=>cadre?.contentWindow?.DUEL;
 $('duplay').onclick=()=>{quitte();ouvre()};
 
 /* ---------- en ligne ---------- le lien est le même que dans Course */
-class LienD extends window.LIEN{passe(o){if(o.g!==this.g||this.fini)return;this.vu=Date.now();jeu()?.recoit(o)}}
+/* Mais la connexion directe se retente tant qu'elle n'a pas pris, et aussi si elle tombe ; en attendant, le serveur sert de relais, avec des envois et des lectures qui se chevauchent pour réduire le délai. */
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],dors=ms=>new Promise(r=>setTimeout(r,ms));
+class LienD extends window.LIEN{
+  passe(o,direct){if(o.g!==this.g||this.fini)return;if(direct)this.vu=Date.now();jeu()?.recoit(o)}
+  branche(){const c=this.canal;this.vu=Date.now();c.onopen=()=>{this.vu=Date.now()};c.onmessage=e=>{if(c!==this.canal)return;try{this.passe(JSON.parse(e.data),true)}catch(x){}}}
+  ouvert(){return this.canal?.readyState==='open'&&Date.now()-this.vu<2500}
+  envoie(s){this.moi.s=s;if(this.canal?.readyState==='open')try{this.canal.send(JSON.stringify(s))}catch(e){}}
+  async tour(){await 0;this.k=0;this.kk=0;this.essais=0;this.nE=this.nL=0;this.pas=new Set;this.ne=this.nl=0;
+    const ec=async()=>{while(!this.fini){if(!this.ouvert()){if(this.nE<2){this.nE++;this.publie().catch(()=>{}).finally(()=>this.nE--)}if(this.cote===1)this.relance()}await dors(this.ouvert()?400:this.pause(400))}};
+    const li=async()=>{while(!this.fini){if(!this.ouvert()&&this.nL<3){this.nL++;const n=++this.nl;this.lis().then(o=>{if(this.fini||!o||o.g!==this.g||n<(this.lu||0))return;this.lu=n;return this.recu(o)}).catch(()=>{}).finally(()=>this.nL--)}await dors(this.ouvert()?400:this.pause(200))}};
+    ec();li()}
+  // au salon, on ralentit après une minute : ça ne sert à rien de presser le serveur
+  pause(ms){return this.lent&&Date.now()-this.debut>60000?2500:ms}
+  async publie(){this.moi.n=++this.ne;await this.ecris()}
+  async recu(o){this.go();if(o.s&&!this.ouvert())this.passe(o.s);
+    try{const n=o.cote===undefined?null:o.sig;if(!n||!window.RTCPeerConnection)return;
+      if(this.cote===2&&n.o&&n.k!==this.kk){this.kk=n.k;const pc=this.neuf(n.k);pc.ondatachannel=e=>{if(pc!==this.pc)return;this.canal=e.channel;this.branche()};await pc.setRemoteDescription({type:'offer',sdp:n.o});pc.pret=true;await pc.setLocalDescription(await pc.createAnswer());if(pc===this.pc)this.moi.sig.a=pc.localDescription.sdp}
+      if(this.cote===1&&n.a&&n.k===this.k&&this.pc?.signalingState==='have-local-offer'){const pc=this.pc;this.depuis=Date.now();await pc.setRemoteDescription({type:'answer',sdp:n.a});pc.pret=true}
+      if(n.k===this.k&&this.pc?.pret)for(const c of n.c||[]){const t=JSON.stringify(c);if(!this.pas.has(t)){this.pas.add(t);this.pc.addIceCandidate(c).catch(()=>{})}}}catch(e){}}
+  neuf(k){try{this.canal?.close();this.pc?.close()}catch(e){}this.canal=null;this.k=k;this.pas=new Set;const pc=this.pc=new RTCPeerConnection({iceServers:STUN}),sig={k,c:[]};this.moi.sig=sig;this.moi.cote=this.cote;pc.onicecandidate=e=>{if(e.candidate&&sig.c.length<14)sig.c.push(e.candidate.toJSON())};return pc}
+  // joueur 1 : nouvelle tentative si la précédente a échoué ou traîne
+  relance(){if(!window.RTCPeerConnection||!this.lu||this.enCours)return;const t=Date.now(),e=this.pc?.connectionState;if(this.pc&&this.canal?.readyState!=='open'&&e!=='failed'&&e!=='closed'&&t-this.depuis<(this.essais>4?20000:9000))return;if(this.pc&&t-this.depuis<2500)return;
+    this.enCours=true;this.essais++;this.depuis=t;(async()=>{const pc=this.neuf(t);this.canal=pc.createDataChannel('c',{ordered:false,maxRetransmits:0});this.branche();await pc.setLocalDescription(await pc.createOffer());if(pc===this.pc)this.moi.sig.o=pc.localDescription.sdp})().catch(()=>{}).finally(()=>this.enCours=false)}}
 const patch=o=>{G={...G,...o};return db.doc('games/'+gid).patch({...o,updatedAt:Date.now()}).catch(()=>{})};
 const nomAutre=()=>G['p'+(3-(side()||1))]?.name||'Adversaire',commence=()=>G&&G['j'+side()]===(G.rnd|0)+1;
 function suis(){const D=jeu();if(!G||!D?.relie)return;stat();const s=side();
