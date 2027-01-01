@@ -568,7 +568,7 @@ details li{margin:6px 0;color:#f0e4d4}
     <h1>Quarto</h1>
   </header>
 
-  <div id="ver" aria-hidden="true">v104</div>
+  <div id="ver" aria-hidden="true">v105</div>
   <div id="pager">
     <div class="pgclone" id="cloneL" aria-hidden="true" inert></div>
   <main id="lobby">
@@ -716,6 +716,7 @@ details li{margin:6px 0;color:#f0e4d4}
             <li>Chacun a 10 barricades. Une barricade bloque deux cases. Deux barricades ne peuvent ni se croiser ni se chevaucher.</li>
             <li>On ne peut jamais enfermer complètement un pion : il doit toujours lui rester un chemin.</li>
             <li>Si tu déplaces une barricade, ton pion doit aussi avancer pendant ce tour-là. Tu déplaces seulement tes propres barricades, au maximum 5 fois pour toute la partie (le compteur ⇄ près de ton nom). Une barricade posée ou déplacée à ton tour précédent ne peut pas être déplacée tout de suite.</li>
+            <li>Si une barricade est prise entre deux barricades de l'adversaire, une à chaque bout, en ligne droite, elle est coincée : son propriétaire ne peut plus la déplacer. Elle se libère dès qu'une des deux bouge. Le bord du plateau ne compte pas.</li>
             <li>On ne saute pas par-dessus l'autre pion : si tu arrives sur sa case, tu le manges et il retourne à sa case de départ. Manger termine ton tour, même s'il te restait une action.</li>
             <li>Avec un temps de partie, chacun a son chrono : celui qui n'a plus de temps perd. Abandonner donne aussi la victoire à l'autre.</li>
           </ul>
@@ -2418,7 +2419,11 @@ function dist(S,from,goal,path){const D=new Int16Array(81).fill(-1),P=new Int16A
   for(let h=0;h<q.length;h++){const v=q[h],r=(v/9)|0,c=v%9;if(r===goal){if(path){let x=v;while(x>=0){path.unshift(x);x=P[x]}}return D[v]}
     for(const[dr,dc]of DIRS){if(blocked(S,r,c,dr,dc))continue;const u=(r+dr)*9+c+dc;if(D[u]<0){D[u]=D[v]+1;P[u]=v;q.push(u)}}}
   return 999}
-const locked=(G,i)=>{const w=G.wl[i];return w&&Number.isInteger(w.m)&&(G.ply|0)-w.m<=2};
+const recente=(G,i)=>{const w=G.wl[i];return w&&Number.isInteger(w.m)&&(G.ply|0)-w.m<=2};
+// prise : une barricade adverse touche chacun de ses deux bouts, en ligne droite
+const bouts=w=>w.o==='h'?[[w.r,w.c-2],[w.r,w.c+2]]:[[w.r-2,w.c],[w.r+2,w.c]];
+const prise=(G,i)=>{const w=G.wl[i];return !!w&&bouts(w).every(([r,c])=>G.wl.some(x=>x.p!==w.p&&x.o===w.o&&x.r===r&&x.c===c))};
+const locked=(G,i)=>recente(G,i)||prise(G,i);
 // 5 déplacements de barricade par joueur pour toute la partie
 const MV=5,mvLeft=(G,p)=>Math.max(0,MV-(G.mc?.[p]|0));
 function wallOK(G,r,c,o,skip=-1){
@@ -2467,9 +2472,13 @@ function genTurns(G,full){const p=G.turn,S=sets(G.wl),me=G.pa[p],op=G.pa[3-p];co
     if(best&&!isOp(best)&&best[0]!==GOAL[p]){const G1=act(G,{t:'s',to:best});
       G.wl.forEach((w,i)=>{if(w.p!==p||locked(G,i))return;for(const[r,c,o]of cw.slice(0,5)){if(w.r===r&&w.c===c&&w.o===o)continue;
         if(wallOK(G1,r,c,o,i))out.push([{t:'s',to:best},{t:'m',i,r,c,o}])}})}}
+  // finir de coincer une barricade adverse
+  if(full&&G.sup[p]>0&&mvLeft(G,op_(p))>0){const best=steps1.slice().sort((x,y)=>dist(S,x,GOAL[p])-dist(S,y,GOAL[p]))[0];
+    if(best&&!isOp(best)&&best[0]!==GOAL[p]){const G1=act(G,{t:'s',to:best});let n=0;for(const w of G.wl){if(w.p===p||n>2)continue;const B=bouts(w),m=B.map(([r,c])=>G.wl.some(x=>x.p===p&&x.o===w.o&&x.r===r&&x.c===c));if(m[0]===m[1])continue;const[r,c]=B[m[0]?1:0];if(wallOK(G1,r,c,w.o)){out.push([{t:'s',to:best},{t:'w',r,c,o:w.o}]);n++}}}}
   return out}
+const op_=p=>3-p,prises=(G,p)=>{if(mvLeft(G,p)<=0)return 0;let n=0;for(let i=0;i<G.wl.length;i++)if(G.wl[i].p===p&&prise(G,i))n++;return n};
 function ev(G,p){const S=sets(G.wl);const dm=dist(S,G.pa[p],GOAL[p]),dop=dist(S,G.pa[3-p],GOAL[3-p]);
-  return(Math.ceil(dop/2)-Math.ceil(dm/2))*12+(dop-dm)*2+(G.sup[p]-G.sup[3-p])}
+  return(Math.ceil(dop/2)-Math.ceil(dm/2))*12+(dop-dm)*2+(G.sup[p]-G.sup[3-p])+(prises(G,3-p)-prises(G,p))*1.5}
 function order(G,ts){const p=G.turn;return ts.map(t=>{const n=apply(G,t);let sc=n.status==='done'?1e5:-dist(sets(n.wl),n.pa[p],GOAL[p])*3+dist(sets(n.wl),n.pa[3-p],GOAL[3-p]);return[sc,t]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 function nega(G,depth,al,be){
   if((++nodes&63)===0&&performance.now()>deadline)throw new Stop();
@@ -2612,7 +2621,7 @@ function render(){
   const key=G.status+G.turn+JSON.stringify(G.pa)+G.wl.length;if(mode==='online'&&myTurn()&&key!==prevKey&&prevKey)try{navigator.vibrate?.(60)}catch(e){}prevKey=key;
 }
 function noteNotMine(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu peux déplacer seulement tes barricades.'}
-function noteSame(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Cette barricade vient d\'être posée ou déplacée : attends ton tour suivant pour la bouger.'}
+function noteSame(i){const st=$('rstatus').querySelector('span');if(st)st.textContent=prise(G,i)?'Cette barricade est coincée entre deux barricades de ton adversaire.':'Cette barricade vient d\'être posée ou déplacée : attends ton tour suivant pour la bouger.'}
 function noteNoMv(){const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu as utilisé tes 5 déplacements de barricade.'}
 let RS_ASK=false;
 $('rrs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G)return;const r=b.dataset.r;if(r==='ask'){RS_ASK=true;render();return}if(r==='no'){RS_ASK=false;render();return}RS_ASK=false;clearTimeout(aiTimer);const L=mode==='online'?side():mode==='ai'?1:G.turn;if(!L)return;commit({...G,status:'done',winner:3-L,reason:'resign'})});
@@ -2633,7 +2642,7 @@ $('rbd').addEventListener('pointerdown',e=>{if(!myTurn()||busy||!G)return;const 
   if(!rs&&pend&&(tool==='w'||tool==='m')){const[x,y]=boardPt(e);if(wallDist(pend,x,y)<24){drag={kind:'g',i:-1,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId};return}}
   if(rs&&+rs.dataset.res===p&&G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st))kind='w';
   else if(!rs){const[x,y]=boardPt(e);const gw=e.target.closest('[data-w]');i=gw?+gw.dataset.w:nearWall(x,y);
-    if(i>=0){if(G.wl[i].p!==p)noteNotMine();else if(locked(G,i))noteSame();else if(mvLeft(G,p)<=0)noteNoMv();else if(G.wm||AP<1)sayQ('Tu ne peux plus déplacer de barricade ce tour-ci.');else kind='m'}}
+    if(i>=0){if(G.wl[i].p!==p)noteNotMine();else if(locked(G,i))noteSame(i);else if(mvLeft(G,p)<=0)noteNoMv();else if(G.wm||AP<1)sayQ('Tu ne peux plus déplacer de barricade ce tour-ci.');else kind='m'}}
   if(!kind)return;drag={kind,i,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}});
 $('rbd').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.on=true;try{$('rbd').setPointerCapture(e.pointerId)}catch(_){}$('rbd').classList.add('drag');
@@ -2655,15 +2664,15 @@ $('rbd').addEventListener('click',e=>{
      if(tool==='w'){tool='p';pend=null;render();return}
      if(G.sup[p]>0&&AP>=1&&!(G.wm&&!G.st)){tool='w';pend=null;selW=-1;render()}else{const st=$('rstatus').querySelector('span');if(st)st.textContent=G.sup[p]>0?'Tu ne peux plus poser de barricade ce tour-ci.':'Tu n\'as plus de barricades.'}return}
    const gw0=e.target.closest('[data-w]'),wi=gw0?+gw0.dataset.w:(tool==='p'?nearWall(x,y):-1);
-   if(wi>=0&&tool!=='m'){const i=wi;if(G.wl[i].p!==p){noteNotMine();return}if(locked(G,i)){noteSame();return}
+   if(wi>=0&&tool!=='m'){const i=wi;if(G.wl[i].p!==p){noteNotMine();return}if(locked(G,i)){noteSame(i);return}
      if(mvLeft(G,p)<=0){noteNoMv();return}
      if(!G.wm&&AP>=1){tool='m';selW=i;ori=G.wl[i].o;pend=null;render()}else{const st=$('rstatus').querySelector('span');if(st)st.textContent='Tu ne peux plus déplacer de barricade ce tour-ci.'}return}}
   if(tool==='p'){let c=Math.round((x-20)/50),r=Math.round((y-20)/50);if(flip){r=8-r;c=8-c}
     const tg=(G.ap??2)>=1?single(sets(G.wl),G.pa[G.turn]):[];let to=tg.find(t=>t[0]===r&&t[1]===c);
     if(!to){const near=tg.map(t=>{const[vr,vc]=V(t[0],t[1]);return[Math.hypot(vc*50+20-x,vr*50+20-y),t]}).sort((a,b)=>a[0]-b[0])[0];if(near&&near[0]<34)to=near[1]}
     if(!to)return;commit(act(G,{t:'s',to}));return}
-  if(tool==='m'&&selW<0){const g=e.target.closest('[data-w]');if(g){if(G.wl[+g.dataset.w].p!==G.turn){noteNotMine();return}if(locked(G,+g.dataset.w)){noteSame();return}selW=+g.dataset.w;ori=G.wl[selW].o;pend=null;render()}return}
-  if(tool==='m'){const g=e.target.closest('[data-w]');if(g&&+g.dataset.w!==selW&&G.wl[+g.dataset.w].p===G.turn){if(locked(G,+g.dataset.w)){noteSame();return}selW=+g.dataset.w;ori=G.wl[selW].o;pend=null;render();return}}
+  if(tool==='m'&&selW<0){const g=e.target.closest('[data-w]');if(g){if(G.wl[+g.dataset.w].p!==G.turn){noteNotMine();return}if(locked(G,+g.dataset.w)){noteSame(+g.dataset.w);return}selW=+g.dataset.w;ori=G.wl[selW].o;pend=null;render()}return}
+  if(tool==='m'){const g=e.target.closest('[data-w]');if(g&&+g.dataset.w!==selW&&G.wl[+g.dataset.w].p===G.turn){if(locked(G,+g.dataset.w)){noteSame(+g.dataset.w);return}selW=+g.dataset.w;ori=G.wl[selW].o;pend=null;render();return}}
   setSlot(x,y);
 });
 $('rctl').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b||b.disabled)return;const t=b.dataset.tool;
